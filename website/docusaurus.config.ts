@@ -48,7 +48,7 @@ const config: Config = {
     prism: {
       theme: themes.github,
       darkTheme: themes.vsDark,
-      additionalLanguages: ['kotlin', 'yaml', 'properties', 'bash'],
+      additionalLanguages: ['java', 'kotlin', 'yaml', 'properties', 'bash'],
     },
   } satisfies Preset.ThemeConfig,
 };
