@@ -1,4 +1,4 @@
-package io.github.mrjimin.redstone
+package io.github.mrjimin.example
 
 import io.github.mrjimin.redstone.annotations.Component
 import org.bukkit.event.EventHandler
