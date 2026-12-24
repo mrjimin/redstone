@@ -11,6 +11,7 @@
   <img src="https://img.shields.io/badge/Java-25-f89820?style=for-the-badge" alt="Java 25">
   <img src="https://img.shields.io/badge/Paper-26.3-ff3b2f?style=for-the-badge" alt="Paper 26.3">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-6db33f?style=for-the-badge" alt="License Apache-2.0"></a>
+  <a href="https://plugins.jetbrains.com/plugin/37711-redstone"><img src="https://img.shields.io/jetbrains/plugin/v/37711?style=for-the-badge&label=IntelliJ%20Plugin" alt="IntelliJ plugin"></a>
 </p>
 
 <p align="center">

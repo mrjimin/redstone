@@ -15,6 +15,8 @@ title: IntelliJ 플러그인
 
 [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37711-redstone)에서도 볼 수 있어요.
 
+<iframe width="384px" height="319px" frameBorder="0" title="Redstone on JetBrains Marketplace" src="https://plugins.jetbrains.com/embeddable/card/37711"></iframe>
+
 ### 직접 빌드하기
 
 같은 컴퓨터에 IntelliJ IDEA가 설치되어 있어야 해요.

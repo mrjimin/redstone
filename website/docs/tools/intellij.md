@@ -15,6 +15,8 @@ The plugin shows how your beans are connected and stops IntelliJ from reporting 
 
 The plugin is also on [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37711-redstone).
 
+<iframe width="384px" height="319px" frameBorder="0" title="Redstone on JetBrains Marketplace" src="https://plugins.jetbrains.com/embeddable/card/37711"></iframe>
+
 ### Build from source
 
 IntelliJ IDEA must be installed on the same computer.
