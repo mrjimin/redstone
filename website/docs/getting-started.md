@@ -42,7 +42,7 @@ repositories {
 kotlin { jvmToolchain(25) }
 
 dependencies {
-    implementation("io.github.mrjimin:redstone-paper:0.1.0")
+    implementation("io.github.mrjimin:redstone-paper:0.2.0")
 
     compileOnly(kotlin("stdlib"))
     compileOnly(kotlin("reflect"))

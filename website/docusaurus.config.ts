@@ -7,7 +7,7 @@ const korean = process.env.DOCUSAURUS_CURRENT_LOCALE === 'ko';
 
 const config: Config = {
   title: 'Redstone',
-  tagline: 'Spring-style framework for Paper plugins',
+  tagline: korean ? 'Paper 플러그인을 위한 Spring 스타일 프레임워크' : 'Spring-style framework for Paper plugins',
   favicon: 'img/favicon.svg',
   url: 'https://mrjimin.github.io',
   baseUrl: '/redstone/',

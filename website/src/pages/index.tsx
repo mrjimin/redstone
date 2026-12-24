@@ -46,7 +46,8 @@ function features(): Feature[] {
 
 export default function Home(): ReactNode {
   return (
-    <Layout description="Spring-style framework for Paper plugins">
+    <Layout
+      description={translate({id: 'home.tagline', message: 'Spring-style framework for Paper plugins'})}>
       <header className={styles.hero}>
         <img className={styles.mark} src={useBaseUrl('/img/logo.svg')} alt="" />
         <h1 className={styles.title}>REDSTONE</h1>

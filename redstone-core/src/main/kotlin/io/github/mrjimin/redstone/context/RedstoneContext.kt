@@ -16,6 +16,11 @@ class RedstoneContext(configSource: ConfigSource = ConfigSource { emptyMap() }) 
         types.forEach(reader::read)
     }
 
+    fun importFrom(source: KClass<*>) {
+        checkOpen()
+        reader.readImports(source)
+    }
+
     fun registerSingleton(instance: Any, name: String = instance.javaClass.simpleName) {
         checkOpen()
         factory.addSingleton(name.replaceFirstChar { it.lowercase() }, instance)

@@ -57,7 +57,32 @@ private class Never : Condition {
 @Conditional(Never::class)
 private class Skipped
 
+private class Imported
+
+@Import(Imported::class)
+private class Importing
+
+private object Singleton
+
 class RedstoneContextTest {
+    @Test
+    fun registersPrivateObject() {
+        val context = RedstoneContext()
+        context.register(Singleton::class)
+        context.refresh()
+
+        assertEquals(Singleton, context.get<Singleton>())
+    }
+
+    @Test
+    fun registersImportedClasses() {
+        val context = RedstoneContext()
+        context.importFrom(Importing::class)
+        context.refresh()
+
+        assertEquals(1, context.getAll(Imported::class).size)
+    }
+
     @Test
     fun skipsUnmatchedCondition() {
         val context = RedstoneContext()

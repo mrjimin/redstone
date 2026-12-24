@@ -4,6 +4,7 @@ import io.github.mrjimin.redstone.RedstoneException
 import io.github.mrjimin.redstone.annotation.Bean
 import io.github.mrjimin.redstone.annotation.Conditional
 import io.github.mrjimin.redstone.annotation.ConfigurationProperties
+import io.github.mrjimin.redstone.annotation.Import
 import io.github.mrjimin.redstone.annotation.Order
 import io.github.mrjimin.redstone.annotation.Primary
 import io.github.mrjimin.redstone.annotation.Qualifier
@@ -35,9 +36,18 @@ internal class BeanDefinitionReader(
 
         factory.add(definition(name, type, type) { create(type, properties) })
 
+        readImports(type)
+
         type.memberFunctions
             .filter { it.hasAnnotation<Bean>() && matches(it) }
             .forEach { readBean(type, it) }
+    }
+
+    fun readImports(source: KClass<*>) {
+        source.annotations
+            .mapNotNull { it as? Import ?: it.annotationClass.findAnnotation<Import>() }
+            .flatMap { it.value.toList() }
+            .forEach(::read)
     }
 
     private fun matches(element: KAnnotatedElement): Boolean =
@@ -46,7 +56,7 @@ internal class BeanDefinitionReader(
             .all { condition(it.value).matches(element) }
 
     private fun condition(type: KClass<out Condition>): Condition =
-        type.objectInstance ?: factory.invoke(checkNotNull(type.primaryConstructor)) as Condition
+        objectOf(type) as Condition? ?: factory.invoke(checkNotNull(type.primaryConstructor)) as Condition
 
     private fun readBean(owner: KClass<*>, function: KFunction<*>) {
         val explicit = function.findAnnotation<Bean>()!!.name
@@ -74,10 +84,17 @@ internal class BeanDefinitionReader(
     private fun create(type: KClass<*>, properties: ConfigurationProperties?): Any {
         if (properties != null) return ConfigBinder.bind(type, section(properties), properties.prefix)
 
-        type.objectInstance?.let { return it }
+        objectOf(type)?.let { return it }
         val constructor = type.primaryConstructor ?: throw RedstoneException("No primary constructor: ${type.simpleName}")
         return factory.invoke(constructor)
     }
+
+    private fun objectOf(type: KClass<*>): Any? =
+        try {
+            type.objectInstance
+        } catch (_: IllegalAccessException) {
+            type.java.getDeclaredField("INSTANCE").apply { isAccessible = true }.get(null)
+        }
 
     private fun section(properties: ConfigurationProperties): Map<*, *> {
         var section: Map<*, *> = files.getOrPut(properties.file) { configSource.load(properties.file) }

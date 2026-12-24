@@ -36,19 +36,13 @@
 | 자동완성 명령어 | `@CommandController` `@CommandMapping` |
 | 코루틴 스케줄러 | `@Scheduled` |
 | 조건부 빈 | `@ConditionalOnPlugin` `@Conditional` |
+| 데이터베이스, 플레이어 데이터 (선택 모듈) | `@EnableExposed` `@ExposedTable` |
 
 ## 빠른 시작
 
-> [!NOTE]
-> 아직 Maven Central에 없어요. 먼저 로컬에 배포하세요.
->
-> ```bash
-> ./gradlew publishToMavenLocal
-> ```
-
 ```kotlin
 dependencies {
-    implementation("io.github.mrjimin:redstone-paper:0.1.0")
+    implementation("io.github.mrjimin:redstone-paper:0.2.0")
 }
 ```
 
@@ -94,6 +88,7 @@ Started MyPlugin in 42 ms (4 beans)
 |---|---|
 | [`redstone-core`](redstone-core) | 컨테이너, 스캔, 설정 바인딩 |
 | [`redstone-paper`](redstone-paper) | 플러그인 기반 클래스, 명령어, 리스너, 스케줄러 |
+| [`redstone-exposed`](redstone-exposed) | Exposed 데이터베이스 지원 (선택) |
 | [`redstone-example`](redstone-example) | 예제 플러그인 |
 
 ## 기여

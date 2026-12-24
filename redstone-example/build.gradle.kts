@@ -8,7 +8,10 @@ kotlin {
 }
 
 dependencies {
-    implementation(project(":redstone-paper"))
+    implementation(project(":redstone-exposed"))
+    compileOnly("org.jetbrains.exposed:exposed-core:1.6.1")
+    compileOnly("org.jetbrains.exposed:exposed-jdbc:1.6.1")
+    compileOnly("org.jetbrains.exposed:exposed-dao:1.6.1")
     compileOnly("io.papermc.paper:paper-api:26.3.build.+")
 }
 
