@@ -36,7 +36,7 @@ The first release of a new plugin ID waits for a manual review by Gradle. Withou
 ## Every release
 
 1. Set `redstoneVersion` in `gradle.properties` and update `CHANGELOG.md`.
-2. Push a tag: `git tag v0.5.0 && git push origin v0.5.0`
+2. Push a tag: `git tag v0.6.0 && git push origin v0.6.0`
 3. When the `release` workflow has finished, open the deployment on the Central Portal and press **Publish**.
 
 A published version cannot be changed or deleted.

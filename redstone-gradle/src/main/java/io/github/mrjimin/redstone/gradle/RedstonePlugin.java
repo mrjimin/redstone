@@ -38,9 +38,13 @@ public abstract class RedstonePlugin implements Plugin<Project> {
         project.getPluginManager().apply("org.jetbrains.kotlin.jvm");
 
         RedstoneExtension redstone = project.getExtensions().create("redstone", RedstoneExtension.class);
-        redstone.getPluginName().convention(project.getName());
-        redstone.getPaper().convention("26.3");
         redstone.getUseDatabase().convention(false);
+
+        PaperExtension paper = project.getExtensions().create("paper", PaperExtension.class);
+        paper.getName().convention(project.getName());
+        paper.getVersion().convention(project.provider(() -> String.valueOf(project.getVersion())));
+        paper.getApiVersion().convention("26.3");
+        paper.getFoliaSupported().convention(false);
 
         project.getRepositories().mavenCentral();
         project.getRepositories().maven(repository -> repository.setUrl("https://repo.papermc.io/repository/maven-public/"));
@@ -49,11 +53,11 @@ public abstract class RedstonePlugin implements Plugin<Project> {
         java.getToolchain().getLanguageVersion().convention(JavaLanguageVersion.of(25));
         project.getTasks().withType(JavaCompile.class).configureEach(task -> task.getOptions().getCompilerArgs().add("-parameters"));
 
-        addDependencies(project, redstone);
-        configureJar(project, redstone, java);
+        addDependencies(project, redstone, paper);
+        configureJar(project, redstone, paper, java);
     }
 
-    private void addDependencies(Project project, RedstoneExtension redstone) {
+    private void addDependencies(Project project, RedstoneExtension redstone, PaperExtension paper) {
         String version = version();
         Configuration implementation = project.getConfigurations().getByName("implementation");
         implementation.getDependencies().addAllLater(dependencies(project, project.provider(() -> {
@@ -62,7 +66,7 @@ public abstract class RedstonePlugin implements Plugin<Project> {
             return modules.stream().map(module -> Libraries.GROUP + ":" + module + ":" + version).toList();
         })));
         project.getConfigurations().getByName("compileOnly").getDependencies()
-                .addAllLater(dependencies(project, redstone.getPaper().map(paper -> List.of("io.papermc.paper:paper-api:" + paper + ".build.+"))));
+                .addAllLater(dependencies(project, paper.getApiVersion().map(api -> List.of("io.papermc.paper:paper-api:" + api + ".build.+"))));
     }
 
     private org.gradle.api.provider.Provider<List<Dependency>> dependencies(Project project, org.gradle.api.provider.Provider<List<String>> notations) {
@@ -71,20 +75,14 @@ public abstract class RedstonePlugin implements Plugin<Project> {
         return list;
     }
 
-    private void configureJar(Project project, RedstoneExtension redstone, JavaPluginExtension java) {
+    private void configureJar(Project project, RedstoneExtension redstone, PaperExtension paper, JavaPluginExtension java) {
         Configuration runtime = project.getConfigurations().getByName("runtimeClasspath");
         SourceSet main = java.getSourceSets().getByName("main");
 
         TaskProvider<GeneratePaperPlugin> generate = project.getTasks().register("generatePaperPlugin", GeneratePaperPlugin.class, task -> {
-            task.setDescription("Writes paper-plugin.yml from the redstone block and the dependencies");
-            task.getPluginName().set(redstone.getPluginName());
-            task.getPluginVersion().set(project.provider(() -> String.valueOf(project.getVersion())));
-            task.getMain().set(redstone.getMain());
-            task.getApiVersion().set(redstone.getPaper());
-            task.getPluginDescription().set(redstone.getDescription());
-            task.getAuthors().set(redstone.getAuthors());
-            task.getDepends().set(redstone.getDepends());
-            task.getSoftDepends().set(redstone.getSoftDepends());
+            task.setDescription("Writes paper-plugin.yml from the paper block and the dependencies");
+            task.getDescriptor().set(project.provider(() -> PaperYml.render(paper)));
+            task.getMain().set(paper.getMain());
             task.getLibraries().set(runtime.getIncoming().getResolutionResult().getRootComponent()
                     .map(root -> Libraries.of(root, redstone.getUseDatabase().get(), redstone.getDrivers().get())));
             task.getClassDirectories().from(main.getOutput().getClassesDirs());
@@ -100,7 +98,8 @@ public abstract class RedstonePlugin implements Plugin<Project> {
 
         TaskProvider<Jar> jar = project.getTasks().named("jar", Jar.class, task -> {
             task.getDestinationDirectory().set(project.getLayout().getProjectDirectory().dir("target"));
-            task.getArchiveBaseName().set(redstone.getPluginName());
+            task.getArchiveBaseName().set(paper.getName());
+            task.getArchiveVersion().set(paper.getVersion().map(version -> version.equals("unspecified") ? null : version));
             task.setDuplicatesStrategy(DuplicatesStrategy.EXCLUDE);
             task.from(generate.map(GeneratePaperPlugin::getOutputDirectory));
             task.dependsOn(bundled);

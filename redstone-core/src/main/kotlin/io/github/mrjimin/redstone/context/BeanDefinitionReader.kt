@@ -13,6 +13,7 @@ import io.github.mrjimin.redstone.beans.BeanFactory
 import io.github.mrjimin.redstone.beans.constructorOf
 import io.github.mrjimin.redstone.config.ConfigBinder
 import io.github.mrjimin.redstone.config.ConfigSource
+import java.lang.reflect.Modifier
 import kotlin.reflect.KAnnotatedElement
 import kotlin.reflect.KClass
 import kotlin.reflect.KFunction
@@ -26,7 +27,12 @@ internal class BeanDefinitionReader(
     private val configSource: ConfigSource,
     private val loader: ClassLoader,
 ) : ConditionContext {
-    override val environment by lazy { Environment(configSource) }
+    private var current: Environment? = null
+    override val environment: Environment
+        get() = current ?: Environment(configSource).also { current = it }
+
+    private class Bound(val type: KClass<*>, val properties: ConfigurationProperties, val instance: Any)
+    private val bound = mutableListOf<Bound>()
 
     init {
         factory.values = { parameter, expression ->
@@ -97,10 +103,40 @@ internal class BeanDefinitionReader(
         source.findAnnotation<Qualifier>()?.value ?: fallback.replaceFirstChar { it.lowercase() }
 
     private fun create(type: KClass<*>, properties: ConfigurationProperties?): Any {
-        if (properties != null) return ConfigBinder.bind(type, section(properties), properties.prefix)
+        if (properties != null) {
+            return ConfigBinder.bind(type, section(properties), properties.prefix)
+                .also { bound += Bound(type, properties, it) }
+        }
 
         objectOf(type)?.let { return it }
         return factory.invoke(constructorOf(type))
+    }
+
+    /** Binds everything first, so that a bad file changes nothing. */
+    fun reload() {
+        val previous = current
+        val previousFiles = files.toMap()
+        try {
+            current = Environment(configSource)
+            files.clear()
+            bound.map { it to ConfigBinder.bind(it.type, section(it.properties), it.properties.prefix) }
+                .forEach { (old, fresh) -> copyMutableFields(fresh, old.instance) }
+        } catch (e: Throwable) {
+            current = previous
+            files.clear()
+            files.putAll(previousFiles)
+            throw e
+        }
+    }
+
+    private fun copyMutableFields(source: Any, target: Any) {
+        generateSequence<Class<*>>(target.javaClass) { it.superclass }
+            .flatMap { it.declaredFields.asSequence() }
+            .filterNot { Modifier.isFinal(it.modifiers) || Modifier.isStatic(it.modifiers) }
+            .forEach {
+                it.isAccessible = true
+                it.set(target, it.get(source))
+            }
     }
 
     private fun objectOf(type: KClass<*>): Any? =

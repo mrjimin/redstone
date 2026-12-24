@@ -32,6 +32,46 @@ class ShopService(@Value("shop.tax:0.1") private val tax: Double)
 data class ShopProperties(val tax: Double = 0.1, val maxItems: Int = 20)
 ```
 
+## Reload {#reload}
+
+Inject `Reloader` to read the files again without a restart, for example from a command.
+
+```kotlin
+@ConfigurationProperties(prefix = "shop")
+data class ShopProperties(var tax: Double = 0.1, val maxItems: Int = 20)
+
+@Command("shop")
+class ShopCommand(private val reloader: Reloader) {
+    @Execute("reload")
+    @Permission("shop.reload")
+    fun reload(sender: CommandSender) {
+        reloader.reload()
+        sender.sendMessage("Reloaded")
+    }
+}
+```
+
+| What | After `reload()` |
+|---|---|
+| `var` property of `@ConfigurationProperties` | new value (`tax` above) |
+| `val` property, Java record | value from startup (`maxItems` above) |
+| `@Value` parameter | value from startup |
+| `messages.yml` | new text |
+| database settings, `@ConditionalOnProperty` | need a restart |
+
+A bean that keeps something calculated from the settings can implement `Reloadable`:
+
+```kotlin
+@Service
+class PriceTable(private val shop: ShopProperties) : Reloadable {
+    override fun onReload() {
+        // calculate again
+    }
+}
+```
+
+If a value cannot be read, `reload()` throws and every value stays as it was.
+
 ## Conditions
 
 - `@ConditionalOnProperty("shop.enabled", havingValue = "true")`

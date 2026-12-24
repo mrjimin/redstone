@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.0
+
+### Changed (breaking)
+- Plugin metadata moved from `redstone { }` to a new `paper { }` block: `pluginName` is `name`, `paper` is `apiVersion`, `depend` and `softDepend` are `serverDependencies`
+
+### Added
+- `paper { }` options `website`, `prefix`, `load`, `provides`, `foliaSupported` and `permissions`
+- `Reloader` and `Reloadable`: read `application.yml` and `messages.yml` again without a restart
+- A clear message when a database table can no longer be updated
+- CI builds an empty project with the published artifacts
+
 ## 0.5.0
 
 ### Changed (breaking)

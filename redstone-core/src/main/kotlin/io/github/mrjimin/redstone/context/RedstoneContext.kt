@@ -14,6 +14,16 @@ class RedstoneContext(
     private val reader = BeanDefinitionReader(factory, configSource, classLoader)
     private var refreshed = false
 
+    init {
+        factory.addSingleton("redstoneReloader", Reloader(::reload))
+    }
+
+    /** See [Reloader]. */
+    fun reload() {
+        reader.reload()
+        beans().filterIsInstance<Reloadable>().forEach(Reloadable::onReload)
+    }
+
     fun register(vararg types: KClass<*>) {
         checkOpen()
         types.forEach(reader::read)

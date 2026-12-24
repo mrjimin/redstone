@@ -1,7 +1,9 @@
 package io.github.mrjimin.example.command
 
 import io.github.mrjimin.example.home.HomeService
+import io.github.mrjimin.redstone.context.Reloader
 import io.github.mrjimin.redstone.paper.message.Messages
+import io.github.mrjimin.redstone.paper.annotation.Permission
 import io.github.mrjimin.redstone.paper.annotation.Command
 import io.github.mrjimin.redstone.paper.annotation.Execute
 import io.github.mrjimin.redstone.paper.annotation.Cooldown
@@ -15,7 +17,15 @@ import org.bukkit.entity.Player
 class HomeCommand(
     private val homes: HomeService,
     private val messages: Messages,
+    private val reloader: Reloader,
 ) {
+
+    @Execute("reload")
+    @Permission("redstone.reload")
+    fun reload(sender: CommandSender) {
+        reloader.reload()
+        sender.sendMessage("설정을 다시 불러왔어요.")
+    }
 
     @Execute("ping", "핑")
     fun ping(sender: CommandSender, @Range(1, 5) @Suggest("1", "3", "5") times: Int = 1) {

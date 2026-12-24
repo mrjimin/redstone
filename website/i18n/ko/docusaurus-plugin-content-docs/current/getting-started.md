@@ -11,7 +11,7 @@ JDK 25와 Paper 26.3 서버가 필요해요.
 
 ```kotlin title="build.gradle.kts"
 plugins {
-    id("io.github.mrjimin.redstone") version "0.5.0"
+    id("io.github.mrjimin.redstone") version "0.6.0"
 }
 
 group = "com.example"
@@ -51,14 +51,20 @@ class JoinListener {
 
 ```kotlin
 redstone {
-    pluginName = "MyPlugin"          // 기본값: 프로젝트 이름
-    paper = "26.3"                   // paper-api와 api-version
-    description = "My plugin"
-    authors.add("me")
-    depend("LuckPerms")
-    softDepend("Vault")
     database()                       // redstone-database와 드라이버 추가
     server = "/path/to/test-server"  // ./gradlew deploy가 사용
+}
+
+paper {
+    name = "MyPlugin"                // 기본값: 프로젝트 이름
+    apiVersion = "26.3"              // api-version과 paper-api
+    description = "My plugin"
+    authors.add("me")
+
+    serverDependencies {
+        register("LuckPerms")
+        register("Vault") { required = false }
+    }
 }
 ```
 

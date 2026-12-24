@@ -79,8 +79,10 @@ class VaultEconomy : Economy
 ```
 
 ```kotlin title="build.gradle.kts"
-redstone {
-    softDepend("Vault")
+paper {
+    serverDependencies {
+        register("Vault") { required = false }
+    }
 }
 ```
 

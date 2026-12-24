@@ -1,5 +1,6 @@
 package io.github.mrjimin.redstone.paper.message
 
+import io.github.mrjimin.redstone.context.Reloadable
 import io.github.mrjimin.redstone.paper.text.legacyToMiniMessage
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.minimessage.MiniMessage
@@ -14,7 +15,7 @@ import java.util.concurrent.ConcurrentHashMap
  *
  * Keys missing from the file of the server fall back to the file inside the jar.
  */
-class Messages internal constructor(private val plugin: JavaPlugin) {
+class Messages internal constructor(private val plugin: JavaPlugin) : Reloadable {
     @Volatile private var file = YamlConfiguration()
     private val defaults: YamlConfiguration? by lazy {
         plugin.getResource(FILE)?.reader()?.use(YamlConfiguration::loadConfiguration)
@@ -24,6 +25,8 @@ class Messages internal constructor(private val plugin: JavaPlugin) {
     init {
         reload()
     }
+
+    override fun onReload() = reload()
 
     /** Reads `messages.yml` again. */
     fun reload() {

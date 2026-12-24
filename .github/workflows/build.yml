@@ -16,3 +16,8 @@ jobs:
           java-version: 25
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x gradlew && ./gradlew build
+      - name: Build an empty project that uses the published artifacts
+        run: |
+          ./gradlew publishToMavenLocal
+          ./gradlew -p smoke-test build
+          unzip -l smoke-test/target/SmokeTest-1.0.0.jar | grep paper-plugin.yml

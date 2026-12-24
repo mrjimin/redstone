@@ -47,7 +47,7 @@
 
 ```kotlin
 plugins {
-    id("io.github.mrjimin.redstone") version "0.5.0"
+    id("io.github.mrjimin.redstone") version "0.6.0"
 }
 ```
 

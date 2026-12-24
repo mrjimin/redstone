@@ -9,7 +9,7 @@ title: Gradle 플러그인
 
 ```kotlin title="build.gradle.kts"
 plugins {
-    id("io.github.mrjimin.redstone") version "0.5.0"
+    id("io.github.mrjimin.redstone") version "0.6.0"
 }
 
 group = "com.example"
@@ -24,36 +24,85 @@ version = "1.0.0"
 
 ## 옵션
 
+블록은 두 개예요. `redstone { }`은 프로젝트를 어떻게 빌드할지, `paper { }`는 `paper-plugin.yml`에 무엇을 적을지 정해요.
+
 ```kotlin title="build.gradle.kts"
 redstone {
-    pluginName = "MyPlugin"
-    main = "com.example.MyPlugin"
-    paper = "26.3"
-    description = "My plugin"
-    authors.add("me")
-    depend("LuckPerms")
-    softDepend("Vault")
     database("sqlite")
     server = "/path/to/test-server"
 }
+
+paper {
+    name = "MyPlugin"
+    apiVersion = "26.3"
+    description = "My plugin"
+    authors.add("me")
+    website = "https://example.com"
+
+    serverDependencies {
+        register("LuckPerms")
+        register("Vault") { required = false }
+    }
+
+    permissions {
+        register("myplugin.reload") {
+            description = "설정 다시 불러오기"
+            default = "op"
+        }
+    }
+}
 ```
+
+## redstone
 
 | 옵션 | 기본값 | 뜻 |
 |---|---|---|
-| `pluginName` | 프로젝트 이름 | 플러그인 이름이자 jar 이름 |
-| `main` | `@RedstoneApplication` 클래스 | 메인 클래스 |
-| `paper` | `26.3` | `paper-api` 버전과 `api-version` |
-| `description`, `authors` | 없음 | `paper-plugin.yml`에 적혀요 |
-| `depend(...)` | 없음 | 반드시 설치되어야 하는 플러그인 |
-| `softDepend(...)` | 없음 | 설치되어 있으면 쓰는 플러그인 |
 | `database(...)` | 꺼짐 | `redstone-database` 추가. 드라이버는 `sqlite`, `mysql`, `mariadb`이고 생략하면 셋 다 |
 | `server` | 없음 | `deploy`가 쓰는 테스트 서버 폴더 |
+
+## paper
+
+모든 값은 생략할 수 있어요. [plugin-yml](https://github.com/eldoriarpg/plugin-yml)의 블록을 본떴어요.
+
+| 옵션 | 기본값 | 뜻 |
+|---|---|---|
+| `name` | 프로젝트 이름 | 플러그인 이름이자 jar 이름 |
+| `version` | 프로젝트 버전 | 플러그인 버전이자 jar 버전 |
+| `main` | `@RedstoneApplication` 클래스 | 메인 클래스 |
+| `apiVersion` | `26.3` | `api-version`과 `paper-api` 버전 |
+| `description`, `authors`, `website` | 없음 | 서버에서 보여 주는 정보 |
+| `prefix` | 없음 | 로그에 쓰는 이름 |
+| `load` | 서버 기본값 | `STARTUP` 또는 `POSTWORLD` |
+| `provides` | 없음 | 이 플러그인이 대신하는 플러그인 이름 |
+| `foliaSupported` | `false` | 아래 주의 참고 |
+| `serverDependencies` | 없음 | 다른 플러그인 |
+| `permissions` | 없음 | 이 플러그인의 권한 |
+
+:::caution
+`foliaSupported = true`는 `folia-supported` 항목만 적어요. Redstone은 Bukkit 스케줄러를 쓰기 때문에 아직 Folia에서 동작하지 않아요.
+:::
+
+### serverDependencies
+
+| 옵션 | 기본값 | 뜻 |
+|---|---|---|
+| `required` | `true` | 반드시 설치되어야 해요 |
+| `load` | `BEFORE` | `BEFORE`: 그 플러그인이 먼저, `AFTER`: 내 플러그인이 먼저, `OMIT`: 순서 없음 |
+| `joinClasspath` | `true` | 그 플러그인의 클래스를 쓸 수 있어요 |
+
+### permissions
+
+| 옵션 | 기본값 | 뜻 |
+|---|---|---|
+| `description` | 없음 | 권한 설명 |
+| `default` | 서버 기본값 | `"true"`, `"false"`, `"op"`, `"not op"` |
+| `children` | 없음 | `children.put("other.permission", true)` |
 
 ## 명령
 
 | 명령 | 결과 |
 |---|---|
-| `./gradlew build` | `target/<pluginName>-<version>.jar` |
+| `./gradlew build` | `target/<name>-<version>.jar` |
 | `./gradlew deploy` | 빌드한 뒤 `<server>/plugins/`에 복사 |
 | `./gradlew clean` | `build/`와 `target/` 삭제 |
 
@@ -72,8 +121,10 @@ redstone {
 다른 플러그인의 API는 저장소와 함께 `compileOnly`로 적으세요.
 
 ```kotlin title="build.gradle.kts"
-redstone {
-    softDepend("Vault")
+paper {
+    serverDependencies {
+        register("Vault") { required = false }
+    }
 }
 
 repositories {
@@ -103,17 +154,28 @@ dependencies:
 
 jar에는 `redstone-libraries.txt`도 들어가요. 서버가 켜질 때 `RedstoneLoader`가 이 목록을 읽고 라이브러리를 내려받아요.
 
-`paper-plugin.yml`을 직접 쓰려면 `src/main/resources/`에 두고 `loader` 줄을 남기세요. 이때 그 파일에 해당하는 `redstone` 옵션은 무시돼요.
+`paper-plugin.yml`을 직접 쓰려면 `src/main/resources/`에 두고 `loader` 줄을 남기세요. 이때 그 파일에는 `paper` 블록이 적용되지 않아요.
 
 :::note
 결과물은 [Paper 플러그인](https://docs.papermc.io/paper/dev/getting-started/paper-plugins/)이에요. Paper에서 아직 실험 단계이고 Spigot에서는 동작하지 않아요.
 :::
 
+## 0.5에서 옮기기
+
+| 0.5 | 0.6 |
+|---|---|
+| `pluginName = "X"` | `paper { name = "X" }` |
+| `main`, `description`, `authors` | `paper { }` 안에서 같은 이름 |
+| `paper = "26.3"` | `paper { apiVersion = "26.3" }` |
+| `depend("A")` | `paper { serverDependencies { register("A") } }` |
+| `softDepend("A")` | `paper { serverDependencies { register("A") { required = false } } }` |
+
 ## 문제 해결
 
 | 메시지 | 해결 |
 |---|---|
-| `No class is annotated with @RedstoneApplication` | 어노테이션을 붙이거나 `main`을 지정하세요 |
-| `More than one @RedstoneApplication class` | `main`을 지정하세요 |
+| `No class is annotated with @RedstoneApplication` | 어노테이션을 붙이거나 `paper { main }`을 지정하세요 |
+| `More than one @RedstoneApplication class` | `paper { main }`을 지정하세요 |
 | `Set the test server folder` | `deploy` 전에 `server`를 지정하세요 |
 | `Unknown database driver` | `sqlite`, `mysql`, `mariadb` 중에서 쓰세요 |
+| `paper { }: ... use one of ...` | 메시지에 나온 값 중 하나로 바꾸세요 |

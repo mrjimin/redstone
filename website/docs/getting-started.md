@@ -11,7 +11,7 @@ You need JDK 25 and a Paper 26.3 server.
 
 ```kotlin title="build.gradle.kts"
 plugins {
-    id("io.github.mrjimin.redstone") version "0.5.0"
+    id("io.github.mrjimin.redstone") version "0.6.0"
 }
 
 group = "com.example"
@@ -51,14 +51,20 @@ Every line is optional.
 
 ```kotlin
 redstone {
-    pluginName = "MyPlugin"          // default: project name
-    paper = "26.3"                   // paper-api and api-version
-    description = "My plugin"
-    authors.add("me")
-    depend("LuckPerms")
-    softDepend("Vault")
     database()                       // adds redstone-database and its drivers
     server = "/path/to/test-server"  // used by ./gradlew deploy
+}
+
+paper {
+    name = "MyPlugin"                // default: project name
+    apiVersion = "26.3"              // api-version and paper-api
+    description = "My plugin"
+    authors.add("me")
+
+    serverDependencies {
+        register("LuckPerms")
+        register("Vault") { required = false }
+    }
 }
 ```
 
