@@ -15,7 +15,7 @@ redstone {
 }
 ```
 
-This adds the module, Exposed and the drivers to the build and to `plugin.yml`.
+This adds the module, Exposed and the drivers to the build and to the downloaded libraries.
 
 ## Connection
 

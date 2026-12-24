@@ -27,7 +27,7 @@ final class Libraries {
                 || id instanceof ModuleComponentIdentifier module && module.getGroup().equals(GROUP);
     }
 
-    /** The {@code libraries} of plugin.yml. A version chosen by the build wins over the default. */
+    /** The libraries the server downloads. A version chosen by the build wins over the default. */
     static List<String> of(ResolvedComponentResult root, boolean database, List<String> drivers) {
         Map<String, String> libraries = new LinkedHashMap<>();
         add(libraries, "org.jetbrains.kotlin:kotlin-stdlib", KOTLIN);

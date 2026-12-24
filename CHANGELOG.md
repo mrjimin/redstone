@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0
+
+### Changed (breaking)
+- The Gradle plugin generates `paper-plugin.yml` instead of `plugin.yml`, so the result is a Paper plugin
+- Plugins named in `depend` and `softDepend` are written under `dependencies` and joined to the classpath
+
+### Added
+- `RedstoneLoader`, a Paper `PluginLoader` that downloads the libraries
+
 ## 0.4.0
 
 ### Added

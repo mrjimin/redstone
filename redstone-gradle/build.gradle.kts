@@ -35,7 +35,7 @@ gradlePlugin {
             id = "io.github.mrjimin.redstone"
             implementationClass = "io.github.mrjimin.redstone.gradle.RedstonePlugin"
             displayName = "Redstone"
-            description = "Builds Paper plugins written with the Redstone framework and generates plugin.yml"
+            description = "Builds Paper plugins written with the Redstone framework and generates paper-plugin.yml"
             tags = listOf("minecraft", "paper", "kotlin")
         }
     }

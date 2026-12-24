@@ -75,8 +75,8 @@ public abstract class RedstonePlugin implements Plugin<Project> {
         Configuration runtime = project.getConfigurations().getByName("runtimeClasspath");
         SourceSet main = java.getSourceSets().getByName("main");
 
-        TaskProvider<GeneratePluginYml> generate = project.getTasks().register("generatePluginYml", GeneratePluginYml.class, task -> {
-            task.setDescription("Writes plugin.yml from the redstone block and the dependencies");
+        TaskProvider<GeneratePaperPlugin> generate = project.getTasks().register("generatePaperPlugin", GeneratePaperPlugin.class, task -> {
+            task.setDescription("Writes paper-plugin.yml from the redstone block and the dependencies");
             task.getPluginName().set(redstone.getPluginName());
             task.getPluginVersion().set(project.provider(() -> String.valueOf(project.getVersion())));
             task.getMain().set(redstone.getMain());
@@ -90,9 +90,8 @@ public abstract class RedstonePlugin implements Plugin<Project> {
             task.getClassDirectories().from(main.getOutput().getClassesDirs());
             task.getOutputDirectory().set(project.getLayout().getBuildDirectory().dir("generated/redstone"));
             // A hand-written file always wins.
-            boolean handWritten = main.getResources().getSrcDirs().stream()
-                    .anyMatch(directory -> new File(directory, "plugin.yml").exists() || new File(directory, "paper-plugin.yml").exists());
-            task.onlyIf("there is no hand-written plugin.yml", t -> !handWritten);
+            task.getWriteDescriptor().set(main.getResources().getSrcDirs().stream()
+                    .noneMatch(directory -> new File(directory, "paper-plugin.yml").exists()));
         });
 
         FileCollection bundled = runtime.getIncoming().artifactView((ArtifactView.ViewConfiguration view) ->
@@ -103,7 +102,7 @@ public abstract class RedstonePlugin implements Plugin<Project> {
             task.getDestinationDirectory().set(project.getLayout().getProjectDirectory().dir("target"));
             task.getArchiveBaseName().set(redstone.getPluginName());
             task.setDuplicatesStrategy(DuplicatesStrategy.EXCLUDE);
-            task.from(generate.map(GeneratePluginYml::getOutputDirectory));
+            task.from(generate.map(GeneratePaperPlugin::getOutputDirectory));
             task.dependsOn(bundled);
             task.from((Callable<List<Object>>) () -> bundled.getFiles().stream()
                     .map(file -> file.isDirectory() ? (Object) file : archives.zipTree(file))

@@ -7,7 +7,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.gradle.api.DefaultTask;
@@ -22,7 +24,9 @@ import org.gradle.api.tasks.Optional;
 import org.gradle.api.tasks.OutputDirectory;
 import org.gradle.api.tasks.TaskAction;
 
-public abstract class GeneratePluginYml extends DefaultTask {
+/** Writes paper-plugin.yml and the library list that RedstoneLoader reads. */
+public abstract class GeneratePaperPlugin extends DefaultTask {
+    private static final String LOADER = "io.github.mrjimin.redstone.paper.loader.RedstoneLoader";
     private static final String ANNOTATION = "Lio/github/mrjimin/redstone/annotation/RedstoneApplication;";
 
     @Input
@@ -54,6 +58,10 @@ public abstract class GeneratePluginYml extends DefaultTask {
     @Input
     public abstract ListProperty<String> getLibraries();
 
+    /** False when the project has its own paper-plugin.yml. */
+    @Input
+    public abstract Property<Boolean> getWriteDescriptor();
+
     @Classpath
     public abstract ConfigurableFileCollection getClassDirectories();
 
@@ -62,19 +70,41 @@ public abstract class GeneratePluginYml extends DefaultTask {
 
     @TaskAction
     public void generate() throws IOException {
+        Path output = getOutputDirectory().get().getAsFile().toPath();
+        Files.createDirectories(output);
+        Files.write(output.resolve("redstone-libraries.txt"), getLibraries().get());
+        Path descriptor = output.resolve("paper-plugin.yml");
+        if (getWriteDescriptor().get()) {
+            Files.writeString(descriptor, descriptor());
+        } else {
+            Files.deleteIfExists(descriptor);
+        }
+    }
+
+    private String descriptor() {
         StringBuilder yml = new StringBuilder();
         line(yml, "name", getPluginName().get());
         line(yml, "version", getPluginVersion().get());
         line(yml, "main", getMain().isPresent() ? getMain().get() : findMain());
+        line(yml, "loader", LOADER);
         line(yml, "api-version", getApiVersion().get());
         if (getPluginDescription().isPresent()) line(yml, "description", getPluginDescription().get());
         list(yml, "authors", getAuthors().get());
-        list(yml, "depend", getDepends().get());
-        list(yml, "softdepend", getSoftDepends().get());
-        list(yml, "libraries", getLibraries().get());
-        Path output = getOutputDirectory().get().getAsFile().toPath();
-        Files.createDirectories(output);
-        Files.writeString(output.resolve("plugin.yml"), yml);
+        dependencies(yml);
+        return yml.toString();
+    }
+
+    /** A required plugin wins when the same name is also listed as optional. */
+    private void dependencies(StringBuilder yml) {
+        Map<String, Boolean> plugins = new LinkedHashMap<>();
+        getDepends().get().forEach(plugin -> plugins.put(plugin, true));
+        getSoftDepends().get().forEach(plugin -> plugins.putIfAbsent(plugin, false));
+        if (plugins.isEmpty()) return;
+        yml.append("dependencies:\n  server:\n");
+        plugins.forEach((plugin, required) -> yml.append("    ").append(quote(plugin)).append(":\n")
+                .append("      load: BEFORE\n")
+                .append("      required: ").append(required).append('\n')
+                .append("      join-classpath: true\n"));
     }
 
     private static String quote(String value) {

@@ -15,7 +15,7 @@ Check that the class has a component annotation and is inside a scanned package.
 
 ## `NoClassDefFoundError: kotlin/...`
 
-The Redstone Gradle plugin fills `libraries` for you. Remove your own `plugin.yml` if you wrote one.
+The Redstone Gradle plugin downloads them for you. If you wrote your own `paper-plugin.yml`, check that it has the `loader` line.
 
 ## Not supported yet
 

@@ -6,7 +6,7 @@ import org.gradle.api.provider.Property;
 
 /** The {@code redstone { }} block. Every value is optional. */
 public abstract class RedstoneExtension {
-    /** Plugin name in plugin.yml. Defaults to the project name. */
+    /** Plugin name in paper-plugin.yml. Defaults to the project name. */
     public abstract Property<String> getPluginName();
 
     /** Main class. Found from {@code @RedstoneApplication} when not set. */

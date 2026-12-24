@@ -15,7 +15,7 @@ jar에 들어 있는 파일만 복사해요. `src/main/resources/`에 두세요.
 
 ## `NoClassDefFoundError: kotlin/...`
 
-Redstone Gradle 플러그인을 쓰면 `libraries`가 자동으로 채워져요. `plugin.yml`을 직접 작성했다면 지우세요.
+Redstone Gradle 플러그인이 자동으로 내려받게 해 줘요. `paper-plugin.yml`을 직접 작성했다면 `loader` 줄이 있는지 확인하세요.
 
 ## 아직 지원하지 않는 것
 
