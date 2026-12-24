@@ -1,37 +1,44 @@
 ---
 sidebar_position: 3
-title: 설정 주입
+title: 설정
 ---
 
-# 설정 주입
+# 설정
 
-YAML 구역을 data class에 채워서 다른 빈처럼 주입받아요.
+설정은 `application.yml`에 둬요. `redstone.profiles.active`에 적은 프로필은 `application-{profile}.yml`을 그 위에 덮어써요.
 
-```yaml title="config.yml"
-home:
-  max-homes: 3
-  prices:
-    default: 100
-    vip: 50
+```yaml title="application.yml"
+redstone:
+  profiles:
+    active: dev
+shop:
+  tax: 0.1
+  max-items: 20
 ```
+
+## @Value
+
+값 하나를 주입해요. `:` 뒤는 기본값이에요.
 
 ```kotlin
-@ConfigurationProperties(prefix = "home")
-data class HomeProperties(
-    val maxHomes: Int = 3,                       // max-homes
-    val prices: Map<String, Int> = emptyMap(),
-)
-
-@ConfigurationProperties(file = "messages.yml")
-data class Messages(val welcome: String = "Hello")
+@Service
+class ShopService(@Value("shop.tax:0.1") private val tax: Double)
 ```
 
-## 지원 타입
+## @ConfigurationProperties
 
-`String`, `Int`, `Long`, `Double`, `Float`, `Boolean`, enum, `List`, `Set`, `Map<String, T>`, data class
+```kotlin
+@ConfigurationProperties(prefix = "shop")
+data class ShopProperties(val tax: Double = 0.1, val maxItems: Int = 20)
+```
 
-## 규칙
+## 조건
 
-- 파일이 없으면 jar에 들어 있는 기본 파일을 데이터 폴더에 복사해요.
-- 키가 없으면 Kotlin 기본값을 써요. 기본값도 없으면 시작에 실패해요.
-- 타입이 틀리거나 YAML 문법이 틀려도 시작에 실패해요.
+- `@ConditionalOnProperty("shop.enabled", havingValue = "true")`
+- `@ConditionalOnMissingBean(Greeter::class)`
+- `@ConditionalOnClass("com.example.Api")`
+- `@PluginDepend("Vault")`
+
+:::note
+0.2에서 옮길 때: `config.yml`을 `application.yml`로 바꾸고, `database.yml` 내용은 `redstone.database` 아래로 옮기고, `@EnableExposed`를 지우고, `ExposedTemplate`은 Repository 상속이나 `Transactions`로 바꾸세요.
+:::

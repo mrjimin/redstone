@@ -8,7 +8,7 @@ const category = (label: string, dirName: string) => ({
 });
 
 const sidebars: SidebarsConfig = {
-  docs: ['intro', 'getting-started', category('Core', 'core'), category('Paper', 'paper'), category('Reference', 'reference')],
+  docs: ['intro', 'getting-started', category('Core', 'core'), category('Paper', 'paper'), category('Java', 'java'), category('Tools', 'tools'), category('Reference', 'reference')],
 };
 
 export default sidebars;

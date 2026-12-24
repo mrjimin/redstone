@@ -3,8 +3,9 @@ package io.github.mrjimin.redstone.paper.command
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import kotlinx.coroutines.CoroutineScope
+import io.github.mrjimin.redstone.paper.error.ErrorContext
 import io.github.mrjimin.redstone.context.RedstoneContext
-import io.github.mrjimin.redstone.paper.annotation.CommandController
+import io.github.mrjimin.redstone.paper.annotation.Command
 import io.papermc.paper.command.brigadier.CommandSourceStack
 import io.papermc.paper.command.brigadier.Commands
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents
@@ -14,21 +15,22 @@ internal class CommandRegistrar(
     private val plugin: JavaPlugin,
     private val context: RedstoneContext,
     private val scope: CoroutineScope,
+    private val onError: (Throwable, ErrorContext) -> Boolean,
 ) {
     fun register(beans: List<Any>) {
         val scanner = RouteScanner(builtInTypes + beans.filterIsInstance<ArgumentType<*>>())
         val messages = context.getAll(CommandMessages::class).firstOrNull() ?: DefaultCommandMessages
 
         val commands = beans.mapNotNull { bean ->
-            val info = bean.javaClass.getAnnotation(CommandController::class.java) ?: return@mapNotNull null
-            info to CommandDispatcher(info.names.first(), scanner.scan(bean), messages, scope)
+            val info = bean.javaClass.getAnnotation(Command::class.java) ?: return@mapNotNull null
+            info to CommandDispatcher(info.value.first(), scanner.scan(bean), messages, scope, onError = onError)
         }
         if (commands.isEmpty()) return
 
         plugin.lifecycleManager.registerEventHandler(LifecycleEvents.COMMANDS) { event ->
             commands.forEach { (info, dispatcher) ->
-                val root = dispatcher.branch(Commands.literal(info.names.first()), emptyList()).build()
-                event.registrar().register(root, info.description, info.names.drop(1))
+                val root = dispatcher.branch(Commands.literal(info.value.first()), emptyList()).build()
+                event.registrar().register(root, info.description, info.value.drop(1))
             }
         }
     }

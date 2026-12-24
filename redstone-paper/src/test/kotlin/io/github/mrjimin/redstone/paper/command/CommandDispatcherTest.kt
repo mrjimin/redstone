@@ -1,6 +1,6 @@
 package io.github.mrjimin.redstone.paper.command
 
-import io.github.mrjimin.redstone.paper.annotation.CommandMapping
+import io.github.mrjimin.redstone.paper.annotation.Execute
 import io.github.mrjimin.redstone.paper.annotation.Range
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -10,10 +10,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 private class Sample {
-    @CommandMapping("add")
+    @Execute("add")
     fun add(sender: CommandSender, @Range(1, 5) count: Int) = sender.sendMessage("added $count")
 
-    @CommandMapping("load")
+    @Execute("load")
     suspend fun load(sender: CommandSender) {
         throw CommandException("not found")
     }

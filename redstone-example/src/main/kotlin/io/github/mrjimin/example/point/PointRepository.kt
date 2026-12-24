@@ -1,25 +1,18 @@
 package io.github.mrjimin.example.point
 
 import io.github.mrjimin.redstone.annotation.Repository
-import io.github.mrjimin.redstone.exposed.ExposedTemplate
-import io.github.mrjimin.redstone.exposed.player.PlayerDataRepository
-import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
+import io.github.mrjimin.redstone.database.player.PlayerRepository
+import org.jetbrains.exposed.v1.core.ResultRow
+import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
 import java.util.UUID
 
-/** DAO example. */
 @Repository
-class PointRepository(exposed: ExposedTemplate) : PlayerDataRepository<PointData>(exposed) {
-    override fun JdbcTransaction.load(uuid: UUID): PointData? =
-        PointEntity.findById(uuid)?.let { PointData(it.amount) }
-
+class PointRepository : PlayerRepository<PointData>(Points) {
     override fun create(uuid: UUID) = PointData()
 
-    override fun JdbcTransaction.save(uuid: UUID, data: PointData) {
-        val entity = PointEntity.findById(uuid)
-        if (entity == null) {
-            PointEntity.new(uuid) { amount = data.amount }
-        } else {
-            entity.amount = data.amount
-        }
+    override fun read(row: ResultRow) = PointData(row[Points.amount])
+
+    override fun write(row: UpdateBuilder<*>, data: PointData) {
+        row[Points.amount] = data.amount
     }
 }

@@ -18,6 +18,30 @@ internal object ClassPathScanner {
             .map { it.kotlin }
     }
 
+    fun autoConfigurations(anchor: Class<*>): List<KClass<*>> =
+        listed(File(anchor.protectionDomain.codeSource.location.toURI()), "META-INF/redstone/autoconfig/")
+            .mapNotNull { load(it, anchor.classLoader)?.kotlin }
+
+    private fun listed(root: File, directory: String): List<String> =
+        read(root, directory)
+            .flatMap { it.lines() }
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && !it.startsWith("#") }
+            .distinct()
+
+    private fun read(root: File, directory: String): List<String> {
+        if (root.isDirectory) {
+            return File(root, directory).listFiles().orEmpty().sorted().map { it.readText() }
+        }
+        return JarFile(root).use { jar ->
+            jar.entries().asSequence()
+                .filter { !it.isDirectory && it.name.startsWith(directory) }
+                .sortedBy { it.name }
+                .map { entry -> jar.getInputStream(entry).use { it.readBytes().decodeToString() } }
+                .toList()
+        }
+    }
+
     private fun load(name: String, loader: ClassLoader): Class<*>? =
         try {
             Class.forName(name, false, loader)

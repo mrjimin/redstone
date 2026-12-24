@@ -5,21 +5,21 @@ title: 명령어
 
 # 명령어
 
-`@CommandController`는 Brigadier 명령어로 등록돼요. 첫 이름이 명령어이고 나머지는 별칭이에요.
+`@Command`는 Brigadier 명령어로 등록돼요. 첫 이름이 명령어이고 나머지는 별칭이에요.
 
 ```kotlin
-@CommandController("home", "집", description = "Homes")
+@Command("home", "집", description = "Homes")
 @Permission("myplugin.home")
 class HomeCommand(private val homes: HomeService) {
 
-    @CommandMapping                       // /home
+    @Execute                       // /home
     fun list(player: Player) { }
 
-    @CommandMapping("set", "설정")         // /home set <name>
+    @Execute("set", "설정", description = "Set a home")  // /home set <name>
     @Cooldown(3)
     fun set(player: Player, name: String) { }
 
-    @CommandMapping("rename")             // /home rename <name> <newName...>
+    @Execute("rename")             // /home rename <name> <newName...>
     fun rename(
         player: Player,
         @Suggest(from = "names") name: String,
@@ -34,7 +34,7 @@ class HomeCommand(private val homes: HomeService) {
 
 첫 파라미터는 보낸 사람이에요. 타입(`Player`, `ConsoleCommandSender`, `CommandSender`)에 따라 사용할 수 있는 대상이 정해져요. 기본값이 있는 파라미터는 생략할 수 있어요.
 
-`String`, `Int`, `Long`, `Double`, `Boolean`, `Player`, enum
+`String`, `Int`, `Long`, `Double`, `Float`, `Boolean`, `UUID`, `Player`, `World`, enum
 
 컴포넌트를 만들면 타입을 추가할 수 있어요.
 
@@ -53,6 +53,7 @@ class MaterialType : ArgumentType<Material> {
 | `@Cooldown(seconds)` | 성공한 뒤 기다리는 시간 |
 | `@Range(min, max)` | 숫자 범위 |
 | `@Greedy` | 남은 입력 전체, 마지막 파라미터만 |
+| `@Name` | 사용법에 보이는 인자 이름 |
 | `@Suggest` | 자동완성 값 또는 제공 대상 |
 
 ## 메시지
@@ -77,7 +78,7 @@ class MyMessages : CommandMessages {
 `suspend` 명령어는 메인 스레드에서 시작하므로 `withContext` 밖에서는 Bukkit API를 써도 안전해요.
 
 ```kotlin
-@CommandMapping("stats")
+@Execute("stats")
 suspend fun stats(player: Player) {
     val stats = withContext(Dispatchers.IO) { repository.load(player.uniqueId) }
     player.sendMessage(stats.toString())

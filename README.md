@@ -32,17 +32,22 @@
 |---|---|
 | Dependency injection | `@Component` `@Service` `@Repository` `@Bean` |
 | Lifecycle | `@PostConstruct` `@PreDestroy` |
-| Typed configuration | `@ConfigurationProperties` |
-| Commands with tab completion | `@CommandController` `@CommandMapping` |
+| Typed configuration | `application.yml` `@Value` `@ConfigurationProperties` |
+| Auto-configuration | Add the dependency |
+| Java support | [Docs](https://mrjimin.github.io/redstone/docs/java) |
+| Events | `@Listener` `@Subscribe` |
+| Chest menus | `Menu` `PagedMenu` |
+| Messages and error handling | `Messages` `@ExceptionHandler` |
+| Commands with tab completion | `@Command` `@Execute` |
 | Coroutine scheduler | `@Scheduled` |
-| Conditional beans | `@ConditionalOnPlugin` `@Conditional` |
-| Database and player data (optional module) | `@EnableExposed` `@ExposedTable` |
+| Conditional beans | `@PluginDepend` `@Conditional` |
+| Database and player data (optional module) | `DatabaseRepository` `PlayerRepository` `PlayerTable` `@Table` |
 
 ## Quick start
 
 ```kotlin
 dependencies {
-    implementation("io.github.mrjimin:redstone-paper:0.2.0")
+    implementation("io.github.mrjimin:redstone-paper:0.3.0")
 }
 ```
 
@@ -60,9 +65,9 @@ class GreetingService(private val properties: GreetingProperties) {
     fun greet(name: String) = "${properties.message}, $name!"
 }
 
-@CommandController("greet")
+@Command("greet")
 class GreetCommand(private val greetings: GreetingService) {
-    @CommandMapping
+    @Execute
     fun greet(sender: CommandSender) = sender.sendMessage(greetings.greet(sender.name))
 }
 ```
@@ -88,7 +93,7 @@ Started MyPlugin in 42 ms (4 beans)
 |---|---|
 | [`redstone-core`](redstone-core) | Container, scanning, configuration binding |
 | [`redstone-paper`](redstone-paper) | Plugin base class, commands, listeners, scheduler |
-| [`redstone-exposed`](redstone-exposed) | Exposed database support (optional) |
+| [`redstone-database`](redstone-database) | Exposed database support (optional) |
 | [`redstone-example`](redstone-example) | Example plugin |
 
 ## Contributing

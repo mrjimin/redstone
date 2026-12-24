@@ -1,7 +1,8 @@
 package io.github.mrjimin.redstone.paper.command
 
-import io.github.mrjimin.redstone.paper.annotation.CommandMapping
+import io.github.mrjimin.redstone.paper.annotation.Execute
 import io.github.mrjimin.redstone.paper.annotation.Cooldown
+import io.github.mrjimin.redstone.paper.annotation.Name
 import io.github.mrjimin.redstone.paper.annotation.Permission
 import io.github.mrjimin.redstone.paper.annotation.Suggest
 import org.bukkit.command.CommandSender
@@ -22,7 +23,7 @@ internal class RouteScanner(types: List<ArgumentType<*>>) {
         val classPermission = controller::class.findAnnotation<Permission>()?.value
 
         return controller::class.memberFunctions.flatMap { function ->
-            val mapping = function.findAnnotation<CommandMapping>() ?: return@flatMap emptyList()
+            val mapping = function.findAnnotation<Execute>() ?: return@flatMap emptyList()
             function.isAccessible = true
 
             val senderType = function.valueParameters.firstOrNull()?.type?.classifier as? KClass<*>
@@ -35,9 +36,9 @@ internal class RouteScanner(types: List<ArgumentType<*>>) {
             val permissions = listOfNotNull(classPermission, function.findAnnotation<Permission>()?.value)
             val cooldown = function.findAnnotation<Cooldown>()?.seconds ?: 0
 
-            mapping.paths.toList().ifEmpty { listOf("") }.mapIndexed { index, path ->
+            mapping.value.toList().ifEmpty { listOf("") }.mapIndexed { index, path ->
                 val words = path.split(" ").filter { it.isNotEmpty() }
-                CommandRoute(controller, function, words, index == 0, permissions, senderType, arguments, cooldown)
+                CommandRoute(controller, function, words, index == 0, permissions, senderType, arguments, cooldown, mapping.description)
             }
         }
     }
@@ -53,7 +54,8 @@ internal class RouteScanner(types: List<ArgumentType<*>>) {
             suggest.from.isEmpty() -> suggest.values.toList().let { values -> { values } }
             else -> source(controller, suggest.from)
         }
-        return Argument(parameter, type, suggestions)
+        val name = parameter.findAnnotation<Name>()?.value ?: parameter.name.orEmpty()
+        return Argument(parameter, name, type, suggestions)
     }
 
     private fun source(controller: Any, name: String): (CommandSender) -> List<String> {

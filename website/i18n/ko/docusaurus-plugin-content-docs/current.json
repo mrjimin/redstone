@@ -14,5 +14,11 @@
   "sidebar.docs.category.Reference": {
     "message": "참고",
     "description": "The label for category 'Reference' in sidebar 'docs'"
+  },
+  "sidebar.docs.category.Java": {
+    "message": "Java"
+  },
+  "sidebar.docs.category.Tools": {
+    "message": "도구"
   }
 }

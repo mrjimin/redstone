@@ -2,6 +2,7 @@ package io.github.mrjimin.redstone.beans
 
 import io.github.mrjimin.redstone.RedstoneException
 import io.github.mrjimin.redstone.annotation.Qualifier
+import io.github.mrjimin.redstone.annotation.Value
 import java.lang.reflect.InvocationTargetException
 import kotlin.reflect.KFunction
 import kotlin.reflect.KParameter
@@ -13,6 +14,8 @@ internal class BeanFactory {
     private val definitions = mutableListOf<BeanDefinition>()
     private val creating = LinkedHashSet<BeanDefinition>()
     private val lifecycle = BeanLifecycle()
+    private val processors = mutableListOf<BeanPostProcessor>()
+    var values: (KParameter, String) -> Any? = { _, _ -> null }
 
     fun add(definition: BeanDefinition) {
         definitions += definition
@@ -23,7 +26,13 @@ internal class BeanFactory {
         lifecycle.ignore(instance)
     }
 
-    fun createAll() = definitions.forEach(::create)
+    fun createAll() {
+        definitions.filter { BeanPostProcessor::class.java.isAssignableFrom(it.type) }
+            .forEach { processors += create(it) as BeanPostProcessor }
+        definitions.forEach(::create)
+    }
+
+    fun has(type: Class<*>): Boolean = candidates(type).isNotEmpty()
 
     fun get(type: Class<*>, name: String? = null): Any =
         find(type, name)?.let(::create) ?: throw RedstoneException("No bean found: ${name ?: type.simpleName}")
@@ -39,6 +48,15 @@ internal class BeanFactory {
         for (parameter in function.parameters) {
             if (parameter.kind == KParameter.Kind.INSTANCE) {
                 arguments[parameter] = receiver
+                continue
+            }
+            val property = parameter.findAnnotation<Value>()
+            if (property != null) {
+                val value = values(parameter, property.value)
+                if (value != null) arguments[parameter] = value
+                else if (parameter.isOptional) continue
+                else if (parameter.type.isMarkedNullable) arguments[parameter] = null
+                else throw RedstoneException("Missing property: ${property.value}")
                 continue
             }
             val type = parameter.type.jvmErasure.javaObjectType
@@ -93,6 +111,7 @@ internal class BeanFactory {
         }
         try {
             val instance = definition.factory()
+            processors.forEach { it.process(instance) }
             lifecycle.initialize(instance)
             definition.instance = instance
             return instance

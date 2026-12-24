@@ -70,11 +70,11 @@ class DatabaseConfig {
 
 ## 조건부 빈
 
-`@ConditionalOnPlugin`은 해당 플러그인이 켜져 있을 때만 클래스나 `@Bean` 함수를 등록해요. 먼저 로드되도록 `softdepend`에 적으세요.
+`@PluginDepend`은 해당 플러그인이 켜져 있을 때만 클래스나 `@Bean` 함수를 등록해요. 먼저 로드되도록 `softdepend`에 적으세요.
 
 ```kotlin
 @Component
-@ConditionalOnPlugin("Vault")
+@PluginDepend("Vault")
 class VaultEconomy : Economy
 ```
 

@@ -1,10 +1,15 @@
 package io.github.mrjimin.redstone.paper
 
+import io.github.mrjimin.redstone.ApplicationRunner
 import io.github.mrjimin.redstone.annotation.RedstoneApplication
 import io.github.mrjimin.redstone.context.RedstoneContext
+import io.github.mrjimin.redstone.paper.annotation.Command
 import io.github.mrjimin.redstone.paper.command.CommandRegistrar
 import io.github.mrjimin.redstone.paper.config.YamlConfigSource
+import io.github.mrjimin.redstone.paper.error.ErrorHandlers
+import io.github.mrjimin.redstone.paper.message.Messages
 import io.github.mrjimin.redstone.paper.event.ListenerRegistrar
+import io.github.mrjimin.redstone.paper.menu.MenuSupport
 import io.github.mrjimin.redstone.paper.scheduler.BukkitDispatcher
 import io.github.mrjimin.redstone.paper.scheduler.ScheduledRegistrar
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -15,10 +20,11 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.plus
 import org.bukkit.plugin.java.JavaPlugin
 import java.util.logging.Level
+import kotlin.reflect.full.hasAnnotation
 
 /** Base class of a Redstone plugin. */
 abstract class RedstonePlugin : JavaPlugin() {
-    private val context = RedstoneContext(YamlConfigSource(this))
+    private val context = RedstoneContext(YamlConfigSource(this), javaClass.classLoader)
     private val mainDispatcher = BukkitDispatcher(this)
     private val errors = CoroutineExceptionHandler { _, error -> logger.log(Level.SEVERE, "Unhandled error", error) }
     private val scope = CoroutineScope(SupervisorJob() + errors + Dispatchers.Default)
@@ -32,8 +38,8 @@ abstract class RedstonePlugin : JavaPlugin() {
             server.pluginManager.disablePlugin(this)
             return
         }
-        val millis = (System.nanoTime() - startedAt) / 1_000_000
-        logger.info("Started $name in $millis ms (${context.beans().size} beans)")
+        val seconds = (System.nanoTime() - startedAt) / 1_000_000_000.0
+        logger.info("Started $name in ${"%.3f".format(seconds)} seconds (${context.beans().size} beans)")
     }
 
     final override fun onDisable() {
@@ -48,18 +54,31 @@ abstract class RedstonePlugin : JavaPlugin() {
             "${javaClass.simpleName} is missing @RedstoneApplication"
         }
         if (application.banner) printBanner()
+        logger.info("Starting $name using Java ${Runtime.version().feature()} and ${server.name} ${server.version}")
 
         context.registerSingleton(this)
         context.registerSingleton(scope, "redstoneScope")
         context.registerSingleton(mainDispatcher, "bukkitDispatcher")
+        context.register(MenuSupport::class, Messages::class)
         context.importFrom(javaClass.kotlin)
         context.scan(javaClass, *application.scanBasePackages)
+        context.loadAutoConfigurations(javaClass, *application.exclude)
+        val profiles = context.environment.activeProfiles
+        logger.info(
+            if (profiles.isEmpty()) "No active profile set"
+            else "The following profiles are active: ${profiles.joinToString()}",
+        )
         context.refresh()
 
         val beans = context.beans()
-        ListenerRegistrar(this).register(beans)
-        CommandRegistrar(this, context, scope + mainDispatcher).register(beans)
-        ScheduledRegistrar(scope, logger).register(beans)
+        val errorHandlers = ErrorHandlers(beans, logger)
+        val listeners = ListenerRegistrar(this, scope + mainDispatcher, errorHandlers::handle).register(beans)
+        CommandRegistrar(this, context, scope + mainDispatcher, errorHandlers::handle).register(beans)
+        ScheduledRegistrar(scope, logger, errorHandlers::handle).register(beans)
+
+        val commands = beans.count { it::class.hasAnnotation<Command>() }
+        logger.info("Mapped $commands commands and $listeners listeners")
+        beans.filterIsInstance<ApplicationRunner>().forEach(ApplicationRunner::run)
     }
 
     private fun printBanner() {

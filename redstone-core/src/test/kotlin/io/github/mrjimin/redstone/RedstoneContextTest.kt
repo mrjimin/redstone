@@ -3,6 +3,7 @@ package io.github.mrjimin.redstone
 import io.github.mrjimin.redstone.annotation.*
 import io.github.mrjimin.redstone.config.ConfigSource
 import io.github.mrjimin.redstone.context.Condition
+import io.github.mrjimin.redstone.context.ConditionContext
 import io.github.mrjimin.redstone.context.RedstoneContext
 import kotlin.reflect.KAnnotatedElement
 import kotlin.test.Test
@@ -50,7 +51,7 @@ private class A(val b: B)
 private class B(val a: A)
 
 private class Never : Condition {
-    override fun matches(element: KAnnotatedElement) = false
+    override fun matches(context: ConditionContext, element: KAnnotatedElement) = false
 }
 
 @Component

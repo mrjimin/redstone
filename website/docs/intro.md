@@ -24,7 +24,7 @@ That is the whole main class. Everything else is a component found by package sc
 | `@Configuration` + `@Bean` | same name |
 | `@ConfigurationProperties` | same name |
 | `@PostConstruct` `@PreDestroy` | same name |
-| `@RestController` + `@RequestMapping` | `@CommandController` + `@CommandMapping` |
+| `@RestController` + `@RequestMapping` | `@Command` + `@Execute` |
 | `@Scheduled` | `@Scheduled` (coroutines) |
 
 :::note

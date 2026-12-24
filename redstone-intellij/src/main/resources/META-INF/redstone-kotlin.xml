@@ -1,0 +1,9 @@
+<idea-plugin>
+    <extensions defaultExtensionNs="org.jetbrains.kotlin">
+        <supportsKotlinPluginMode supportsK2="true"/>
+    </extensions>
+    <extensions defaultExtensionNs="com.intellij">
+        <codeInsight.lineMarkerProvider language="kotlin"
+            implementationClass="io.github.mrjimin.redstone.intellij.RedstoneLineMarkerProvider"/>
+    </extensions>
+</idea-plugin>

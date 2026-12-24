@@ -42,7 +42,7 @@ repositories {
 kotlin { jvmToolchain(25) }
 
 dependencies {
-    implementation("io.github.mrjimin:redstone-paper:0.2.0")
+    implementation("io.github.mrjimin:redstone-paper:0.3.0")
 
     compileOnly(kotlin("stdlib"))
     compileOnly(kotlin("reflect"))
@@ -78,9 +78,9 @@ package com.example
 @RedstoneApplication
 class MyPlugin : RedstonePlugin()
 
-@Component
-class JoinListener : Listener {
-    @EventHandler
+@Listener
+class JoinListener {
+    @Subscribe
     fun onJoin(event: PlayerJoinEvent) = event.player.sendMessage("Welcome!")
 }
 ```

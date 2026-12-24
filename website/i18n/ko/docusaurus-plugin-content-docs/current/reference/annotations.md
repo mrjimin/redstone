@@ -7,8 +7,8 @@ title: 어노테이션 목록
 
 | 패키지 | 어노테이션 |
 |---|---|
-| `annotation` | `RedstoneApplication` `Component` `Service` `Repository` `Configuration` `ConfigurationProperties` `Bean` `Primary` `Qualifier` `Order` `PostConstruct` `PreDestroy` `Conditional` `Import` |
-| `paper.annotation` | `CommandController` `CommandMapping` `Permission` `Cooldown` `Greedy` `Range` `Suggest` `Scheduled` `ConditionalOnPlugin` |
-| `exposed.annotation` | `EnableExposed` `ExposedTable` |
+| `annotation` | `RedstoneApplication` `Component` `Service` `Repository` `Configuration` `ConfigurationProperties` `Bean` `Primary` `Qualifier` `Order` `PostConstruct` `PreDestroy` `Conditional` `Import` `Value` `AutoConfiguration` `ConditionalOnProperty` `ConditionalOnMissingBean` `ConditionalOnClass` |
+| `paper.annotation` | `Listener` `Subscribe` `ExceptionHandler` `Command` `Execute` `Name` `Permission` `Cooldown` `Greedy` `Range` `Suggest` `Scheduled` `PluginDepend` |
+| `database.table` | `Table` |
 
 패키지는 `io.github.mrjimin.redstone` 기준이에요.

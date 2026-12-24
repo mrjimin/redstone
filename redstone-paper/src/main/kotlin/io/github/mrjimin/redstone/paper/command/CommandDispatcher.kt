@@ -1,5 +1,7 @@
 package io.github.mrjimin.redstone.paper.command
 
+import io.github.mrjimin.redstone.paper.error.ErrorContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.bukkit.command.CommandSender
@@ -20,6 +22,7 @@ internal class CommandDispatcher(
     private val messages: CommandMessages,
     private val scope: CoroutineScope,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val onError: (Throwable, ErrorContext) -> Boolean = { _, _ -> false },
 ) {
     private val readyAt = mutableMapOf<Pair<String, KFunction<*>>, Long>()
 
@@ -33,8 +36,13 @@ internal class CommandDispatcher(
             run(route, sender, args.drop(route.path.size))
         } catch (e: CommandException) {
             sender.sendMessage(e.message.orEmpty())
+        } catch (e: Exception) {
+            if (!onError(e, context(route, sender))) throw e
         }
     }
+
+    private fun context(route: CommandRoute, sender: CommandSender) =
+        ErrorContext("${route.instance::class.simpleName}.${route.function.name}", sender)
 
     private fun run(route: CommandRoute, sender: CommandSender, inputs: List<String>) {
         if (!route.allows(sender)) fail(messages.noPermission())
@@ -65,6 +73,10 @@ internal class CommandDispatcher(
         } catch (e: CommandException) {
             readyAt.remove(key)
             sender.sendMessage(e.message.orEmpty())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (!onError(e, context(route, sender))) throw e
         }
     }
 
@@ -137,7 +149,10 @@ internal class CommandDispatcher(
         ?.joinToString(" ") { if (it.parameter.isOptional) "${it.name}?" else it.name }
 
     private fun help(sender: CommandSender) =
-        routes.filter { it.primary && it.usableBy(sender) }.forEach { sender.sendMessage(messages.usage(usage(it))) }
+        routes.filter { it.primary && it.usableBy(sender) }.forEach {
+            val description = if (it.description.isEmpty()) "" else " - ${it.description}"
+            sender.sendMessage(messages.usage(usage(it)) + description)
+        }
 
     private fun usage(route: CommandRoute): String {
         val arguments = route.arguments.map {
