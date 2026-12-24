@@ -1,0 +1,4 @@
+name: RedstoneExample
+version: 0.1.0
+main: io.github.mrjimin.example.ExamplePlugin
+api-version: '26.3'
