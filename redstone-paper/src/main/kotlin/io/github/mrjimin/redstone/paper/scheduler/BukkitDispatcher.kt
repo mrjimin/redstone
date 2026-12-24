@@ -6,7 +6,7 @@ import kotlinx.coroutines.cancel
 import org.bukkit.plugin.java.JavaPlugin
 import kotlin.coroutines.CoroutineContext
 
-/** withContext(main) { } 으로 메인 스레드 */
+/** Dispatcher of the server main thread. */
 class BukkitDispatcher internal constructor(private val plugin: JavaPlugin) : CoroutineDispatcher() {
 
     override fun isDispatchNeeded(context: CoroutineContext) = !plugin.server.isPrimaryThread

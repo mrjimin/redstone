@@ -1,0 +1,38 @@
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+@import 'galmuri/dist/galmuri.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/700.css';
+
+:root {
+  --rs-red: #ff3b2f;
+  --rs-green: #6db33f;
+  --ifm-font-family-base: 'Pretendard Variable', system-ui, sans-serif;
+  --ifm-font-family-monospace: 'JetBrains Mono', monospace;
+  --ifm-color-primary: #c92a20;
+  --ifm-color-primary-dark: #b5261d;
+  --ifm-color-primary-darker: #ab241b;
+  --ifm-color-primary-darkest: #8d1d16;
+  --ifm-color-primary-light: #dd2e23;
+  --ifm-color-primary-lighter: #df392f;
+  --ifm-color-primary-lightest: #e45950;
+  --ifm-global-radius: 2px;
+}
+
+html[data-theme='dark'] {
+  --ifm-color-primary: #ff6a60;
+  --ifm-color-primary-dark: #ff4a3f;
+  --ifm-color-primary-darker: #ff3b2f;
+  --ifm-color-primary-darkest: #f21304;
+  --ifm-color-primary-light: #ff8a81;
+  --ifm-color-primary-lighter: #ff9992;
+  --ifm-color-primary-lightest: #ffc8c4;
+  --ifm-background-color: #140f11;
+  --ifm-background-surface-color: #1a1316;
+}
+
+.navbar__title, .markdown h1 { font-family: 'Galmuri11', monospace; font-weight: 700; }
+.navbar { border-bottom: 3px solid var(--rs-red); }
+.navbar__logo img { image-rendering: pixelated; }
+.menu { font-family: var(--ifm-font-family-base); font-size: 0.95rem; }
+.menu__link--active:not(.menu__link--sublist) { border-left: 3px solid var(--rs-red); }
+.markdown h2 { border-bottom: 2px dashed var(--ifm-color-emphasis-300); padding-bottom: 0.3rem; }

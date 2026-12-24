@@ -1,11 +1,14 @@
 package io.github.mrjimin.redstone.paper.command
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import org.bukkit.command.CommandSender
 import org.bukkit.command.ConsoleCommandSender
 import org.bukkit.entity.Player
 import java.lang.reflect.InvocationTargetException
 import kotlin.reflect.KFunction
 import kotlin.reflect.KParameter
+import kotlin.reflect.full.callSuspendBy
 import kotlin.reflect.full.instanceParameter
 import kotlin.reflect.full.isSubclassOf
 import kotlin.reflect.full.valueParameters
@@ -14,6 +17,8 @@ import kotlin.math.ceil
 internal class CommandDispatcher(
     private val label: String,
     private val routes: List<CommandRoute>,
+    private val messages: CommandMessages,
+    private val scope: CoroutineScope,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     private val readyAt = mutableMapOf<Pair<String, KFunction<*>>, Long>()
@@ -32,20 +37,47 @@ internal class CommandDispatcher(
     }
 
     private fun run(route: CommandRoute, sender: CommandSender, inputs: List<String>) {
-        if (!route.allows(sender)) fail("권한이 없어요.")
+        if (!route.allows(sender)) fail(messages.noPermission())
         if (!route.accepts(sender)) fail(senderError(route))
 
         val key = sender.name to route.function
         val remaining = (readyAt[key] ?: 0) - clock()
-        if (remaining > 0) fail("${ceil(remaining / 1000.0).toInt()}초 뒤에 다시 사용할 수 있어요.")
+        if (remaining > 0) fail(messages.cooldown(ceil(remaining / 1000.0).toInt()))
 
         val values = bind(route, sender, inputs)
-        try {
-            route.function.callBy(values)
-        } catch (e: InvocationTargetException) {
-            throw e.targetException as? CommandException ?: e
+        if (route.function.isSuspend) {
+            startCooldown(key, route)
+            scope.launch { invokeSuspending(route, sender, key, values) }
+        } else {
+            unwrap { route.function.callBy(values) }
+            startCooldown(key, route)
         }
+    }
+
+    private suspend fun invokeSuspending(
+        route: CommandRoute,
+        sender: CommandSender,
+        key: Pair<String, KFunction<*>>,
+        values: Map<KParameter, Any?>,
+    ) {
+        try {
+            unwrap { route.function.callSuspendBy(values) }
+        } catch (e: CommandException) {
+            readyAt.remove(key)
+            sender.sendMessage(e.message.orEmpty())
+        }
+    }
+
+    private fun startCooldown(key: Pair<String, KFunction<*>>, route: CommandRoute) {
         if (route.cooldown > 0) readyAt[key] = clock() + route.cooldown * 1000L
+    }
+
+    private inline fun unwrap(block: () -> Unit) {
+        try {
+            block()
+        } catch (e: InvocationTargetException) {
+            throw e.targetException
+        }
     }
 
     private fun bind(route: CommandRoute, sender: CommandSender, inputs: List<String>): Map<KParameter, Any?> {
@@ -57,21 +89,21 @@ internal class CommandDispatcher(
         for (argument in route.arguments) {
             if (index >= inputs.size) {
                 if (argument.parameter.isOptional) continue
-                fail(usage(route))
+                fail(messages.usage(usage(route)))
             }
             val input = if (argument.greedy) {
                 inputs.drop(index).joinToString(" ").also { index = inputs.size }
             } else {
                 inputs[index++]
             }
-            val value = argument.type.parse(input) ?: fail("잘못된 값: $input")
+            val value = argument.type.parse(input) ?: fail(messages.invalidArgument(input))
             argument.range?.let { range ->
                 val number = (value as Number).toDouble()
-                if (number < range.min || number > range.max) fail("${argument.name}: ${range.min}~${range.max}")
+                if (number < range.min || number > range.max) fail(messages.outOfRange(argument.name, range.min, range.max))
             }
             values[argument.parameter] = value
         }
-        if (index < inputs.size) fail(usage(route))
+        if (index < inputs.size) fail(messages.usage(usage(route)))
         return values
     }
 
@@ -105,23 +137,23 @@ internal class CommandDispatcher(
         ?.joinToString(" ") { if (it.parameter.isOptional) "${it.name}?" else it.name }
 
     private fun help(sender: CommandSender) =
-        routes.filter { it.primary && it.usableBy(sender) }.forEach { sender.sendMessage(usage(it)) }
+        routes.filter { it.primary && it.usableBy(sender) }.forEach { sender.sendMessage(messages.usage(usage(it))) }
 
     private fun usage(route: CommandRoute): String {
         val arguments = route.arguments.map {
             if (it.parameter.isOptional) "[${it.name}]" else "<${it.name}>"
         }
         return buildList {
-            addAll(listOf("/${this@CommandDispatcher.label}"))
+            add("/${this@CommandDispatcher.label}")
             addAll(route.path)
             addAll(arguments)
         }.joinToString(" ")
     }
 
     private fun senderError(route: CommandRoute) = when {
-        route.senderType.isSubclassOf(Player::class) -> "플레이어만 사용할 수 있어요."
-        route.senderType.isSubclassOf(ConsoleCommandSender::class) -> "콘솔에서만 사용할 수 있어요."
-        else -> "이 대상은 사용할 수 없어요."
+        route.senderType.isSubclassOf(Player::class) -> messages.playersOnly()
+        route.senderType.isSubclassOf(ConsoleCommandSender::class) -> messages.consoleOnly()
+        else -> messages.unsupportedSender()
     }
 
     private fun CommandRoute.matches(args: List<String>, length: Int) =

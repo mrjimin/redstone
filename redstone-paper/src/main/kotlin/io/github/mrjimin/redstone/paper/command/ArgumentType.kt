@@ -5,6 +5,7 @@ import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import kotlin.reflect.KClass
 
+/** Converts command input. Register a component to add a type. */
 interface ArgumentType<T : Any> {
     val type: KClass<T>
     fun parse(input: String): T?
@@ -20,7 +21,8 @@ private class SimpleType<T : Any>(
     override fun suggest(sender: CommandSender) = suggestions()
 }
 
-private val booleans = mapOf("true" to true, "false" to false, "켜기" to true, "끄기" to false)
+private val booleans =
+    mapOf("true" to true, "false" to false, "on" to true, "off" to false, "켜기" to true, "끄기" to false)
 
 internal val builtInTypes: List<ArgumentType<*>> = listOf(
     SimpleType(String::class) { it },

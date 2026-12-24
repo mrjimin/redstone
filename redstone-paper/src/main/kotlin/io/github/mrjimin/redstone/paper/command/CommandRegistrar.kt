@@ -2,19 +2,26 @@ package io.github.mrjimin.redstone.paper.command
 
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
-import io.github.mrjimin.redstone.paper.command.annotation.Command
+import kotlinx.coroutines.CoroutineScope
+import io.github.mrjimin.redstone.context.RedstoneContext
+import io.github.mrjimin.redstone.paper.annotation.CommandController
 import io.papermc.paper.command.brigadier.CommandSourceStack
 import io.papermc.paper.command.brigadier.Commands
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents
 import org.bukkit.plugin.java.JavaPlugin
 
-internal class CommandRegistrar(private val plugin: JavaPlugin) {
+internal class CommandRegistrar(
+    private val plugin: JavaPlugin,
+    private val context: RedstoneContext,
+    private val scope: CoroutineScope,
+) {
+    fun register(beans: List<Any>) {
+        val scanner = RouteScanner(builtInTypes + beans.filterIsInstance<ArgumentType<*>>())
+        val messages = context.getAll(CommandMessages::class).firstOrNull() ?: DefaultCommandMessages
 
-    fun register(components: List<Any>) {
-        val types = builtInTypes + components.filterIsInstance<ArgumentType<*>>()
-        val commands = components.mapNotNull { instance ->
-            val info = instance.javaClass.getAnnotation(Command::class.java) ?: return@mapNotNull null
-            info to CommandDispatcher(info.names.first(), scanRoutes(instance, types))
+        val commands = beans.mapNotNull { bean ->
+            val info = bean.javaClass.getAnnotation(CommandController::class.java) ?: return@mapNotNull null
+            info to CommandDispatcher(info.names.first(), scanner.scan(bean), messages, scope)
         }
         if (commands.isEmpty()) return
 

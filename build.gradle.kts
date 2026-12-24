@@ -2,6 +2,7 @@ plugins {
     base
     kotlin("jvm") version "2.4.21" apply false
     id("com.gradleup.shadow") version "9.2.2" apply false
+    id("com.vanniktech.maven.publish") version "0.37.0" apply false
 }
 
 tasks.clean {
@@ -18,12 +19,13 @@ subprojects {
     }
 
     plugins.withType<JavaBasePlugin> {
-        tasks.withType<Jar>().configureEach {
+        val pluginJars = tasks.withType<Jar>().matching { it.name == "jar" || it.name == "shadowJar" }
+        pluginJars.configureEach {
             destinationDirectory = layout.projectDirectory.dir("target")
         }
 
         val copyJars = tasks.register<Copy>("copyJars") {
-            from(tasks.withType<Jar>())
+            from(pluginJars)
             into(rootProject.layout.projectDirectory.dir("target"))
         }
 

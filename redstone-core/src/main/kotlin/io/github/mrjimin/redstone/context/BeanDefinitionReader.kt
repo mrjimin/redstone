@@ -1,0 +1,91 @@
+package io.github.mrjimin.redstone.context
+
+import io.github.mrjimin.redstone.RedstoneException
+import io.github.mrjimin.redstone.annotation.Bean
+import io.github.mrjimin.redstone.annotation.Conditional
+import io.github.mrjimin.redstone.annotation.ConfigurationProperties
+import io.github.mrjimin.redstone.annotation.Order
+import io.github.mrjimin.redstone.annotation.Primary
+import io.github.mrjimin.redstone.annotation.Qualifier
+import io.github.mrjimin.redstone.beans.BeanDefinition
+import io.github.mrjimin.redstone.beans.BeanFactory
+import io.github.mrjimin.redstone.config.ConfigBinder
+import io.github.mrjimin.redstone.config.ConfigSource
+import kotlin.reflect.KAnnotatedElement
+import kotlin.reflect.KClass
+import kotlin.reflect.KFunction
+import kotlin.reflect.full.findAnnotation
+import kotlin.reflect.full.hasAnnotation
+import kotlin.reflect.full.memberFunctions
+import kotlin.reflect.full.primaryConstructor
+import kotlin.reflect.jvm.jvmErasure
+
+internal class BeanDefinitionReader(
+    private val factory: BeanFactory,
+    private val configSource: ConfigSource,
+) {
+    private val files = mutableMapOf<String, Map<String, Any?>>()
+    private val registered = mutableSetOf<KClass<*>>()
+
+    fun read(type: KClass<*>) {
+        if (type.java.isInterface || type.isAbstract || !registered.add(type) || !matches(type)) return
+
+        val properties = type.findAnnotation<ConfigurationProperties>()
+        val name = nameOf(type, type.simpleName!!)
+
+        factory.add(definition(name, type, type) { create(type, properties) })
+
+        type.memberFunctions
+            .filter { it.hasAnnotation<Bean>() && matches(it) }
+            .forEach { readBean(type, it) }
+    }
+
+    private fun matches(element: KAnnotatedElement): Boolean =
+        element.annotations
+            .mapNotNull { it as? Conditional ?: it.annotationClass.findAnnotation<Conditional>() }
+            .all { condition(it.value).matches(element) }
+
+    private fun condition(type: KClass<out Condition>): Condition =
+        type.objectInstance ?: factory.invoke(checkNotNull(type.primaryConstructor)) as Condition
+
+    private fun readBean(owner: KClass<*>, function: KFunction<*>) {
+        val explicit = function.findAnnotation<Bean>()!!.name
+        val name = explicit.ifEmpty { nameOf(function, function.name) }
+
+        factory.add(
+            definition(name, function.returnType.jvmErasure, function) {
+                factory.invoke(function, factory.get(owner.java))
+            },
+        )
+    }
+
+    private fun definition(name: String, type: KClass<*>, source: KAnnotatedElement, create: () -> Any) =
+        BeanDefinition(
+            name = name,
+            type = type.javaObjectType,
+            primary = source.hasAnnotation<Primary>(),
+            order = source.findAnnotation<Order>()?.value ?: Int.MAX_VALUE,
+            factory = create,
+        )
+
+    private fun nameOf(source: KAnnotatedElement, fallback: String) =
+        source.findAnnotation<Qualifier>()?.value ?: fallback.replaceFirstChar { it.lowercase() }
+
+    private fun create(type: KClass<*>, properties: ConfigurationProperties?): Any {
+        if (properties != null) return ConfigBinder.bind(type, section(properties), properties.prefix)
+
+        type.objectInstance?.let { return it }
+        val constructor = type.primaryConstructor ?: throw RedstoneException("No primary constructor: ${type.simpleName}")
+        return factory.invoke(constructor)
+    }
+
+    private fun section(properties: ConfigurationProperties): Map<*, *> {
+        var section: Map<*, *> = files.getOrPut(properties.file) { configSource.load(properties.file) }
+
+        properties.prefix.split('.').filter { it.isNotEmpty() }.forEach { key ->
+            val value = section[key] ?: return emptyMap<Any, Any>()
+            section = value as? Map<*, *> ?: throw RedstoneException("Not a configuration section: ${properties.prefix}")
+        }
+        return section
+    }
+}

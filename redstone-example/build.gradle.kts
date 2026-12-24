@@ -12,6 +12,12 @@ dependencies {
     compileOnly("io.papermc.paper:paper-api:26.3.build.+")
 }
 
+tasks.processResources {
+    val values = mapOf("version" to project.version, "kotlinVersion" to "2.4.21", "coroutinesVersion" to "1.11.0")
+    inputs.properties(values)
+    filesMatching("plugin.yml") { expand(values) }
+}
+
 tasks.jar {
     enabled = false
 }

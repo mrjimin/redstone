@@ -1,5 +1,3 @@
 home:
   max-homes: 3
-  defaults:
-    - 기지
-    - 농장
+  welcome: true

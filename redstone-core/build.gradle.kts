@@ -1,5 +1,7 @@
 plugins {
     kotlin("jvm")
+    `java-library`
+    id("com.vanniktech.maven.publish")
 }
 
 kotlin {
@@ -7,10 +9,24 @@ kotlin {
 }
 
 dependencies {
-    implementation(kotlin("reflect"))
+    compileOnlyApi(kotlin("stdlib"))
+    compileOnlyApi(kotlin("reflect"))
+
     testImplementation(kotlin("test"))
+    testImplementation(kotlin("reflect"))
+    testImplementation(platform("org.junit:junit-bom:5.13.4"))
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 tasks.test {
     useJUnitPlatform()
+}
+
+mavenPublishing {
+    publishToMavenCentral()
+
+    val signingKeys = listOf("signingInMemoryKey", "signing.keyId")
+    if (signingKeys.any { providers.gradleProperty(it).isPresent }) {
+        signAllPublications()
+    }
 }

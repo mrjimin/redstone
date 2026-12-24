@@ -1,4 +1,9 @@
 name: RedstoneExample
-version: 0.1.0
+version: '${version}'
 main: io.github.mrjimin.example.ExamplePlugin
 api-version: '26.3'
+softdepend: [Vault]
+libraries:
+  - org.jetbrains.kotlin:kotlin-stdlib:${kotlinVersion}
+  - org.jetbrains.kotlin:kotlin-reflect:${kotlinVersion}
+  - org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:${coroutinesVersion}

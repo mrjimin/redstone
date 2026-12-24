@@ -1,0 +1,25 @@
+.hero {
+  padding: 5rem 1rem 4rem;
+  text-align: center;
+  color: #f6eeee;
+  background: #140f11 radial-gradient(#3a2b2f 1.5px, transparent 1.5px) 0 0 / 28px 28px;
+  border-bottom: 4px solid var(--rs-red);
+}
+.mark { width: 128px; height: 128px; image-rendering: pixelated; }
+.title { font-family: 'Galmuri11', monospace; font-size: clamp(3rem, 12vw, 6rem); margin: 1rem 0 0.5rem; text-shadow: 6px 6px 0 #7a1c18; }
+.tagline, .boot, .buttons a, .card h2 { font-family: 'Galmuri11', monospace; }
+.tagline { font-size: 1.3rem; color: #ab999c; }
+.boot { color: var(--rs-green); }
+.cursor { display: inline-block; width: 0.6em; height: 1em; margin-left: 0.4em; vertical-align: text-bottom; background: var(--rs-green); animation: blink 1s steps(1) infinite; }
+.buttons { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; margin-top: 2rem; }
+.buttons a { padding: 0.7rem 1.6rem; border: 3px solid var(--rs-red); box-shadow: 5px 5px 0 #7a1c18; color: #f6eeee; }
+.buttons a:hover { color: #fff; text-decoration: none; transform: translate(2px, 2px); box-shadow: 3px 3px 0 #7a1c18; }
+.primary { background: var(--rs-red); }
+.features { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.card { padding: 1.5rem; border: 2px solid var(--ifm-color-emphasis-300); border-top: 6px solid var(--rs-red); }
+.card code { font-size: 0.8rem; }
+.card h2 { font-size: 1.15rem; margin-top: 1rem; }
+.sample { max-width: 720px; margin: 3rem auto 0; }
+
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }

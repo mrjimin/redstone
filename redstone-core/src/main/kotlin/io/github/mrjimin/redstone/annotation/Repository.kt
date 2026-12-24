@@ -1,0 +1,5 @@
+package io.github.mrjimin.redstone.annotation
+
+@Component
+@Target(AnnotationTarget.CLASS)
+annotation class Repository

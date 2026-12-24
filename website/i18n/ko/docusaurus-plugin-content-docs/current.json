@@ -1,0 +1,18 @@
+{
+  "version.label": {
+    "message": "Next",
+    "description": "The label for version current"
+  },
+  "sidebar.docs.category.Core": {
+    "message": "Core",
+    "description": "The label for category 'Core' in sidebar 'docs'"
+  },
+  "sidebar.docs.category.Paper": {
+    "message": "Paper",
+    "description": "The label for category 'Paper' in sidebar 'docs'"
+  },
+  "sidebar.docs.category.Reference": {
+    "message": "참고",
+    "description": "The label for category 'Reference' in sidebar 'docs'"
+  }
+}
