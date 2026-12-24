@@ -6,9 +6,12 @@ import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerJoinEvent
 
 @Component
-class JoinListener : Listener {
+class JoinListener(
+    private val homes: HomeService
+) : Listener {
+
     @EventHandler
     fun onJoin(event: PlayerJoinEvent) {
-        event.player.sendMessage("Hello, ${event.player.name}!")
+        event.player.sendMessage("Hello, ${event.player.name}! 집 ${homes.names().size}개")
     }
 }

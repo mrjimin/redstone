@@ -1,10 +1,8 @@
 package io.github.mrjimin.redstone.paper.command
 
 import io.github.mrjimin.redstone.paper.annotations.command.Greedy
-import io.github.mrjimin.redstone.paper.annotations.command.Name
 import io.github.mrjimin.redstone.paper.annotations.command.Permission
 import io.github.mrjimin.redstone.paper.annotations.command.Subcommand
-import io.github.mrjimin.redstone.paper.annotations.command.Suggest
 import io.github.mrjimin.redstone.paper.annotations.command.TabComplete
 import org.bukkit.command.CommandSender
 import org.bukkit.command.ConsoleCommandSender
@@ -17,6 +15,7 @@ import kotlin.reflect.full.hasAnnotation
 import kotlin.reflect.full.instanceParameter
 import kotlin.reflect.full.isSubclassOf
 import kotlin.reflect.full.memberFunctions
+import kotlin.reflect.full.memberProperties
 import kotlin.reflect.full.valueParameters
 import kotlin.reflect.jvm.isAccessible
 
@@ -32,6 +31,7 @@ internal class CommandHandler(
         val permissions: List<String>,
         val sender: KParameter,
         val arguments: List<KParameter>,
+        val completions: Map<KParameter, (CommandSender) -> List<String>>,
     )
 
     private val types: Map<KClass<*>, ArgumentType<*>> = types.associateBy { it.type }
@@ -51,10 +51,11 @@ internal class CommandHandler(
             check(!parameter.hasAnnotation<Greedy>() || index == arguments.lastIndex) {
                 "@Greedy는 마지막에만: ${function.name}"
             }
-            parameter.findAnnotation<TabComplete>()?.let { tab ->
-                check(functions.any { it.name == tab.function }) { "자동완성 함수 없음: ${tab.function}" }
-            }
         }
+        val completions = arguments.mapNotNull { parameter ->
+            val tab = parameter.findAnnotation<TabComplete>() ?: return@mapNotNull null
+            parameter to completion(tab)
+        }.toMap()
         val permissions = listOfNotNull(
             instance::class.findAnnotation<Permission>()?.value,
             function.findAnnotation<Permission>()?.value,
@@ -62,11 +63,44 @@ internal class CommandHandler(
         val paths = sub.paths.toList().ifEmpty { listOf("") }
 
         paths.mapIndexed { index, path ->
-            Route(function, path.split(" ").filter { it.isNotEmpty() }, index == 0, permissions, sender, arguments)
+            val words = path.split(" ").filter { it.isNotEmpty() }
+            Route(function, words, index == 0, permissions, sender, arguments, completions)
         }
     }
 
-    fun visible(sender: CommandSender) = routes.any { usable(sender, it) }
+    private fun completion(tab: TabComplete): (CommandSender) -> List<String> {
+        if (tab.from.isEmpty()) {
+            val values = tab.values.toList()
+            return { values }
+        }
+        val property = instance::class.memberProperties.firstOrNull { it.name == tab.from }
+        if (property != null) {
+            property.isAccessible = true
+            return { asStrings(property.getter.call(instance)) }
+        }
+        val function = functions.firstOrNull { it.name == tab.from }
+            ?: error("자동완성 대상 없음: ${tab.from}")
+        return { sender ->
+            val result = if (function.valueParameters.isEmpty()) function.call(instance)
+            else function.call(instance, sender)
+            asStrings(result)
+        }
+    }
+
+    private fun asStrings(value: Any?) = (value as Iterable<*>).map { it.toString() }
+
+    fun visible(sender: CommandSender, prefix: List<String> = emptyList()) =
+        routes.any { it.path.take(prefix.size) == prefix && usable(sender, it) }
+
+    fun children(prefix: List<String>) = routes.map { it.path }
+        .filter { it.size > prefix.size && it.take(prefix.size) == prefix }
+        .map { it[prefix.size] }
+        .distinct()
+
+    fun hint(path: List<String>): String? = routes
+        .firstOrNull { it.path == path && it.arguments.isNotEmpty() }
+        ?.arguments
+        ?.joinToString(" ") { if (it.isOptional) "${it.name}?" else "${it.name}" }
 
     fun execute(sender: CommandSender, args: List<String>) {
         val route = routes.filter { matches(it, args, it.path.size) }.maxByOrNull { it.path.size }
@@ -98,6 +132,7 @@ internal class CommandHandler(
         route.function.callBy(values)
     }
 
+    /** args의 마지막 값은 지금 입력 중인 단어예요. */
     fun suggest(sender: CommandSender, args: List<String>): List<String> {
         val index = args.lastIndex
         return routes.filter { usable(sender, it) }
@@ -107,22 +142,13 @@ internal class CommandHandler(
                         if (matches(route, args, index)) listOf(route.path[index]) else emptyList()
                     matches(route, args, route.path.size) ->
                         route.arguments.getOrNull(index - route.path.size)
-                            ?.let { complete(sender, it) }
+                            ?.let { route.completions[it]?.invoke(sender) ?: types.getValue(it.classOf()).suggest(sender) }
                             .orEmpty()
                     else -> emptyList()
                 }
             }
             .distinct()
             .filter { it.startsWith(args[index], ignoreCase = true) }
-    }
-
-    private fun complete(sender: CommandSender, parameter: KParameter): List<String> {
-        parameter.findAnnotation<Suggest>()?.let { return it.values.toList() }
-        parameter.findAnnotation<TabComplete>()?.let { tab ->
-            val function = functions.first { it.name == tab.function }
-            return (function.call(instance, sender) as Iterable<*>).map { it.toString() }
-        }
-        return types.getValue(parameter.classOf()).suggest(sender)
     }
 
     private fun matches(route: Route, args: List<String>, length: Int) =
@@ -145,8 +171,7 @@ internal class CommandHandler(
 
     private fun usage(sender: CommandSender, route: Route) {
         val arguments = route.arguments.map {
-            val name = it.findAnnotation<Name>()?.value ?: it.name
-            if (it.isOptional) "[$name]" else "<$name>"
+            if (it.isOptional) "[${it.name}]" else "<${it.name}>"
         }
         sender.sendMessage(buildList {
             addAll(listOf("/${this@CommandHandler.label}"))
