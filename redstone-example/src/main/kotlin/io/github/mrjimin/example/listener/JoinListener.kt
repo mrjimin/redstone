@@ -1,15 +1,14 @@
 package io.github.mrjimin.example.listener
 
 import io.github.mrjimin.example.home.HomeService
-import io.github.mrjimin.redstone.annotation.Component
-import org.bukkit.event.EventHandler
-import org.bukkit.event.Listener
+import io.github.mrjimin.redstone.paper.annotation.Listener
+import io.github.mrjimin.redstone.paper.annotation.Subscribe
 import org.bukkit.event.player.PlayerJoinEvent
 
-@Component
-class JoinListener(private val homes: HomeService) : Listener {
+@Listener
+class JoinListener(private val homes: HomeService) {
 
-    @EventHandler
+    @Subscribe
     fun onJoin(event: PlayerJoinEvent) {
         if (!homes.welcome) return
         val player = event.player

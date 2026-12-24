@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.3.0 (2026-12-24)
+
+### Added
+- `application.yml` with profiles, `@Value`, `ApplicationRunner`, `BeanPostProcessor`
+- Auto-configuration and `@ConditionalOnProperty`, `@ConditionalOnMissingBean`, `@ConditionalOnClass`
+- `redstone-database` replaces `redstone-exposed`: `DatabaseRepository`, `Transactions`, `itemStack`, `itemStacks` and `location` columns, automatic creation of new columns, configurable `save-interval`
+- Java support
+- `PlayerTable`, `PlayerRepository`, `find` and `edit` for offline players, `PlayerDataLoadedEvent`
+- Player locks so that servers sharing a database behind a proxy do not overwrite each other
+- `component` column
+- `@ExceptionHandler`, `Messages` (`messages.yml`) and `PagedMenu`
+- Chest menus with `Menu`
+- `@Listener` / `@Subscribe` events with `suspend` support
+- `Float`, `UUID` and `World` command arguments, `@Name`, sub command descriptions
+- IntelliJ plugin for bean navigation
+
+### Changed (breaking)
+- The default configuration file is `application.yml`; database settings are under `redstone.database`
+- The database module turns on by itself; `@EnableExposed` and `ExposedTemplate` are removed
+- `Listener` with `@EventHandler` is replaced by `@Listener` with `@Subscribe`
+- `@CommandController` and `@CommandMapping` are renamed to `@Command` and `@Execute`
+- `@ExposedTable` is renamed to `@Table`
+- `@ConditionalOnPlugin` is renamed to `@PluginDepend`
+- `Condition.matches` receives a `ConditionContext`
+
 ## 0.2.0 (unreleased)
 
 ### Added

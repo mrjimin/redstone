@@ -6,9 +6,12 @@ import io.github.mrjimin.redstone.scan.ClassPathScanner
 import kotlin.reflect.KClass
 
 /** Redstone's ApplicationContext: register, refresh, use, close. */
-class RedstoneContext(configSource: ConfigSource = ConfigSource { emptyMap() }) : AutoCloseable {
+class RedstoneContext(
+    configSource: ConfigSource = ConfigSource { emptyMap() },
+    classLoader: ClassLoader = RedstoneContext::class.java.classLoader,
+) : AutoCloseable {
     private val factory = BeanFactory()
-    private val reader = BeanDefinitionReader(factory, configSource)
+    private val reader = BeanDefinitionReader(factory, configSource, classLoader)
     private var refreshed = false
 
     fun register(vararg types: KClass<*>) {
@@ -28,6 +31,13 @@ class RedstoneContext(configSource: ConfigSource = ConfigSource { emptyMap() }) 
 
     fun scan(anchor: Class<*>, vararg basePackages: String) {
         register(*ClassPathScanner.scan(anchor, basePackages.toList()).toTypedArray())
+    }
+
+    val environment: Environment get() = reader.environment
+
+    /** Registers the auto-configurations found in the jar of [anchor]. Call after [scan]. */
+    fun loadAutoConfigurations(anchor: Class<*>, vararg exclude: KClass<*>) {
+        register(*ClassPathScanner.autoConfigurations(anchor).filter { it !in exclude }.toTypedArray())
     }
 
     fun refresh() {

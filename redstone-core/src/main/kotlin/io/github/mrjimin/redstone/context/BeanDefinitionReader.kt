@@ -10,6 +10,7 @@ import io.github.mrjimin.redstone.annotation.Primary
 import io.github.mrjimin.redstone.annotation.Qualifier
 import io.github.mrjimin.redstone.beans.BeanDefinition
 import io.github.mrjimin.redstone.beans.BeanFactory
+import io.github.mrjimin.redstone.beans.constructorOf
 import io.github.mrjimin.redstone.config.ConfigBinder
 import io.github.mrjimin.redstone.config.ConfigSource
 import kotlin.reflect.KAnnotatedElement
@@ -18,13 +19,27 @@ import kotlin.reflect.KFunction
 import kotlin.reflect.full.findAnnotation
 import kotlin.reflect.full.hasAnnotation
 import kotlin.reflect.full.memberFunctions
-import kotlin.reflect.full.primaryConstructor
 import kotlin.reflect.jvm.jvmErasure
 
 internal class BeanDefinitionReader(
     private val factory: BeanFactory,
     private val configSource: ConfigSource,
-) {
+    private val loader: ClassLoader,
+) : ConditionContext {
+    override val environment by lazy { Environment(configSource) }
+
+    init {
+        factory.values = { parameter, expression ->
+            val key = expression.substringBefore(':')
+            val fallback = if (':' in expression) expression.substringAfter(':') else null
+            (environment[key] ?: fallback)?.let { ConfigBinder.value(it, parameter.type, key) }
+        }
+    }
+
+    override val classLoader: ClassLoader get() = loader
+
+    override fun hasBean(type: Class<*>) = factory.has(type)
+
     private val files = mutableMapOf<String, Map<String, Any?>>()
     private val registered = mutableSetOf<KClass<*>>()
 
@@ -53,10 +68,10 @@ internal class BeanDefinitionReader(
     private fun matches(element: KAnnotatedElement): Boolean =
         element.annotations
             .mapNotNull { it as? Conditional ?: it.annotationClass.findAnnotation<Conditional>() }
-            .all { condition(it.value).matches(element) }
+            .all { condition(it.value).matches(this, element) }
 
     private fun condition(type: KClass<out Condition>): Condition =
-        objectOf(type) as Condition? ?: factory.invoke(checkNotNull(type.primaryConstructor)) as Condition
+        objectOf(type) as Condition? ?: factory.invoke(constructorOf(type)) as Condition
 
     private fun readBean(owner: KClass<*>, function: KFunction<*>) {
         val explicit = function.findAnnotation<Bean>()!!.name
@@ -85,8 +100,7 @@ internal class BeanDefinitionReader(
         if (properties != null) return ConfigBinder.bind(type, section(properties), properties.prefix)
 
         objectOf(type)?.let { return it }
-        val constructor = type.primaryConstructor ?: throw RedstoneException("No primary constructor: ${type.simpleName}")
-        return factory.invoke(constructor)
+        return factory.invoke(constructorOf(type))
     }
 
     private fun objectOf(type: KClass<*>): Any? =
@@ -97,7 +111,11 @@ internal class BeanDefinitionReader(
         }
 
     private fun section(properties: ConfigurationProperties): Map<*, *> {
-        var section: Map<*, *> = files.getOrPut(properties.file) { configSource.load(properties.file) }
+        var section: Map<*, *> = if (properties.file == "application.yml") {
+            environment.properties
+        } else {
+            files.getOrPut(properties.file) { configSource.load(properties.file) }
+        }
 
         properties.prefix.split('.').filter { it.isNotEmpty() }.forEach { key ->
             val value = section[key] ?: return emptyMap<Any, Any>()

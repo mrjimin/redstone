@@ -1,0 +1,13 @@
+redstone:
+  # profiles:
+  #   active: dev        # also loads application-dev.yml
+  datasource:
+    type: sqlite         # sqlite, mysql, mariadb
+    file: data.db
+
+visit:
+  message: "&a방문 횟수: &e"
+
+home:
+  max-homes: 3
+  welcome: true

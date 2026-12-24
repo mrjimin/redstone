@@ -11,12 +11,12 @@ import kotlin.reflect.full.hasAnnotation
 
 internal class Argument(
     val parameter: KParameter,
+    val name: String,
     val type: ArgumentType<*>,
     val suggestions: (CommandSender) -> List<String>,
 ) {
     val greedy = parameter.hasAnnotation<Greedy>()
     val range = parameter.findAnnotation<Range>()
-    val name = parameter.name.orEmpty()
 }
 
 internal class CommandRoute(
@@ -28,4 +28,5 @@ internal class CommandRoute(
     val senderType: KClass<*>,
     val arguments: List<Argument>,
     val cooldown: Int,
+    val description: String,
 )

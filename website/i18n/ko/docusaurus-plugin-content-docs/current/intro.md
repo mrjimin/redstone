@@ -24,7 +24,7 @@ class MyPlugin : RedstonePlugin()
 | `@Configuration` + `@Bean` | 이름이 같아요 |
 | `@ConfigurationProperties` | 이름이 같아요 |
 | `@PostConstruct` `@PreDestroy` | 이름이 같아요 |
-| `@RestController` + `@RequestMapping` | `@CommandController` + `@CommandMapping` |
+| `@RestController` + `@RequestMapping` | `@Command` + `@Execute` |
 | `@Scheduled` | `@Scheduled` (코루틴) |
 
 :::note

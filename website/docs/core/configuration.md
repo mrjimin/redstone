@@ -1,37 +1,44 @@
 ---
 sidebar_position: 3
-title: Configuration properties
+title: Configuration
 ---
 
-# Configuration properties
+# Configuration
 
-Bind a YAML section to a data class and inject it like any bean.
+Settings live in `application.yml`. Profiles listed in `redstone.profiles.active` load `application-{profile}.yml` on top of it.
 
-```yaml title="config.yml"
-home:
-  max-homes: 3
-  prices:
-    default: 100
-    vip: 50
+```yaml title="application.yml"
+redstone:
+  profiles:
+    active: dev
+shop:
+  tax: 0.1
+  max-items: 20
 ```
+
+## @Value
+
+Inject a single property. Text after `:` is the default.
 
 ```kotlin
-@ConfigurationProperties(prefix = "home")
-data class HomeProperties(
-    val maxHomes: Int = 3,                       // max-homes
-    val prices: Map<String, Int> = emptyMap(),
-)
-
-@ConfigurationProperties(file = "messages.yml")
-data class Messages(val welcome: String = "Hello")
+@Service
+class ShopService(@Value("shop.tax:0.1") private val tax: Double)
 ```
 
-## Supported types
+## @ConfigurationProperties
 
-`String`, `Int`, `Long`, `Double`, `Float`, `Boolean`, enum, `List`, `Set`, `Map<String, T>`, data class
+```kotlin
+@ConfigurationProperties(prefix = "shop")
+data class ShopProperties(val tax: Double = 0.1, val maxItems: Int = 20)
+```
 
-## Rules
+## Conditions
 
-- If the file is missing, the copy bundled in the jar is written to the data folder.
-- A missing key uses the Kotlin default value. Without a default the startup fails.
-- A wrong type or a YAML syntax error also fails the startup.
+- `@ConditionalOnProperty("shop.enabled", havingValue = "true")`
+- `@ConditionalOnMissingBean(Greeter::class)`
+- `@ConditionalOnClass("com.example.Api")`
+- `@PluginDepend("Vault")`
+
+:::note
+Moving from 0.2: rename `config.yml` to `application.yml`, move `database.yml` under `redstone.database`, remove `@EnableExposed`, and replace `ExposedTemplate` with a repository base class or `Transactions`.
+:::

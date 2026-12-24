@@ -1,12 +1,9 @@
 package io.github.mrjimin.example.visit
 
-import io.github.mrjimin.redstone.exposed.annotation.ExposedTable
-import org.jetbrains.exposed.v1.core.Table
+import io.github.mrjimin.redstone.database.table.PlayerTable
+import io.github.mrjimin.redstone.database.table.Table
 
-@ExposedTable
-object Visits : Table("visits") {
-    val player = varchar("player", 36)
-    val count = integer("count")
-
-    override val primaryKey = PrimaryKey(player)
+@Table
+object Visits : PlayerTable("visits") {
+    val count = integer("count").default(0)
 }

@@ -32,17 +32,22 @@
 |---|---|
 | 의존성 주입 | `@Component` `@Service` `@Repository` `@Bean` |
 | 생명주기 | `@PostConstruct` `@PreDestroy` |
-| 타입 안전 설정 | `@ConfigurationProperties` |
-| 자동완성 명령어 | `@CommandController` `@CommandMapping` |
+| 타입 안전 설정 | `application.yml` `@Value` `@ConfigurationProperties` |
+| 자동 설정 | 의존성만 추가 |
+| Java 지원 | [문서](https://mrjimin.github.io/redstone/ko/docs/java) |
+| 이벤트 | `@Listener` `@Subscribe` |
+| 인벤토리 메뉴 | `Menu` `PagedMenu` |
+| 메시지, 에러 처리 | `Messages` `@ExceptionHandler` |
+| 자동완성 명령어 | `@Command` `@Execute` |
 | 코루틴 스케줄러 | `@Scheduled` |
-| 조건부 빈 | `@ConditionalOnPlugin` `@Conditional` |
-| 데이터베이스, 플레이어 데이터 (선택 모듈) | `@EnableExposed` `@ExposedTable` |
+| 조건부 빈 | `@PluginDepend` `@Conditional` |
+| 데이터베이스, 플레이어 데이터 (선택 모듈) | `DatabaseRepository` `PlayerRepository` `PlayerTable` `@Table` |
 
 ## 빠른 시작
 
 ```kotlin
 dependencies {
-    implementation("io.github.mrjimin:redstone-paper:0.2.0")
+    implementation("io.github.mrjimin:redstone-paper:0.3.0")
 }
 ```
 
@@ -60,9 +65,9 @@ class GreetingService(private val properties: GreetingProperties) {
     fun greet(name: String) = "${properties.message}, $name!"
 }
 
-@CommandController("greet")
+@Command("greet")
 class GreetCommand(private val greetings: GreetingService) {
-    @CommandMapping
+    @Execute
     fun greet(sender: CommandSender) = sender.sendMessage(greetings.greet(sender.name))
 }
 ```
@@ -88,7 +93,7 @@ Started MyPlugin in 42 ms (4 beans)
 |---|---|
 | [`redstone-core`](redstone-core) | 컨테이너, 스캔, 설정 바인딩 |
 | [`redstone-paper`](redstone-paper) | 플러그인 기반 클래스, 명령어, 리스너, 스케줄러 |
-| [`redstone-exposed`](redstone-exposed) | Exposed 데이터베이스 지원 (선택) |
+| [`redstone-database`](redstone-database) | Exposed 데이터베이스 지원 (선택) |
 | [`redstone-example`](redstone-example) | 예제 플러그인 |
 
 ## 기여

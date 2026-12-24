@@ -4,5 +4,5 @@ package io.github.mrjimin.redstone.annotation
 @Target(AnnotationTarget.CLASS)
 annotation class ConfigurationProperties(
     val prefix: String = "",
-    val file: String = "config.yml",
+    val file: String = "application.yml",
 )

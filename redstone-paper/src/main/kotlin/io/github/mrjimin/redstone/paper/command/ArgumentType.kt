@@ -3,6 +3,8 @@ package io.github.mrjimin.redstone.paper.command
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
+import org.bukkit.World
+import java.util.UUID
 import kotlin.reflect.KClass
 
 /** Converts command input. Register a component to add a type. */
@@ -29,6 +31,9 @@ internal val builtInTypes: List<ArgumentType<*>> = listOf(
     SimpleType(Int::class) { it.toIntOrNull() },
     SimpleType(Long::class) { it.toLongOrNull() },
     SimpleType(Double::class) { it.toDoubleOrNull()?.takeIf(Double::isFinite) },
+    SimpleType(Float::class) { it.toFloatOrNull()?.takeIf(Float::isFinite) },
+    SimpleType(UUID::class) { runCatching { UUID.fromString(it) }.getOrNull() },
+    SimpleType(World::class, { Bukkit.getWorlds().map { it.name } }) { Bukkit.getWorld(it) },
     SimpleType(Boolean::class, { booleans.keys.toList() }) { booleans[it.lowercase()] },
     SimpleType(Player::class, { Bukkit.getOnlinePlayers().map { it.name } }) { Bukkit.getPlayerExact(it) },
 )

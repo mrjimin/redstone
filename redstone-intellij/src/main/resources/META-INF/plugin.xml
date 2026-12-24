@@ -1,0 +1,15 @@
+<idea-plugin>
+    <id>io.github.mrjimin.redstone</id>
+    <name>Redstone</name>
+    <vendor url="https://github.com/mrjimin/redstone">mrjimin</vendor>
+    <description><![CDATA[Gutter navigation between Redstone beans and the places that inject them.]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.java</depends>
+    <depends optional="true" config-file="redstone-kotlin.xml">org.jetbrains.kotlin</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <codeInsight.lineMarkerProvider language="JAVA"
+            implementationClass="io.github.mrjimin.redstone.intellij.RedstoneLineMarkerProvider"/>
+    </extensions>
+</idea-plugin>

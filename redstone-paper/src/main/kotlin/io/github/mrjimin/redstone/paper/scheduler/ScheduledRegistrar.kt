@@ -1,6 +1,7 @@
 package io.github.mrjimin.redstone.paper.scheduler
 
 import io.github.mrjimin.redstone.paper.annotation.Scheduled
+import io.github.mrjimin.redstone.paper.error.ErrorContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -18,6 +19,7 @@ import kotlin.time.Duration.Companion.seconds
 internal class ScheduledRegistrar(
     private val scope: CoroutineScope,
     private val logger: Logger,
+    private val onError: (Throwable, ErrorContext) -> Boolean = { _, _ -> false },
 ) {
     fun register(beans: List<Any>) {
         beans.forEach { component ->
@@ -50,7 +52,7 @@ internal class ScheduledRegistrar(
         } catch (e: Exception) {
             val cause = (e as? InvocationTargetException)?.targetException ?: e
             if (cause is CancellationException) throw cause
-            logger.log(Level.SEVERE, "Scheduled task failed: $name", cause)
+            if (!onError(cause, ErrorContext(name))) logger.log(Level.SEVERE, "Scheduled task failed: $name", cause)
         }
     }
 }

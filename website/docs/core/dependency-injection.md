@@ -70,11 +70,11 @@ A missing bean or a circular dependency stops the startup, logs the reason and d
 
 ## Conditional beans
 
-`@ConditionalOnPlugin` registers a class or `@Bean` function only when the plugins are enabled. List them in `softdepend` so they load first.
+`@PluginDepend` registers a class or `@Bean` function only when the plugins are enabled. List them in `softdepend` so they load first.
 
 ```kotlin
 @Component
-@ConditionalOnPlugin("Vault")
+@PluginDepend("Vault")
 class VaultEconomy : Economy
 ```
 
