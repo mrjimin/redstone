@@ -2,7 +2,34 @@
     <id>io.github.mrjimin.redstone</id>
     <name>Redstone</name>
     <vendor url="https://github.com/mrjimin/redstone">mrjimin</vendor>
-    <description><![CDATA[Support for the Redstone framework for Paper plugins: bean gutter icons, navigation between beans and injection points, and no false "unused" warnings.]]></description>
+    <description><![CDATA[
+<p>Navigate Redstone beans in Paper plugins written in Kotlin or Java.</p>
+
+<p><img src="https://raw.githubusercontent.com/mrjimin/redstone/main/assets/marketplace/banner.png" alt="Redstone" width="800"></p>
+
+<p><a href="https://github.com/mrjimin/redstone">Redstone</a> is a Spring-style framework for Paper (Minecraft) plugins.
+This plugin helps IntelliJ IDEA understand it.</p>
+
+<ul>
+  <li>Gutter icon on each bean that leads to the places receiving it</li>
+  <li>Optional icons for injected parameters, events, commands and scheduled functions</li>
+  <li>Navigation between <code>@Suggest(from = "...")</code> and its function or property</li>
+  <li>No false "unused" warnings for classes and functions that Redstone calls</li>
+</ul>
+
+<p>Choose the icons in <b>Settings &rarr; Editor &rarr; General &rarr; Gutter Icons</b>.
+See the <a href="https://mrjimin.github.io/redstone/docs/tools/intellij">plugin guide</a>.</p>
+]]></description>
+
+    <change-notes><![CDATA[
+<p>First release.</p>
+<ul>
+  <li>Bean gutter icons and navigation to injection points</li>
+  <li>Optional icons for parameters, events, commands and scheduled functions</li>
+  <li>No false "unused" warnings</li>
+  <li>Kotlin (K1 and K2 mode) and Java</li>
+</ul>
+]]></change-notes>
 
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.java</depends>

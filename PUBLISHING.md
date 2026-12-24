@@ -40,3 +40,27 @@ The first release of a new plugin ID waits for a manual review by Gradle. Withou
 3. When the `release` workflow has finished, open the deployment on the Central Portal and press **Publish**.
 
 A published version cannot be changed or deleted.
+
+## IntelliJ plugin (JetBrains Marketplace)
+
+The version and the change notes live in `redstone-intellij/build.gradle.kts` and `plugin.xml`.
+
+Create the signing key once, outside the repository:
+
+```bash
+mkdir -p ~/redstone-signing && cd ~/redstone-signing
+openssl genpkey -aes-256-cbc -algorithm RSA -out private.pem -pkeyopt rsa_keygen_bits:4096
+openssl req -key private.pem -new -x509 -days 365 -out chain.crt
+```
+
+Build the signed zip (`target/redstone-intellij-signed.zip`):
+
+```bash
+export CERTIFICATE_CHAIN="$(cat ~/redstone-signing/chain.crt)"
+export PRIVATE_KEY="$(cat ~/redstone-signing/private.pem)"
+read -rs "PRIVATE_KEY_PASSWORD?Key password: " && export PRIVATE_KEY_PASSWORD
+./gradlew -p redstone-intellij signPlugin
+```
+
+The first version must be uploaded on https://plugins.jetbrains.com by hand. Later versions can use a
+Marketplace token in the same shell: `export PUBLISH_TOKEN=...` and `./gradlew -p redstone-intellij publishPlugin`.

@@ -53,9 +53,20 @@ tasks.named("buildPlugin") {
     finalizedBy(copyPlugin)
 }
 
-// Only needed for Marketplace releases.
+// Only needed for Marketplace releases. The keys come from the environment, never from a file in the project.
 tasks.signPlugin {
     certificateChain.set(providers.environmentVariable("CERTIFICATE_CHAIN"))
     privateKey.set(providers.environmentVariable("PRIVATE_KEY"))
     password.set(providers.environmentVariable("PRIVATE_KEY_PASSWORD"))
+    finalizedBy("copySignedPlugin")
+}
+
+tasks.register<Copy>("copySignedPlugin") {
+    from(tasks.named("signPlugin"))
+    into(layout.projectDirectory.dir("../target"))
+    rename { "redstone-intellij-signed.zip" }
+}
+
+tasks.publishPlugin {
+    token.set(providers.environmentVariable("PUBLISH_TOKEN"))
 }
