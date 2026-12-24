@@ -11,21 +11,30 @@ interface ArgumentType<T : Any> {
     fun suggest(sender: CommandSender): List<String> = emptyList()
 }
 
-internal fun <T : Any> argumentType(
-    type: KClass<T>,
-    suggestions: () -> List<String> = { emptyList() },
-    parser: (String) -> T?,
-): ArgumentType<T> = object : ArgumentType<T> {
-    override val type = type
+private class SimpleType<T : Any>(
+    override val type: KClass<T>,
+    private val suggestions: () -> List<String> = { emptyList() },
+    private val parser: (String) -> T?,
+) : ArgumentType<T> {
     override fun parse(input: String) = parser(input)
     override fun suggest(sender: CommandSender) = suggestions()
 }
 
-internal val defaultTypes: List<ArgumentType<*>> = listOf(
-    argumentType(String::class) { it },
-    argumentType(Int::class) { it.toIntOrNull() },
-    argumentType(Long::class) { it.toLongOrNull() },
-    argumentType(Double::class) { it.toDoubleOrNull() },
-    argumentType(Boolean::class, { listOf("true", "false") }) { it.toBooleanStrictOrNull() },
-    argumentType(Player::class, { Bukkit.getOnlinePlayers().map { it.name } }) { Bukkit.getPlayerExact(it) },
+private val booleans = mapOf("true" to true, "false" to false, "켜기" to true, "끄기" to false)
+
+internal val builtInTypes: List<ArgumentType<*>> = listOf(
+    SimpleType(String::class) { it },
+    SimpleType(Int::class) { it.toIntOrNull() },
+    SimpleType(Long::class) { it.toLongOrNull() },
+    SimpleType(Double::class) { it.toDoubleOrNull()?.takeIf(Double::isFinite) },
+    SimpleType(Boolean::class, { booleans.keys.toList() }) { booleans[it.lowercase()] },
+    SimpleType(Player::class, { Bukkit.getOnlinePlayers().map { it.name } }) { Bukkit.getPlayerExact(it) },
 )
+
+internal fun enumType(type: KClass<*>): ArgumentType<*> {
+    val constants = type.java.enumConstants.map { it as Enum<*> }
+    @Suppress("UNCHECKED_CAST")
+    return SimpleType(type as KClass<Any>, { constants.map { it.name.lowercase() } }) { input ->
+        constants.find { it.name.equals(input, ignoreCase = true) }
+    }
+}
