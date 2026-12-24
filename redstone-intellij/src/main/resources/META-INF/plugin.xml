@@ -3,22 +3,17 @@
     <name>Redstone</name>
     <vendor url="https://github.com/mrjimin/redstone">mrjimin</vendor>
     <description><![CDATA[
-<p>Navigate Redstone beans in Paper plugins written in Kotlin or Java.</p>
-
-<p><img src="https://raw.githubusercontent.com/mrjimin/redstone/main/assets/marketplace/banner.png" alt="Redstone" width="800"></p>
-
-<p><a href="https://github.com/mrjimin/redstone">Redstone</a> is a Spring-style framework for Paper (Minecraft) plugins.
-This plugin helps IntelliJ IDEA understand it.</p>
-
+<p><img src="https://raw.githubusercontent.com/mrjimin/redstone/main/assets/marketplace.png" alt="Redstone" width="420" height="105"><br>
+Navigate Redstone beans in Paper plugins written in Kotlin or Java.</p>
 <ul>
-  <li>Gutter icon on each bean that leads to the places receiving it</li>
-  <li>Optional icons for injected parameters, events, commands and scheduled functions</li>
-  <li>Navigation between <code>@Suggest(from = "...")</code> and its function or property</li>
-  <li>No false "unused" warnings for classes and functions that Redstone calls</li>
+  <li>Jump from a bean to the places that receive it</li>
+  <li>Optional icons for parameters, events, commands and schedules</li>
+  <li>Navigation for <code>@Suggest(from = "...")</code></li>
+  <li>No false "unused" warnings for code that Redstone calls</li>
 </ul>
-
-<p>Choose the icons in <b>Settings &rarr; Editor &rarr; General &rarr; Gutter Icons</b>.
-See the <a href="https://mrjimin.github.io/redstone/docs/tools/intellij">plugin guide</a>.</p>
+<p><a href="https://mrjimin.github.io/redstone/docs/getting-started">Get started</a> &middot;
+<a href="https://mrjimin.github.io/redstone/docs/tools/intellij">Plugin guide</a> &middot;
+<a href="https://github.com/mrjimin/redstone/issues">Issues</a></p>
 ]]></description>
 
     <change-notes><![CDATA[
