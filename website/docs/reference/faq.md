@@ -15,8 +15,8 @@ Check that the class has a component annotation and is inside a scanned package.
 
 ## `NoClassDefFoundError: kotlin/...`
 
-Add the `libraries` section to `plugin.yml`.
+The Redstone Gradle plugin fills `libraries` for you. Remove your own `plugin.yml` if you wrote one.
 
 ## Not supported yet
 
-Field injection, prototype scope, `@Value`, reloading configuration at runtime.
+Field injection, prototype scope, reloading configuration at runtime.

@@ -46,12 +46,12 @@
 ## Quick start
 
 ```kotlin
-dependencies {
-    implementation("io.github.mrjimin:redstone-paper:0.3.1")
+plugins {
+    id("io.github.mrjimin.redstone") version "0.4.0"
 }
 ```
 
-Then finish the setup with **[Getting started](https://mrjimin.github.io/redstone/docs/getting-started)**.
+That is the whole build file. `plugin.yml` is generated. See **[Getting started](https://mrjimin.github.io/redstone/docs/getting-started)**.
 
 ```kotlin
 @RedstoneApplication
@@ -94,6 +94,7 @@ Started MyPlugin in 42 ms (4 beans)
 | [`redstone-core`](redstone-core) | Container, scanning, configuration binding |
 | [`redstone-paper`](redstone-paper) | Plugin base class, commands, listeners, scheduler |
 | [`redstone-database`](redstone-database) | Exposed database support (optional) |
+| [`redstone-gradle`](redstone-gradle) | Gradle plugin: build setup and `plugin.yml` |
 | [`redstone-example`](redstone-example) | Example plugin |
 
 ## IntelliJ plugin

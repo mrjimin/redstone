@@ -5,13 +5,7 @@ title: Java
 
 # Java
 
-Redstone은 Kotlin으로 만들었고 Java에서도 쓸 수 있어요. 매개변수 이름이 남도록 컴파일 옵션 `-parameters`를 넣으세요.
-
-```kotlin title="build.gradle.kts"
-tasks.withType<JavaCompile>().configureEach {
-    options.compilerArgs.add("-parameters")
-}
-```
+Redstone은 Kotlin으로 만들었고 Java에서도 쓸 수 있어요. 같은 [Gradle 플러그인](../getting-started.md)을 쓰고 소스는 `src/main/java/`에 두세요.
 
 ```java
 @RedstoneApplication
@@ -29,7 +23,7 @@ public class ShopService {
     }
 }
 
-@Command(names = "shop")
+@Command("shop")
 public class ShopCommand {
     @Execute
     public void open(CommandSender sender) {}
@@ -37,7 +31,7 @@ public class ShopCommand {
 ```
 
 :::note
-Java로만 만든 플러그인도 `plugin.yml`에 Kotlin 라이브러리가 필요해요. Exposed를 쓰는 Repository는 Kotlin으로 작성하고 Java 클래스에 주입해서 쓰세요. suspend 함수는 Kotlin에서만 돼요.
+Java로만 만든 플러그인도 같은 Gradle 플러그인을 써요. 필요한 Kotlin 라이브러리는 자동으로 추가돼요. Exposed를 쓰는 Repository는 Kotlin으로 작성하고 Java 클래스에 주입해서 쓰세요. suspend 함수는 Kotlin에서만 돼요.
 :::
 
 ## 이벤트

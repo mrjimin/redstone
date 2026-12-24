@@ -1,7 +1,6 @@
 plugins {
     base
     kotlin("jvm") version "2.4.21" apply false
-    id("com.gradleup.shadow") version "9.2.2" apply false
     id("com.vanniktech.maven.publish") version "0.37.0" apply false
 }
 
@@ -20,7 +19,7 @@ tasks.register<Exec>("intellij") {
 
 subprojects {
     group = "io.github.mrjimin"
-    version = "0.3.1"
+    version = providers.gradleProperty("redstoneVersion").get()
 
     repositories {
         mavenCentral()

@@ -46,12 +46,12 @@
 ## 빠른 시작
 
 ```kotlin
-dependencies {
-    implementation("io.github.mrjimin:redstone-paper:0.3.1")
+plugins {
+    id("io.github.mrjimin.redstone") version "0.4.0"
 }
 ```
 
-나머지 설정은 **[시작하기](https://mrjimin.github.io/redstone/ko/docs/getting-started)** 문서를 따라 하세요.
+빌드 파일은 이게 전부예요. `plugin.yml`은 자동으로 만들어져요. **[시작하기](https://mrjimin.github.io/redstone/ko/docs/getting-started)**를 참고하세요.
 
 ```kotlin
 @RedstoneApplication
@@ -94,6 +94,7 @@ Started MyPlugin in 42 ms (4 beans)
 | [`redstone-core`](redstone-core) | 컨테이너, 스캔, 설정 바인딩 |
 | [`redstone-paper`](redstone-paper) | 플러그인 기반 클래스, 명령어, 리스너, 스케줄러 |
 | [`redstone-database`](redstone-database) | Exposed 데이터베이스 지원 (선택) |
+| [`redstone-gradle`](redstone-gradle) | Gradle 플러그인: 빌드 설정과 `plugin.yml` |
 | [`redstone-example`](redstone-example) | 예제 플러그인 |
 
 ## IntelliJ 플러그인

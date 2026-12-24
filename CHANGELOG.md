@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0
+
+### Added
+- Gradle plugin `io.github.mrjimin.redstone`: one line replaces the manual Kotlin, Shadow, dependency and `plugin.yml` setup
+- `redstone { }` options, including `database()`, and the `deploy` task
+
+### Changed
+- `plugin.yml` is generated, with `main` and `libraries` filled in
+- The example plugin uses the Gradle plugin and builds into `target/`
+
 ## 0.3.1 (2026-12-24)
 
 The library code is the same as 0.3.0.

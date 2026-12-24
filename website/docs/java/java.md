@@ -5,13 +5,7 @@ title: Java
 
 # Java
 
-Redstone is written in Kotlin and works with Java. Add the `-parameters` compiler flag so that parameter names are kept.
-
-```kotlin title="build.gradle.kts"
-tasks.withType<JavaCompile>().configureEach {
-    options.compilerArgs.add("-parameters")
-}
-```
+Redstone is written in Kotlin and works with Java. Use the same [Gradle plugin](../getting-started.md) and put your sources in `src/main/java/`.
 
 ```java
 @RedstoneApplication
@@ -29,7 +23,7 @@ public class ShopService {
     }
 }
 
-@Command(names = "shop")
+@Command("shop")
 public class ShopCommand {
     @Execute
     public void open(CommandSender sender) {}
@@ -37,7 +31,7 @@ public class ShopCommand {
 ```
 
 :::note
-Plugins written only in Java still need the Kotlin libraries in `plugin.yml`. Repositories that use Exposed are written in Kotlin and can be injected into Java classes. Suspend functions are Kotlin only.
+Plugins written only in Java use the same Gradle plugin, which adds the Kotlin libraries they need. Repositories that use Exposed are written in Kotlin and can be injected into Java classes. Suspend functions are Kotlin only.
 :::
 
 ## Events

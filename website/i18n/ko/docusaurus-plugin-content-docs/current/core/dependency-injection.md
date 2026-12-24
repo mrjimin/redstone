@@ -78,8 +78,10 @@ class DatabaseConfig {
 class VaultEconomy : Economy
 ```
 
-```yaml title="plugin.yml"
-softdepend: [Vault]
+```kotlin title="build.gradle.kts"
+redstone {
+    softDepend("Vault")
+}
 ```
 
 다른 조건은 `Condition`을 구현하고 `@Conditional(MyCondition::class)`로 써요.

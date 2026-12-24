@@ -10,22 +10,12 @@ Add `redstone-database` and the database is configured automatically. No annotat
 ## Add the module
 
 ```kotlin title="build.gradle.kts"
-implementation("io.github.mrjimin:redstone-database:0.3.1")
-compileOnly("org.jetbrains.exposed:exposed-core:1.6.1")
-compileOnly("org.jetbrains.exposed:exposed-jdbc:1.6.1")
-compileOnly("org.jetbrains.exposed:exposed-dao:1.6.1")
+redstone {
+    database()
+}
 ```
 
-```yaml title="plugin.yml"
-libraries:
-  - org.jetbrains.exposed:exposed-core:1.6.1
-  - org.jetbrains.exposed:exposed-jdbc:1.6.1
-  - org.jetbrains.exposed:exposed-dao:1.6.1
-  - com.zaxxer:HikariCP:7.1.0
-  - org.xerial:sqlite-jdbc:3.53.2.0                # SQLite
-  - com.mysql:mysql-connector-j:9.7.0              # MySQL
-  - org.mariadb.jdbc:mariadb-java-client:3.5.11    # MariaDB
-```
+This adds the module, Exposed and the drivers to the build and to `plugin.yml`.
 
 ## Connection
 

@@ -78,8 +78,10 @@ A missing bean or a circular dependency stops the startup, logs the reason and d
 class VaultEconomy : Economy
 ```
 
-```yaml title="plugin.yml"
-softdepend: [Vault]
+```kotlin title="build.gradle.kts"
+redstone {
+    softDepend("Vault")
+}
 ```
 
 For other rules, implement `Condition` and use `@Conditional(MyCondition::class)`.
