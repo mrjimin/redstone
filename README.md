@@ -36,19 +36,13 @@
 | Commands with tab completion | `@CommandController` `@CommandMapping` |
 | Coroutine scheduler | `@Scheduled` |
 | Conditional beans | `@ConditionalOnPlugin` `@Conditional` |
+| Database and player data (optional module) | `@EnableExposed` `@ExposedTable` |
 
 ## Quick start
 
-> [!NOTE]
-> Redstone is not on Maven Central yet. Publish it locally first:
->
-> ```bash
-> ./gradlew publishToMavenLocal
-> ```
-
 ```kotlin
 dependencies {
-    implementation("io.github.mrjimin:redstone-paper:0.1.0")
+    implementation("io.github.mrjimin:redstone-paper:0.2.0")
 }
 ```
 
@@ -94,6 +88,7 @@ Started MyPlugin in 42 ms (4 beans)
 |---|---|
 | [`redstone-core`](redstone-core) | Container, scanning, configuration binding |
 | [`redstone-paper`](redstone-paper) | Plugin base class, commands, listeners, scheduler |
+| [`redstone-exposed`](redstone-exposed) | Exposed database support (optional) |
 | [`redstone-example`](redstone-example) | Example plugin |
 
 ## Contributing

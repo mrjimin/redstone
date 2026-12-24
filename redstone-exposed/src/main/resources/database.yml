@@ -1,0 +1,13 @@
+# sqlite, mysql or mariadb
+type: sqlite
+
+# sqlite
+file: data.db
+
+# mysql, mariadb
+host: localhost
+port: 3306
+database: minecraft
+username: root
+password: ""
+pool-size: 10

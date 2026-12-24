@@ -52,6 +52,7 @@ abstract class RedstonePlugin : JavaPlugin() {
         context.registerSingleton(this)
         context.registerSingleton(scope, "redstoneScope")
         context.registerSingleton(mainDispatcher, "bukkitDispatcher")
+        context.importFrom(javaClass.kotlin)
         context.scan(javaClass, *application.scanBasePackages)
         context.refresh()
 
