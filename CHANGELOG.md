@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 (unreleased)
+## 0.3.0 (2026-12-24)
 
 ### Added
 - `application.yml` with profiles, `@Value`, `ApplicationRunner`, `BeanPostProcessor`
