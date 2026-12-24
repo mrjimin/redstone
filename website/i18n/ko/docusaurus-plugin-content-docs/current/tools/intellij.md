@@ -9,14 +9,21 @@ title: IntelliJ 플러그인
 
 ## 설치
 
-아직 JetBrains Marketplace에는 없어서 저장소에서 직접 빌드해요. 같은 컴퓨터에 IntelliJ IDEA가 설치되어 있어야 해요.
+1. IntelliJ IDEA에서 **Settings → Plugins → Marketplace**를 여세요.
+2. **Redstone**을 검색하고 **Install**을 누르세요.
+3. IDE를 다시 시작하세요.
+
+[JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37711-redstone)에서도 볼 수 있어요.
+
+### 직접 빌드하기
+
+같은 컴퓨터에 IntelliJ IDEA가 설치되어 있어야 해요.
 
 ```bash
 ./gradlew intellij
 ```
 
-**Settings → Plugins → ⚙ → Install Plugin from Disk**에서 `target/redstone-intellij.zip`을 고르고 IDE를 다시 시작하세요.
-
+**Settings → Plugins → ⚙ → Install Plugin from Disk**에서 `target/redstone-intellij.zip`을 고르세요.
 IntelliJ IDEA가 `/Applications`나 `~/Applications`에 없다면 `./gradlew -p redstone-intellij buildPlugin`에 `-PidePath="..."`를 붙이세요.
 
 ## 거터 아이콘

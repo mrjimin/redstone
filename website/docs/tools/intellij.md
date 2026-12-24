@@ -9,14 +9,21 @@ The plugin shows how your beans are connected and stops IntelliJ from reporting 
 
 ## Install
 
-It is not on JetBrains Marketplace yet, so build it from the repository. IntelliJ IDEA must be installed on the same computer.
+1. Open **Settings → Plugins → Marketplace** in IntelliJ IDEA.
+2. Search for **Redstone** and choose **Install**.
+3. Restart the IDE.
+
+The plugin is also on [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37711-redstone).
+
+### Build from source
+
+IntelliJ IDEA must be installed on the same computer.
 
 ```bash
 ./gradlew intellij
 ```
 
-Then choose `target/redstone-intellij.zip` in **Settings → Plugins → ⚙ → Install Plugin from Disk** and restart the IDE.
-
+Then choose `target/redstone-intellij.zip` in **Settings → Plugins → ⚙ → Install Plugin from Disk**.
 If IntelliJ IDEA is not in `/Applications` or `~/Applications`, add `-PidePath="..."` to `./gradlew -p redstone-intellij buildPlugin`.
 
 ## Gutter icons

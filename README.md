@@ -99,7 +99,7 @@ Started MyPlugin in 42 ms (4 beans)
 
 ## IntelliJ plugin
 
-Gutter icons for beans and no false unused warnings. Build it with `./gradlew intellij` and install `target/redstone-intellij.zip` from disk. See the [plugin guide](https://mrjimin.github.io/redstone/docs/tools/intellij).
+Gutter icons for beans and no false unused warnings. Install **[Redstone](https://plugins.jetbrains.com/plugin/37711-redstone)** from **Settings → Plugins → Marketplace**. See the [plugin guide](https://mrjimin.github.io/redstone/docs/tools/intellij).
 
 ## Contributing
 

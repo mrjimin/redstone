@@ -99,7 +99,7 @@ Started MyPlugin in 42 ms (4 beans)
 
 ## IntelliJ 플러그인
 
-Bean 옆에 거터 아이콘을 표시하고, 잘못된 "사용되지 않음" 경고를 없애요. `./gradlew intellij`로 빌드해 `target/redstone-intellij.zip`을 디스크에서 설치하세요. [플러그인 안내](website/i18n/ko/docusaurus-plugin-content-docs/current/tools/intellij.md)를 참고하세요.
+Bean 옆에 거터 아이콘을 표시하고, 잘못된 "사용되지 않음" 경고를 없애요. **Settings → Plugins → Marketplace**에서 **[Redstone](https://plugins.jetbrains.com/plugin/37711-redstone)**을 설치하세요. [플러그인 안내](https://mrjimin.github.io/redstone/ko/docs/tools/intellij)를 참고하세요.
 
 ## 기여
 
