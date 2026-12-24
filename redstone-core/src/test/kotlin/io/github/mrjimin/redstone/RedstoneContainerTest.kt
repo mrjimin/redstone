@@ -1,6 +1,6 @@
 package io.github.mrjimin.redstone
 
-import io.github.mrjimin.redstone.annotations.Component
+import io.github.mrjimin.redstone.annotation.Component
 import kotlin.test.*
 
 class RedstoneContainerTest {

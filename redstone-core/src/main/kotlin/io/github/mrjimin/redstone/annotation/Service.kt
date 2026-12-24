@@ -1,4 +1,4 @@
-package io.github.mrjimin.redstone.annotations
+package io.github.mrjimin.redstone.annotation
 
 @Component
 @Target(AnnotationTarget.CLASS)

@@ -1,6 +1,6 @@
 package io.github.mrjimin.redstone.paper.command.annotation
 
-import io.github.mrjimin.redstone.annotations.Component
+import io.github.mrjimin.redstone.annotation.Component
 
 @Component
 @Target(AnnotationTarget.CLASS)

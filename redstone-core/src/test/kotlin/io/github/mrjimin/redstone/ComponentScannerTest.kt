@@ -1,6 +1,6 @@
 package io.github.mrjimin.redstone
 
-import io.github.mrjimin.redstone.annotations.Service
+import io.github.mrjimin.redstone.annotation.Service
 import kotlin.test.Test
 import kotlin.test.assertContains
 

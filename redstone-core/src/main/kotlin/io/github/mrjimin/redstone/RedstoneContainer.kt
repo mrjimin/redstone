@@ -1,9 +1,9 @@
 package io.github.mrjimin.redstone
 
-import io.github.mrjimin.redstone.annotations.Bean
-import io.github.mrjimin.redstone.annotations.Primary
-import io.github.mrjimin.redstone.annotations.Start
-import io.github.mrjimin.redstone.annotations.Stop
+import io.github.mrjimin.redstone.annotation.Bean
+import io.github.mrjimin.redstone.annotation.Primary
+import io.github.mrjimin.redstone.annotation.Start
+import io.github.mrjimin.redstone.annotation.Stop
 import java.util.Collections
 import java.util.IdentityHashMap
 import kotlin.reflect.KClass

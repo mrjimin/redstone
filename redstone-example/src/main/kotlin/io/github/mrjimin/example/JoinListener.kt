@@ -1,6 +1,6 @@
 package io.github.mrjimin.example
 
-import io.github.mrjimin.redstone.annotations.Component
+import io.github.mrjimin.redstone.annotation.Component
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerJoinEvent

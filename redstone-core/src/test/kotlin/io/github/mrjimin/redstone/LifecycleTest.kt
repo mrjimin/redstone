@@ -1,7 +1,7 @@
 package io.github.mrjimin.redstone
 
-import io.github.mrjimin.redstone.annotations.Start
-import io.github.mrjimin.redstone.annotations.Stop
+import io.github.mrjimin.redstone.annotation.Start
+import io.github.mrjimin.redstone.annotation.Stop
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
