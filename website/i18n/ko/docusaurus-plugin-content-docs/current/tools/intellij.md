@@ -5,13 +5,36 @@ title: IntelliJ 플러그인
 
 # IntelliJ 플러그인
 
-빈과 주입 지점에 거터 아이콘을 붙여 주는 플러그인이에요.
+빈이 어떻게 연결되는지 보여 주고, Redstone이 호출하는 코드에 "사용되지 않습니다" 경고가 뜨지 않게 해요.
 
-- 빈 클래스나 `@Bean` 함수: 이 빈을 주입받는 곳으로 이동
-- 생성자 매개변수: 주입되는 빈으로 이동
+## 설치
+
+아직 JetBrains Marketplace에는 없어서 저장소에서 직접 빌드해요. 같은 컴퓨터에 IntelliJ IDEA가 설치되어 있어야 해요.
 
 ```bash
-./gradlew -p redstone-intellij buildPlugin   # redstone-intellij/build/distributions/*.zip
+./gradlew intellij
 ```
 
-빌드한 뒤 **Settings → Plugins → ⚙ → Install Plugin from Disk**에서 zip을 선택하세요.
+**Settings → Plugins → ⚙ → Install Plugin from Disk**에서 `target/redstone-intellij.zip`을 고르고 IDE를 다시 시작하세요.
+
+IntelliJ IDEA가 `/Applications`나 `~/Applications`에 없다면 `./gradlew -p redstone-intellij buildPlugin`에 `-PidePath="..."`를 붙이세요.
+
+## 거터 아이콘
+
+**Settings → Editor → General → Gutter Icons**의 Redstone 항목에서 고를 수 있어요.
+
+| 아이콘 | 설정 | 기본 | 누르면 이동하는 곳 |
+|---|---|---|---|
+| ![빈](/img/intellij/bean.svg) | Beans (클래스와 `@Bean`) | 켜짐 | 이 빈을 주입받는 곳 |
+| ![주입](/img/intellij/injected.svg) | Injected parameters | 꺼짐 | 주입되는 빈, 또는 `@Suggest` 원본 |
+| ![핸들러](/img/intellij/handler.svg) | Events, commands and scheduled functions | 꺼짐 | 이벤트, 명령어 클래스, `@Suggest` 인자 |
+
+명령어처럼 아무 데서도 주입받지 않는 빈에도 아이콘은 떠요. 이때는 따로 이동할 곳이 없어요.
+
+## 미사용 경고
+
+아이콘을 모두 꺼도 아래 코드는 미사용으로 표시되지 않아요.
+
+- `@RedstoneApplication` 클래스와 컴포넌트 클래스
+- `@Bean`, `@Subscribe`, `@Execute`, `@Scheduled`, `@ExceptionHandler`, `@PostConstruct`, `@PreDestroy` 함수
+- `@Suggest(from = "...")`가 이름으로 가리키는 함수와 속성

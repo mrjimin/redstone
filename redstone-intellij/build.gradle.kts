@@ -17,10 +17,18 @@ kotlin {
     jvmToolchain(21)
 }
 
+fun installedIde(): String {
+    val candidates = listOf(
+        "/Applications/IntelliJ IDEA.app",
+        "${System.getProperty("user.home")}/Applications/IntelliJ IDEA.app",
+    )
+    return candidates.firstOrNull { File(it).exists() } ?: candidates.first()
+}
+
 dependencies {
     intellijPlatform {
-        // Builds against the IDE installed on this Mac. Change the path if yours differs.
-        local(providers.gradleProperty("idePath").orElse("/Applications/IntelliJ IDEA.app"))
+        // Builds against the IDE installed on this Mac. Override with -PidePath=...
+        local(providers.gradleProperty("idePath").orElse(provider { installedIde() }))
         bundledPlugin("com.intellij.java")
     }
 }
@@ -32,4 +40,22 @@ intellijPlatform {
             untilBuild = provider { null }
         }
     }
+}
+
+// The plugin zip always lands at <project root>/target/redstone-intellij.zip
+val copyPlugin = tasks.register<Copy>("copyPlugin") {
+    from(tasks.named("buildPlugin"))
+    into(layout.projectDirectory.dir("../target"))
+    rename { "redstone-intellij.zip" }
+}
+
+tasks.named("buildPlugin") {
+    finalizedBy(copyPlugin)
+}
+
+// Only needed for Marketplace releases.
+tasks.signPlugin {
+    certificateChain.set(providers.environmentVariable("CERTIFICATE_CHAIN"))
+    privateKey.set(providers.environmentVariable("PRIVATE_KEY"))
+    password.set(providers.environmentVariable("PRIVATE_KEY_PASSWORD"))
 }

@@ -96,6 +96,10 @@ Started MyPlugin in 42 ms (4 beans)
 | [`redstone-database`](redstone-database) | Exposed 데이터베이스 지원 (선택) |
 | [`redstone-example`](redstone-example) | 예제 플러그인 |
 
+## IntelliJ 플러그인
+
+빈 거터 아이콘을 보여 주고 잘못된 미사용 경고를 없애 줘요. `./gradlew intellij`로 빌드해 `target/redstone-intellij.zip`을 디스크에서 설치하세요. [플러그인 안내](website/i18n/ko/docusaurus-plugin-content-docs/current/tools/intellij.md)를 참고하세요.
+
 ## 기여
 
 [CONTRIBUTING.md](CONTRIBUTING.md)를 참고하세요. 배포 방법은 [PUBLISHING.md](PUBLISHING.md)에 있어요.

@@ -9,6 +9,15 @@ tasks.clean {
     delete(layout.projectDirectory.dir("target"))
 }
 
+// Separate Gradle build: it needs a local IntelliJ IDEA, so `build` does not include it.
+tasks.register<Exec>("intellij") {
+    group = "build"
+    description = "Builds the IntelliJ plugin into target/redstone-intellij.zip"
+    val windows = System.getProperty("os.name").startsWith("Windows")
+    val wrapper = layout.projectDirectory.file(if (windows) "gradlew.bat" else "gradlew").asFile.absolutePath
+    commandLine(wrapper, "-p", "redstone-intellij", "buildPlugin")
+}
+
 subprojects {
     group = "io.github.mrjimin"
     version = "0.3.0"

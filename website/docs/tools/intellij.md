@@ -5,13 +5,36 @@ title: IntelliJ plugin
 
 # IntelliJ plugin
 
-The plugin adds gutter icons to beans and injection points.
+The plugin shows how your beans are connected and stops IntelliJ from reporting Redstone code as unused.
 
-- On a bean class or `@Bean` function: go to the places that receive it.
-- On a constructor parameter: go to the bean that is injected.
+## Install
+
+It is not on JetBrains Marketplace yet, so build it from the repository. IntelliJ IDEA must be installed on the same computer.
 
 ```bash
-./gradlew -p redstone-intellij buildPlugin   # redstone-intellij/build/distributions/*.zip
+./gradlew intellij
 ```
 
-Build it, then install the zip with **Settings → Plugins → ⚙ → Install Plugin from Disk**.
+Then choose `target/redstone-intellij.zip` in **Settings → Plugins → ⚙ → Install Plugin from Disk** and restart the IDE.
+
+If IntelliJ IDEA is not in `/Applications` or `~/Applications`, add `-PidePath="..."` to `./gradlew -p redstone-intellij buildPlugin`.
+
+## Gutter icons
+
+Choose them in **Settings → Editor → General → Gutter Icons**, under Redstone.
+
+| Icon | Option | Default | Click goes to |
+|---|---|---|---|
+| ![Bean](/img/intellij/bean.svg) | Beans (classes and `@Bean`) | on | the places that receive the bean |
+| ![Injected](/img/intellij/injected.svg) | Injected parameters | off | the injected bean, or the `@Suggest` source |
+| ![Handler](/img/intellij/handler.svg) | Events, commands and scheduled functions | off | the event, the command class or the `@Suggest` arguments |
+
+A bean that nothing injects, such as a command, still has its icon. There is nowhere else to go from it.
+
+## Unused warnings
+
+These are not reported as unused, even with every icon turned off:
+
+- the `@RedstoneApplication` class and component classes
+- `@Bean`, `@Subscribe`, `@Execute`, `@Scheduled`, `@ExceptionHandler`, `@PostConstruct` and `@PreDestroy` functions
+- functions and properties named by `@Suggest(from = "...")`

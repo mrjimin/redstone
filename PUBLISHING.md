@@ -1,6 +1,6 @@
 # Publishing to Maven Central
 
-`redstone-core` and `redstone-paper` are published. The example is not.
+`redstone-core`, `redstone-paper` and `redstone-database` are published. The example and the IntelliJ plugin are not.
 
 ## Once
 

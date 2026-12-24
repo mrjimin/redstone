@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 (2026-12-24)
+## 0.3.0 (unreleased)
 
 ### Added
 - `application.yml` with profiles, `@Value`, `ApplicationRunner`, `BeanPostProcessor`
@@ -14,7 +14,7 @@
 - Chest menus with `Menu`
 - `@Listener` / `@Subscribe` events with `suspend` support
 - `Float`, `UUID` and `World` command arguments, `@Name`, sub command descriptions
-- IntelliJ plugin for bean navigation
+- IntelliJ plugin: bean navigation, separate gutter icons with settings, no false unused warnings, `./gradlew intellij`
 
 ### Changed (breaking)
 - The default configuration file is `application.yml`; database settings are under `redstone.database`

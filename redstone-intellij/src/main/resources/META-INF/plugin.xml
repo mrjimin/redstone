@@ -2,7 +2,7 @@
     <id>io.github.mrjimin.redstone</id>
     <name>Redstone</name>
     <vendor url="https://github.com/mrjimin/redstone">mrjimin</vendor>
-    <description><![CDATA[Gutter navigation between Redstone beans and the places that inject them.]]></description>
+    <description><![CDATA[Support for the Redstone framework for Paper plugins: bean gutter icons, navigation between beans and injection points, and no false "unused" warnings.]]></description>
 
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.java</depends>
@@ -11,5 +11,7 @@
     <extensions defaultExtensionNs="com.intellij">
         <codeInsight.lineMarkerProvider language="JAVA"
             implementationClass="io.github.mrjimin.redstone.intellij.RedstoneLineMarkerProvider"/>
+        <implicitUsageProvider
+            implementation="io.github.mrjimin.redstone.intellij.RedstoneImplicitUsageProvider"/>
     </extensions>
 </idea-plugin>

@@ -96,6 +96,10 @@ Started MyPlugin in 42 ms (4 beans)
 | [`redstone-database`](redstone-database) | Exposed database support (optional) |
 | [`redstone-example`](redstone-example) | Example plugin |
 
+## IntelliJ plugin
+
+Gutter icons for beans and no false unused warnings. Build it with `./gradlew intellij` and install `target/redstone-intellij.zip` from disk. See the [plugin guide](website/docs/tools/intellij.md).
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Releases are described in [PUBLISHING.md](PUBLISHING.md).

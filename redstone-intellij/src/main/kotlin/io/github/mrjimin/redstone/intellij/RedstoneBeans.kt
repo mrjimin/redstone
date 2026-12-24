@@ -19,6 +19,7 @@ import com.intellij.psi.util.PsiTypesUtil
 
 private const val COMPONENT = "io.github.mrjimin.redstone.annotation.Component"
 private const val BEAN = "io.github.mrjimin.redstone.annotation.Bean"
+private const val APPLICATION = "io.github.mrjimin.redstone.annotation.RedstoneApplication"
 
 /** A bean is a component class or a @Bean method. */
 data class RedstoneBean(val element: PsiElement, val type: PsiType)
@@ -36,7 +37,7 @@ object RedstoneBeans {
     fun candidates(project: Project, parameter: PsiParameter): List<RedstoneBean> =
         all(project).filter { accepts(parameter.type, it.type) }
 
-    private fun parametersOf(bean: RedstoneBean): List<PsiParameter> = when (val element = bean.element) {
+    fun parametersOf(bean: RedstoneBean): List<PsiParameter> = when (val element = bean.element) {
         is PsiClass -> element.constructors.flatMap { it.parameterList.parameters.toList() }
         is PsiMethod -> element.parameterList.parameters.toList()
         else -> emptyList()
@@ -66,6 +67,8 @@ object RedstoneBeans {
                 .filter { it.isAnnotationType && stereotypes.add(it) }
                 .forEach(queue::add)
         }
+
+        JavaPsiFacade.getInstance(project).findClass(APPLICATION, everything)?.let(stereotypes::add)
 
         val classes = stereotypes
             .flatMap { AnnotatedElementsSearch.searchPsiClasses(it, sources).findAll() }
