@@ -1,6 +1,18 @@
 # Changelog
 
-## 0.3.0 (unreleased)
+## 0.3.1 (2026-12-24)
+
+The library code is the same as 0.3.0.
+
+### Added
+- IntelliJ plugin: a different gutter icon for beans, injected parameters and handlers, chosen under Gutter Icons
+- IntelliJ plugin: code that Redstone calls is no longer reported as unused
+- `./gradlew intellij` builds the plugin into `target/redstone-intellij.zip`
+
+### Changed
+- Updated the IntelliJ plugin guide and READMEs
+
+## 0.3.0 (2026-12-24)
 
 ### Added
 - `application.yml` with profiles, `@Value`, `ApplicationRunner`, `BeanPostProcessor`
@@ -14,7 +26,7 @@
 - Chest menus with `Menu`
 - `@Listener` / `@Subscribe` events with `suspend` support
 - `Float`, `UUID` and `World` command arguments, `@Name`, sub command descriptions
-- IntelliJ plugin: bean navigation, separate gutter icons with settings, no false unused warnings, `./gradlew intellij`
+- IntelliJ plugin for bean navigation
 
 ### Changed (breaking)
 - The default configuration file is `application.yml`; database settings are under `redstone.database`
@@ -25,7 +37,7 @@
 - `@ConditionalOnPlugin` is renamed to `@PluginDepend`
 - `Condition.matches` receives a `ConditionContext`
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-24)
 
 ### Added
 - Optional `redstone-exposed` module (SQLite, MySQL, MariaDB) with `@EnableExposed` and `@ExposedTable`

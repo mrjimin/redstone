@@ -10,7 +10,7 @@ title: 데이터베이스 (Exposed)
 ## 모듈 추가
 
 ```kotlin title="build.gradle.kts"
-implementation("io.github.mrjimin:redstone-database:0.3.0")
+implementation("io.github.mrjimin:redstone-database:0.3.1")
 compileOnly("org.jetbrains.exposed:exposed-core:1.6.1")
 compileOnly("org.jetbrains.exposed:exposed-jdbc:1.6.1")
 compileOnly("org.jetbrains.exposed:exposed-dao:1.6.1")
