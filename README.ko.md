@@ -14,30 +14,30 @@
 </p>
 
 <p align="center">
-  <a href="https://mrjimin.github.io/redstone/ko/">📖 문서</a> ·
-  <a href="#-빠른-시작">🚀 빠른 시작</a> ·
-  <a href="redstone-example">🧩 예제</a> ·
-  <a href="CHANGELOG.md">📝 변경 내역</a>
+  <a href="https://mrjimin.github.io/redstone/ko/">문서</a> ·
+  <a href="#빠른-시작">빠른 시작</a> ·
+  <a href="redstone-example">예제</a> ·
+  <a href="CHANGELOG.md">변경 내역</a>
 </p>
 
-<p align="center"><a href="README.md">English</a> · <b>한국어</b></p>
+<p align="center"><a href="README.md">English</a> · <a href="README.ko.md">한국어</a></p>
 
 ---
 
 **Redstone**은 Paper 플러그인을 위한 Spring 스타일 프레임워크예요. 클래스를 만들고 어노테이션만 붙이면 생성, 연결, 등록은 프레임워크가 해요.
 
-## ✨ 기능
+## 기능
 
-| | 기능 | 어노테이션 |
-|---|---|---|
-| 🔌 | 의존성 주입 | `@Component` `@Service` `@Repository` `@Bean` |
-| ♻️ | 생명주기 | `@PostConstruct` `@PreDestroy` |
-| ⚙️ | 타입 안전 설정 | `@ConfigurationProperties` |
-| ⌨️ | 자동완성 명령어 | `@CommandController` `@CommandMapping` |
-| ⏱️ | 코루틴 스케줄러 | `@Scheduled` |
-| 🔀 | 조건부 빈 | `@ConditionalOnPlugin` `@Conditional` |
+| 기능 | 어노테이션 |
+|---|---|
+| 의존성 주입 | `@Component` `@Service` `@Repository` `@Bean` |
+| 생명주기 | `@PostConstruct` `@PreDestroy` |
+| 타입 안전 설정 | `@ConfigurationProperties` |
+| 자동완성 명령어 | `@CommandController` `@CommandMapping` |
+| 코루틴 스케줄러 | `@Scheduled` |
+| 조건부 빈 | `@ConditionalOnPlugin` `@Conditional` |
 
-## 🚀 빠른 시작
+## 빠른 시작
 
 > [!NOTE]
 > 아직 Maven Central에 없어요. 먼저 로컬에 배포하세요.
@@ -88,7 +88,7 @@ Started MyPlugin in 42 ms (4 beans)
 
 </details>
 
-## 📦 모듈
+## 모듈
 
 | 모듈 | 역할 |
 |---|---|
@@ -96,17 +96,11 @@ Started MyPlugin in 42 ms (4 beans)
 | [`redstone-paper`](redstone-paper) | 플러그인 기반 클래스, 명령어, 리스너, 스케줄러 |
 | [`redstone-example`](redstone-example) | 예제 플러그인 |
 
-## 📚 문서
-
-<p align="center">
-  <a href="https://mrjimin.github.io/redstone/ko/"><img src="assets/docs-card.ko.png" alt="문서 보기" width="100%"></a>
-</p>
-
-## 🤝 기여
+## 기여
 
 [CONTRIBUTING.md](CONTRIBUTING.md)를 참고하세요. 배포 방법은 [PUBLISHING.md](PUBLISHING.md)에 있어요.
 
-## 📄 라이선스
+## 라이선스
 
 [Apache License 2.0](LICENSE)
 

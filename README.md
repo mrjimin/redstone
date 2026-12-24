@@ -14,30 +14,30 @@
 </p>
 
 <p align="center">
-  <a href="https://mrjimin.github.io/redstone/">📖 Documentation</a> ·
-  <a href="#-quick-start">🚀 Quick start</a> ·
-  <a href="redstone-example">🧩 Example</a> ·
-  <a href="CHANGELOG.md">📝 Changelog</a>
+  <a href="https://mrjimin.github.io/redstone/">Documentation</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="redstone-example">Example</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-<p align="center"><b>English</b> · <a href="README.ko.md">한국어</a></p>
+<p align="center"><a href="README.md">English</a> · <a href="README.ko.md">한국어</a></p>
 
 ---
 
 **Redstone** is a Spring-style framework for Paper plugins. Write classes, add annotations, and let the framework create, connect and register them.
 
-## ✨ Features
+## Features
 
-| | Feature | Annotations |
-|---|---|---|
-| 🔌 | Dependency injection | `@Component` `@Service` `@Repository` `@Bean` |
-| ♻️ | Lifecycle | `@PostConstruct` `@PreDestroy` |
-| ⚙️ | Typed configuration | `@ConfigurationProperties` |
-| ⌨️ | Commands with tab completion | `@CommandController` `@CommandMapping` |
-| ⏱️ | Coroutine scheduler | `@Scheduled` |
-| 🔀 | Conditional beans | `@ConditionalOnPlugin` `@Conditional` |
+| Feature | Annotations |
+|---|---|
+| Dependency injection | `@Component` `@Service` `@Repository` `@Bean` |
+| Lifecycle | `@PostConstruct` `@PreDestroy` |
+| Typed configuration | `@ConfigurationProperties` |
+| Commands with tab completion | `@CommandController` `@CommandMapping` |
+| Coroutine scheduler | `@Scheduled` |
+| Conditional beans | `@ConditionalOnPlugin` `@Conditional` |
 
-## 🚀 Quick start
+## Quick start
 
 > [!NOTE]
 > Redstone is not on Maven Central yet. Publish it locally first:
@@ -88,7 +88,7 @@ Started MyPlugin in 42 ms (4 beans)
 
 </details>
 
-## 📦 Modules
+## Modules
 
 | Module | Role |
 |---|---|
@@ -96,17 +96,11 @@ Started MyPlugin in 42 ms (4 beans)
 | [`redstone-paper`](redstone-paper) | Plugin base class, commands, listeners, scheduler |
 | [`redstone-example`](redstone-example) | Example plugin |
 
-## 📚 Documentation
-
-<p align="center">
-  <a href="https://mrjimin.github.io/redstone/"><img src="assets/docs-card.png" alt="Read the documentation" width="100%"></a>
-</p>
-
-## 🤝 Contributing
+## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Releases are described in [PUBLISHING.md](PUBLISHING.md).
 
-## 📄 License
+## License
 
 [Apache License 2.0](LICENSE)
 
