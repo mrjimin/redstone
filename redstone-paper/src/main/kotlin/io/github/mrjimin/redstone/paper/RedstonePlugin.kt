@@ -1,5 +1,7 @@
-package io.github.mrjimin.redstone
+package io.github.mrjimin.redstone.paper
 
+import io.github.mrjimin.redstone.ComponentScanner
+import io.github.mrjimin.redstone.RedstoneContainer
 import io.github.mrjimin.redstone.annotations.RedstoneApplication
 import org.bukkit.event.Listener
 import org.bukkit.plugin.java.JavaPlugin

@@ -24,8 +24,15 @@ object ComponentScanner {
             .filter { it.startsWith(path) && it.endsWith(".class") }
             .map { it.removeSuffix(".class").replace('/', '.') }
             .map { Class.forName(it, false, anchor.classLoader) }
-            .filter { it.isAnnotationPresent(Component::class.java) }
+            .filter { !it.isAnnotation && isComponent(it) }
             .map { it.kotlin }
             .toList()
     }
+
+    private fun isComponent(type: Class<*>, visited: MutableSet<Class<*>> = mutableSetOf()): Boolean =
+        type.annotations.any {
+            val annotation = it.annotationClass.java
+            annotation == Component::class.java ||
+                    (visited.add(annotation) && isComponent(annotation, visited))
+        }
 }
