@@ -38,7 +38,7 @@
 | Java 지원 | [문서](https://mrjimin.github.io/redstone/ko/docs/java) |
 | 이벤트 | `@Listener` `@Subscribe` |
 | 인벤토리 메뉴 | `Menu` `PagedMenu` |
-| 메시지, 에러 처리 | `Messages` `@ExceptionHandler` |
+| 다국어 메시지, 에러 처리 | `@Lang` `@ExceptionHandler` |
 | 자동완성 명령어 | `@Command` `@Execute` |
 | 코루틴 스케줄러 | `@Scheduled` |
 | 조건부 빈 | `@PluginDepend` `@Conditional` |
@@ -48,7 +48,7 @@
 
 ```kotlin
 plugins {
-    id("io.github.mrjimin.redstone") version "0.6.0"
+    id("io.github.mrjimin.redstone") version "1.0.0"
 }
 ```
 
@@ -95,6 +95,7 @@ Started MyPlugin in 42 ms (4 beans)
 | [`redstone-core`](redstone-core) | 컨테이너, 스캔, 설정 바인딩 |
 | [`redstone-paper`](redstone-paper) | 플러그인 기반 클래스, 명령어, 리스너, 스케줄러 |
 | [`redstone-database`](redstone-database) | Exposed 데이터베이스 지원 (선택) |
+| [`redstone-test`](redstone-test) | 가짜 서버 테스트 (선택) |
 | [`redstone-gradle`](redstone-gradle) | Gradle 플러그인: 빌드 설정과 `paper-plugin.yml` |
 | [`redstone-example`](redstone-example) | 예제 플러그인 |
 

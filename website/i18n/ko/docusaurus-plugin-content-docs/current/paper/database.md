@@ -11,7 +11,7 @@ title: 데이터베이스 (Exposed)
 
 ```kotlin title="build.gradle.kts"
 redstone {
-    database()
+    database(sqlite)   // 또는 mysql, mariadb
 }
 ```
 
@@ -19,9 +19,11 @@ redstone {
 
 ## 접속 설정
 
+기본값은 `redstone { }`에 적고([Gradle 플러그인](../tools/gradle.md#database)), 서버마다 다른 값과 비밀번호는 `application.yml`에 적어요.
+
 ```yaml title="application.yml"
 redstone:
-  datasource:
+  database:
     type: sqlite      # sqlite, mysql, mariadb
     file: data.db     # sqlite
     host: localhost

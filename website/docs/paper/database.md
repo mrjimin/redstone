@@ -11,7 +11,7 @@ Add `redstone-database` and the database is configured automatically. No annotat
 
 ```kotlin title="build.gradle.kts"
 redstone {
-    database()
+    database(sqlite)   // or mysql, mariadb
 }
 ```
 
@@ -19,9 +19,11 @@ This adds the module, Exposed and the drivers to the build and to the downloaded
 
 ## Connection
 
+Write the defaults in `redstone { }` ([Gradle plugin](../tools/gradle.md#database)). Values that differ per server, and the password, go in `application.yml`.
+
 ```yaml title="application.yml"
 redstone:
-  datasource:
+  database:
     type: sqlite      # sqlite, mysql, mariadb
     file: data.db     # sqlite
     host: localhost

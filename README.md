@@ -38,7 +38,7 @@
 | Java support | [Docs](https://mrjimin.github.io/redstone/docs/java) |
 | Events | `@Listener` `@Subscribe` |
 | Chest menus | `Menu` `PagedMenu` |
-| Messages and error handling | `Messages` `@ExceptionHandler` |
+| Languages and error handling | `@Lang` `@ExceptionHandler` |
 | Commands with tab completion | `@Command` `@Execute` |
 | Coroutine scheduler | `@Scheduled` |
 | Conditional beans | `@PluginDepend` `@Conditional` |
@@ -48,7 +48,7 @@
 
 ```kotlin
 plugins {
-    id("io.github.mrjimin.redstone") version "0.6.0"
+    id("io.github.mrjimin.redstone") version "1.0.0"
 }
 ```
 
@@ -95,6 +95,7 @@ Started MyPlugin in 42 ms (4 beans)
 | [`redstone-core`](redstone-core) | Container, scanning, configuration binding |
 | [`redstone-paper`](redstone-paper) | Plugin base class, commands, listeners, scheduler |
 | [`redstone-database`](redstone-database) | Exposed database support (optional) |
+| [`redstone-test`](redstone-test) | Tests on a mock server (optional) |
 | [`redstone-gradle`](redstone-gradle) | Gradle plugin: build setup and `paper-plugin.yml` |
 | [`redstone-example`](redstone-example) | Example plugin |
 

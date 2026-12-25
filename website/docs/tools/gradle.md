@@ -9,7 +9,7 @@ title: Gradle plugin
 
 ```kotlin title="build.gradle.kts"
 plugins {
-    id("io.github.mrjimin.redstone") version "0.6.0"
+    id("io.github.mrjimin.redstone") version "1.0.0"
 }
 
 group = "com.example"
@@ -24,45 +24,39 @@ version = "1.0.0"
 
 ## Options
 
-The plugin has two blocks: `redstone { }` for how the project is built, and `paper { }` for what goes in `paper-plugin.yml`.
+Everything goes in one `redstone { }` block, and every line is optional.
 
 ```kotlin title="build.gradle.kts"
 redstone {
-    database("sqlite")
-    server = "/path/to/test-server"
-}
-
-paper {
+    // paper-plugin.yml
     name = "MyPlugin"
     apiVersion = "26.3"
     description = "My plugin"
     authors.add("me")
-    website = "https://example.com"
 
     serverDependencies {
         register("LuckPerms")
         register("Vault") { required = false }
     }
-
     permissions {
         register("myplugin.reload") {
             description = "Reload the configuration"
             default = "op"
         }
     }
+
+    // defaults of application.yml
+    language = "ko_kr"
+    database(mysql) {
+        host = "localhost"
+        databaseName = "minecraft"
+        poolSize = 10
+    }
+
+    // development
+    server = "/path/to/test-server"
 }
 ```
-
-## redstone
-
-| Option | Default | Meaning |
-|---|---|---|
-| `database(...)` | off | adds `redstone-database`; drivers `sqlite`, `mysql`, `mariadb`, all three when none is named |
-| `server` | none | test server folder for `deploy` |
-
-## paper
-
-Every value is optional. The block is modelled on [plugin-yml](https://github.com/eldoriarpg/plugin-yml).
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -74,13 +68,35 @@ Every value is optional. The block is modelled on [plugin-yml](https://github.co
 | `prefix` | none | name used in log lines |
 | `load` | server default | `STARTUP` or `POSTWORLD` |
 | `provides` | none | plugin names this one stands in for |
-| `foliaSupported` | `false` | see the note below |
+| `foliaSupported` | `false` | only writes `folia-supported`. Redstone does not work on Folia yet |
 | `serverDependencies` | none | other plugins |
 | `permissions` | none | permissions of this plugin |
+| `language` | `en_us` | language of the console and of languages without a file |
+| `useClientLocale` | `true` | show each player the language of their game |
+| `database(...)` | off | adds the database module, see below |
+| `server` | none | test server folder for `deploy` |
+| `test()` | off | adds [`redstone-test`](./testing.md) and runs the tests against the plugin jar |
 
-:::caution
-`foliaSupported = true` only writes `folia-supported`. Redstone uses the Bukkit scheduler and does not work on Folia yet.
-:::
+## database
+
+```kotlin
+database()                  // all drivers, SQLite by default
+database(sqlite, mariadb)   // only these, the first is the default
+database(mysql) { }         // with default settings
+```
+
+| Option | Default |
+|---|---|
+| `file` | `data.db` |
+| `host`, `port` | `localhost`, `3306` |
+| `databaseName`, `username` | `minecraft`, `root` |
+| `poolSize` | `10` |
+| `minimumIdle` | same as `poolSize` |
+| `connectionTimeout`, `maxLifetime` (seconds) | `30`, `1800` |
+| `saveInterval`, `lockSeconds` (seconds) | `300`, `30` |
+| `properties` | `properties.put("useSSL", "false")` |
+
+There is no password here. Write it in the `application.yml` of the server, so that it never ends up in the jar or in git.
 
 ### serverDependencies
 
@@ -106,7 +122,7 @@ Every value is optional. The block is modelled on [plugin-yml](https://github.co
 | `./gradlew deploy` | builds and copies the jar into `<server>/plugins/` |
 | `./gradlew clean` | removes `build/` and `target/` |
 
-`deploy` does not delete older versions. Remove the old jar from the server when you change the version.
+`deploy` removes other versions of the same plugin from that folder, such as `Shop-0.1.0.jar` when it copies `Shop-0.2.0.jar`.
 
 ## Dependencies
 
@@ -121,7 +137,7 @@ The server downloads libraries from Maven Central only. A library that exists on
 An API of another plugin goes in `compileOnly`, with its repository:
 
 ```kotlin title="build.gradle.kts"
-paper {
+redstone {
     serverDependencies {
         register("Vault") { required = false }
     }
@@ -154,28 +170,24 @@ dependencies:
 
 The jar also has `redstone-libraries.txt`. `RedstoneLoader` reads it when the server starts and downloads each library.
 
-To write `paper-plugin.yml` yourself, put it in `src/main/resources/` and keep the `loader` line. The `paper` block is then ignored for that file.
+To write `paper-plugin.yml` yourself, put it in `src/main/resources/` and keep the `loader` line. The plugin metadata of `redstone { }` is then ignored for that file.
 
 :::note
 The result is a [Paper plugin](https://docs.papermc.io/paper/dev/getting-started/paper-plugins/), which Paper still marks as experimental. It does not run on Spigot.
 :::
 
-## Moving from 0.5
+## Moving from 0.6
 
-| 0.5 | 0.6 |
+| 0.6 | 1.0 |
 |---|---|
-| `pluginName = "X"` | `paper { name = "X" }` |
-| `main`, `description`, `authors` | the same names in `paper { }` |
-| `paper = "26.3"` | `paper { apiVersion = "26.3" }` |
-| `depend("A")` | `paper { serverDependencies { register("A") } }` |
-| `softDepend("A")` | `paper { serverDependencies { register("A") { required = false } } }` |
+| `paper { name = "X" }` | `redstone { name = "X" }` |
+| `database("sqlite")` | `database(sqlite)` |
 
 ## Problems
 
 | Message | What to do |
 |---|---|
-| `No class is annotated with @RedstoneApplication` | add the annotation or set `paper { main }` |
-| `More than one @RedstoneApplication class` | set `paper { main }` |
+| `No class is annotated with @RedstoneApplication` | add the annotation or set `redstone { main }` |
+| `More than one @RedstoneApplication class` | set `redstone { main }` |
 | `Set the test server folder` | set `server` before running `deploy` |
-| `Unknown database driver` | use `sqlite`, `mysql` or `mariadb` |
-| `paper { }: ... use one of ...` | change the value to one of the listed ones |
+| `redstone { }: ... use one of ...` | change the value to one of the listed ones |

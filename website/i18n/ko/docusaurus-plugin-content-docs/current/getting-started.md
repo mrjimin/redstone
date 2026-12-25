@@ -11,7 +11,7 @@ JDK 25와 Paper 26.3 서버가 필요해요.
 
 ```kotlin title="build.gradle.kts"
 plugins {
-    id("io.github.mrjimin.redstone") version "0.6.0"
+    id("io.github.mrjimin.redstone") version "1.0.0"
 }
 
 group = "com.example"
@@ -51,26 +51,20 @@ class JoinListener {
 
 ```kotlin
 redstone {
-    database()                       // redstone-database와 드라이버 추가
-    server = "/path/to/test-server"  // ./gradlew deploy가 사용
-}
-
-paper {
     name = "MyPlugin"                // 기본값: 프로젝트 이름
-    apiVersion = "26.3"              // api-version과 paper-api
-    description = "My plugin"
-    authors.add("me")
+    language = "ko_kr"               // 기본 언어
+    database(sqlite)                 // DB를 쓸 때
+    server = "/path/to/test-server"  // ./gradlew deploy가 사용
 
     serverDependencies {
-        register("LuckPerms")
         register("Vault") { required = false }
     }
 }
 ```
 
 - `./gradlew deploy`는 빌드한 뒤 jar를 테스트 서버에 복사해요.
-- `database("sqlite")`처럼 적으면 그 드라이버만 내려받아요: `sqlite`, `mysql`, `mariadb`.
-- 다른 라이브러리는 평소처럼 추가하세요. `implementation("group:name:version")`은 서버가 내려받는 라이브러리에 자동으로 들어가요.
+- `language`와 `database`는 `application.yml`의 기본값이에요. 서버에서 바꿀 수 있어요.
+- 다른 라이브러리는 평소처럼 `implementation(...)`으로 추가하세요.
 - `main`은 `@RedstoneApplication`에서 찾아요. 바꿀 때만 `main = "..."`을 적으세요.
 - `src/main/resources/`에 `paper-plugin.yml`을 직접 두면 자동 생성 대신 그 파일을 써요. 이때 `loader: io.github.mrjimin.redstone.paper.loader.RedstoneLoader`는 꼭 남기세요.
 

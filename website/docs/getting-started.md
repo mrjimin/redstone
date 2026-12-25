@@ -11,7 +11,7 @@ You need JDK 25 and a Paper 26.3 server.
 
 ```kotlin title="build.gradle.kts"
 plugins {
-    id("io.github.mrjimin.redstone") version "0.6.0"
+    id("io.github.mrjimin.redstone") version "1.0.0"
 }
 
 group = "com.example"
@@ -51,26 +51,20 @@ Every line is optional.
 
 ```kotlin
 redstone {
-    database()                       // adds redstone-database and its drivers
-    server = "/path/to/test-server"  // used by ./gradlew deploy
-}
-
-paper {
     name = "MyPlugin"                // default: project name
-    apiVersion = "26.3"              // api-version and paper-api
-    description = "My plugin"
-    authors.add("me")
+    language = "ko_kr"               // default language
+    database(sqlite)                 // when you use a database
+    server = "/path/to/test-server"  // used by ./gradlew deploy
 
     serverDependencies {
-        register("LuckPerms")
         register("Vault") { required = false }
     }
 }
 ```
 
 - `./gradlew deploy` builds and copies the jar into the test server.
-- `database("sqlite")` downloads only the drivers you name: `sqlite`, `mysql`, `mariadb`.
-- Other libraries are added as usual. `implementation("group:name:version")` is added to the libraries the server downloads.
+- `language` and `database` are defaults of `application.yml`. The server owner can change them.
+- Other libraries are added as usual with `implementation(...)`.
 - `main` is found from `@RedstoneApplication`. Set `main = "..."` only to override it.
 - A `paper-plugin.yml` in `src/main/resources/` replaces the generated one. Keep `loader: io.github.mrjimin.redstone.paper.loader.RedstoneLoader` in it.
 

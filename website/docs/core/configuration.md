@@ -7,6 +7,8 @@ title: Configuration
 
 Settings live in `application.yml`. Profiles listed in `redstone.profiles.active` load `application-{profile}.yml` on top of it.
 
+The file is created in the plugin folder on the first start and never overwritten. If the plugin has none, it lists the values of `redstone { }` in comments. A setting left commented follows the build.
+
 ```yaml title="application.yml"
 redstone:
   profiles:
@@ -34,6 +36,8 @@ data class ShopProperties(val tax: Double = 0.1, val maxItems: Int = 20)
 
 ## Reload {#reload}
 
+For a command alone, [`@ReloadCommand`](../paper/commands.md#reload) is enough.
+
 Inject `Reloader` to read the files again without a restart, for example from a command.
 
 ```kotlin
@@ -56,7 +60,7 @@ class ShopCommand(private val reloader: Reloader) {
 | `var` property of `@ConfigurationProperties` | new value (`tax` above) |
 | `val` property, Java record | value from startup (`maxItems` above) |
 | `@Value` parameter | value from startup |
-| `messages.yml` | new text |
+| `lang/*.yml` | new text |
 | database settings, `@ConditionalOnProperty` | need a restart |
 
 A bean that keeps something calculated from the settings can implement `Reloadable`:

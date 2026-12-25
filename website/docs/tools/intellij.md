@@ -7,6 +7,8 @@ title: IntelliJ plugin
 
 The plugin shows how your beans are connected and stops IntelliJ from reporting Redstone code as unused.
 
+It needs IntelliJ IDEA 2025.2 or later.
+
 ## Install
 
 1. Open **Settings → Plugins → Marketplace** in IntelliJ IDEA.
@@ -19,14 +21,14 @@ The plugin is also on [JetBrains Marketplace](https://plugins.jetbrains.com/plug
 
 ### Build from source
 
-IntelliJ IDEA must be installed on the same computer.
+The first build downloads IntelliJ IDEA 2025.2 (about 1 GB).
 
 ```bash
 ./gradlew intellij
 ```
 
 Then choose `target/redstone-intellij.zip` in **Settings → Plugins → ⚙ → Install Plugin from Disk**.
-If IntelliJ IDEA is not in `/Applications` or `~/Applications`, add `-PidePath="..."` to `./gradlew -p redstone-intellij buildPlugin`.
+To build against an installed IDE, add `-PidePath="..."` to `./gradlew -p redstone-intellij buildPlugin`.
 
 ## Gutter icons
 

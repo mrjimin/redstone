@@ -1,6 +1,6 @@
 # Publishing to Maven Central
 
-`redstone-core`, `redstone-paper` and `redstone-database` are published. The example and the IntelliJ plugin are not. The Gradle plugin goes to the Gradle Plugin Portal.
+`redstone-core`, `redstone-paper`, `redstone-database` and `redstone-test` are published. The example and the IntelliJ plugin are not. The Gradle plugin goes to the Gradle Plugin Portal.
 
 ## Once
 
@@ -36,7 +36,7 @@ The first release of a new plugin ID waits for a manual review by Gradle. Withou
 ## Every release
 
 1. Set `redstoneVersion` in `gradle.properties` and update `CHANGELOG.md`.
-2. Push a tag: `git tag v0.6.0 && git push origin v0.6.0`
+2. Push a tag: `git tag v1.0.0 && git push origin v1.0.0`
 3. When the `release` workflow has finished, open the deployment on the Central Portal and press **Publish**.
 
 A published version cannot be changed or deleted.

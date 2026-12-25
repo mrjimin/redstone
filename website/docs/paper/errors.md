@@ -9,10 +9,10 @@ An `@ExceptionHandler` function of a bean receives errors of commands, events an
 
 ```kotlin
 @Component
-class ErrorAdvice(private val messages: Messages) {
+class ErrorAdvice(private val lang: ErrorLang) {
     @ExceptionHandler
     fun database(error: SQLException, context: ErrorContext) {
-        context.sender?.let { messages.send(it, "error.database") }
+        context.sender?.let { lang.database(it) }
     }
 }
 ```
