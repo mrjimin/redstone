@@ -7,8 +7,7 @@ import kotlin.reflect.KClass
 
 internal object ClassPathScanner {
     fun scan(anchor: Class<*>, basePackages: List<String> = emptyList()): List<KClass<*>> {
-        val prefixes = basePackages.ifEmpty { listOf(anchor.packageName) }
-            .map { it.replace('.', '/') + "/" }
+        val prefixes = prefixes(anchor, basePackages)
 
         return classFiles(File(anchor.protectionDomain.codeSource.location.toURI()))
             .filter { name -> prefixes.any(name::startsWith) }
@@ -17,6 +16,21 @@ internal object ClassPathScanner {
             .filter { !it.isAnnotation && isComponent(it) }
             .map { it.kotlin }
     }
+
+    /** Classes and interfaces that carry [annotation] themselves. */
+    fun annotated(anchor: Class<*>, basePackages: List<String>, annotation: Class<out Annotation>): List<Class<*>> {
+        val prefixes = prefixes(anchor, basePackages)
+        return classFiles(File(anchor.protectionDomain.codeSource.location.toURI()))
+            .filter { name -> prefixes.any(name::startsWith) }
+            .sorted()
+            .mapNotNull { load(it.removeSuffix(".class").replace('/', '.'), anchor.classLoader) }
+            .filter { it.isAnnotationPresent(annotation) }
+    }
+
+    /** The default package has no folder, so its prefix is empty. */
+    private fun prefixes(anchor: Class<*>, basePackages: List<String>) =
+        basePackages.ifEmpty { listOf(anchor.packageName) }
+            .map { if (it.isEmpty()) "" else it.replace('.', '/') + "/" }
 
     fun autoConfigurations(anchor: Class<*>): List<KClass<*>> =
         listed(File(anchor.protectionDomain.codeSource.location.toURI()), "META-INF/redstone/autoconfig/")

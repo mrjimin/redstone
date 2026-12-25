@@ -76,7 +76,8 @@ internal object ConfigBinder {
     private fun convert(value: Any, type: KType, key: String): Any {
         val target = type.jvmErasure
         val result: Any? = when {
-            target == String::class -> value as? String
+            // YAML reads `password: 1234` as a number.
+            target == String::class -> value.takeIf { it is String || it is Number || it is Boolean }?.toString()
             target == Boolean::class -> value as? Boolean
             target == Int::class -> integer(value)?.takeIf { it in Int.MIN_VALUE..Int.MAX_VALUE }?.toInt()
             target == Long::class -> integer(value)

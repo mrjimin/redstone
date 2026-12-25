@@ -43,6 +43,10 @@ class RedstoneContext(
         register(*ClassPathScanner.scan(anchor, basePackages.toList()).toTypedArray())
     }
 
+    /** Types of the application, including interfaces, that carry [annotation]. */
+    fun findAnnotated(anchor: Class<*>, annotation: KClass<out Annotation>, vararg basePackages: String): List<Class<*>> =
+        ClassPathScanner.annotated(anchor, basePackages.toList(), annotation.java)
+
     val environment: Environment get() = reader.environment
 
     /** Registers the auto-configurations found in the jar of [anchor]. Call after [scan]. */
