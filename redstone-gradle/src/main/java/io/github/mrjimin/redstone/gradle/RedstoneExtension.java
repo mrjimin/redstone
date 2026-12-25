@@ -1,31 +1,105 @@
 package io.github.mrjimin.redstone.gradle;
 
-import java.util.List;
+import org.gradle.api.Action;
+import org.gradle.api.NamedDomainObjectContainer;
 import org.gradle.api.provider.ListProperty;
 import org.gradle.api.provider.Property;
+import org.gradle.api.tasks.Nested;
 
-/** The {@code redstone { }} block: how the project is built. Plugin metadata goes in {@code paper { }}. */
+/** The {@code redstone { }} block. Every value is optional. */
 public abstract class RedstoneExtension {
-    /** Test server folder for the {@code deploy} task. */
-    public abstract Property<String> getServer();
+    // paper-plugin.yml
 
-    public abstract ListProperty<String> getDrivers();
+    public abstract Property<String> getName();
+
+    public abstract Property<String> getVersion();
+
+    /** Found from {@code @RedstoneApplication} when not set. */
+    public abstract Property<String> getMain();
+
+    /** Also selects the paper-api version. */
+    public abstract Property<String> getApiVersion();
+
+    public abstract Property<String> getDescription();
+
+    public abstract ListProperty<String> getAuthors();
+
+    public abstract Property<String> getWebsite();
+
+    public abstract Property<String> getPrefix();
+
+    /** {@code STARTUP} or {@code POSTWORLD}. */
+    public abstract Property<String> getLoad();
+
+    public abstract ListProperty<String> getProvides();
+
+    /** Only marks the plugin. Redstone itself does not support Folia yet. */
+    public abstract Property<Boolean> getFoliaSupported();
+
+    public abstract NamedDomainObjectContainer<PaperDependency> getServerDependencies();
+
+    public abstract NamedDomainObjectContainer<PaperPermission> getPermissions();
+
+    public void serverDependencies(Action<? super NamedDomainObjectContainer<PaperDependency>> action) {
+        action.execute(getServerDependencies());
+    }
+
+    public void permissions(Action<? super NamedDomainObjectContainer<PaperPermission>> action) {
+        action.execute(getPermissions());
+    }
+
+    // Settings: the defaults of application.yml
+
+    /** Language of the console and the last fallback, such as {@code ko_kr}. */
+    public abstract Property<String> getLanguage();
+
+    /** Whether players see the language of their game client. */
+    public abstract Property<Boolean> getUseClientLocale();
+
+    @Nested
+    public abstract DatabaseSettings getDatabaseSettings();
+
+    public abstract ListProperty<DatabaseType> getDrivers();
 
     public abstract Property<Boolean> getUseDatabase();
 
-    /** Adds redstone-database with the SQLite, MySQL and MariaDB drivers. */
-    public void database() {
-        database("sqlite", "mysql", "mariadb");
+    public DatabaseType getSqlite() {
+        return DatabaseType.SQLITE;
     }
 
-    /** Adds redstone-database with only the given drivers. */
-    public void database(String... drivers) {
-        for (String driver : drivers) {
-            if (!List.of("sqlite", "mysql", "mariadb").contains(driver)) {
-                throw new IllegalArgumentException("Unknown database driver '" + driver + "': use sqlite, mysql or mariadb");
-            }
-        }
-        getUseDatabase().set(true);
-        getDrivers().addAll(drivers);
+    public DatabaseType getMysql() {
+        return DatabaseType.MYSQL;
     }
+
+    public DatabaseType getMariadb() {
+        return DatabaseType.MARIADB;
+    }
+
+    /** Adds redstone-database with every driver. SQLite is used until the settings say otherwise. */
+    public void database() {
+        database(DatabaseType.values());
+    }
+
+    /** Adds redstone-database with only the given drivers. The first one is the default type. */
+    public void database(DatabaseType... types) {
+        getUseDatabase().set(true);
+        getDrivers().addAll(types.length == 0 ? DatabaseType.values() : types);
+    }
+
+    public void database(DatabaseType type, Action<? super DatabaseSettings> action) {
+        database(new DatabaseType[] {type});
+        action.execute(getDatabaseSettings());
+    }
+
+    // Development
+
+    public abstract Property<Boolean> getUseTest();
+
+    /** Adds redstone-test, MockBukkit and Kotlin Test, and runs the tests against the plugin jar. */
+    public void test() {
+        getUseTest().set(true);
+    }
+
+    /** Test server folder for the {@code deploy} task. */
+    public abstract Property<String> getServer();
 }

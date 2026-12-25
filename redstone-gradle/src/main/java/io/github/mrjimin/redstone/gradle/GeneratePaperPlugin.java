@@ -22,13 +22,21 @@ import org.gradle.api.tasks.Optional;
 import org.gradle.api.tasks.OutputDirectory;
 import org.gradle.api.tasks.TaskAction;
 
-/** Writes paper-plugin.yml and the library list that RedstoneLoader reads. */
+/** Writes paper-plugin.yml, the settings of the build and the library list that RedstoneLoader reads. */
 public abstract class GeneratePaperPlugin extends DefaultTask {
     private static final String ANNOTATION = "Lio/github/mrjimin/redstone/annotation/RedstoneApplication;";
 
     /** paper-plugin.yml without the main line. */
     @Input
     public abstract Property<String> getDescriptor();
+
+    /** Read by Redstone below application.yml. */
+    @Input
+    public abstract Property<String> getSettings();
+
+    /** The application.yml of a server, when the project has none. */
+    @Input
+    public abstract Property<String> getSettingsTemplate();
 
     @Input
     @Optional
@@ -52,6 +60,8 @@ public abstract class GeneratePaperPlugin extends DefaultTask {
         Path output = getOutputDirectory().get().getAsFile().toPath();
         Files.createDirectories(output);
         Files.write(output.resolve("redstone-libraries.txt"), getLibraries().get());
+        Files.writeString(output.resolve("redstone-settings.yml"), getSettings().get());
+        Files.writeString(output.resolve("redstone-application.yml"), getSettingsTemplate().get());
         Path descriptor = output.resolve("paper-plugin.yml");
         if (getWriteDescriptor().get()) {
             String main = getMain().isPresent() ? getMain().get() : findMain();
@@ -82,7 +92,7 @@ public abstract class GeneratePaperPlugin extends DefaultTask {
             String problem = found.isEmpty()
                     ? "No class is annotated with @RedstoneApplication"
                     : "More than one @RedstoneApplication class: " + found.stream().sorted().collect(Collectors.joining(", "));
-            throw new GradleException(problem + ". Set it with paper { main = \"...\" }");
+            throw new GradleException(problem + ". Set it with redstone { main = \"...\" }");
         }
         return found.get(0);
     }

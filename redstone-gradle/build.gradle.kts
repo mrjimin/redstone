@@ -25,6 +25,7 @@ java {
 
 dependencies {
     runtimeOnly("org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21")
+    runtimeOnly("org.jetbrains.kotlin:kotlin-allopen:2.4.21")
 }
 
 gradlePlugin {

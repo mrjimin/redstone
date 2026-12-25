@@ -17,7 +17,7 @@ import org.gradle.api.artifacts.result.ResolvedDependencyResult;
 final class Libraries {
     static final String GROUP = "io.github.mrjimin";
 
-    private static final String KOTLIN = "2.4.21";
+    static final String KOTLIN = "2.4.21";
 
     private Libraries() {}
 
@@ -29,6 +29,15 @@ final class Libraries {
 
     /** The libraries the server downloads. A version chosen by the build wins over the default. */
     static List<String> of(ResolvedComponentResult root, boolean database, List<String> drivers) {
+        Map<String, String> libraries = defaults(database, drivers);
+        walk(root, new HashSet<>(), libraries);
+        List<String> result = new ArrayList<>();
+        libraries.forEach((module, version) -> result.add(module + ":" + version));
+        return result;
+    }
+
+    /** The libraries every server downloads, by module. */
+    static Map<String, String> defaults(boolean database, List<String> drivers) {
         Map<String, String> libraries = new LinkedHashMap<>();
         add(libraries, "org.jetbrains.kotlin:kotlin-stdlib", KOTLIN);
         add(libraries, "org.jetbrains.kotlin:kotlin-reflect", KOTLIN);
@@ -42,10 +51,7 @@ final class Libraries {
             if (drivers.contains("mysql")) add(libraries, "com.mysql:mysql-connector-j", "9.7.0");
             if (drivers.contains("mariadb")) add(libraries, "org.mariadb.jdbc:mariadb-java-client", "3.5.11");
         }
-        walk(root, new HashSet<>(), libraries);
-        List<String> result = new ArrayList<>();
-        libraries.forEach((module, version) -> result.add(module + ":" + version));
-        return result;
+        return libraries;
     }
 
     private static void add(Map<String, String> libraries, String module, String version) {

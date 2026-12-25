@@ -11,7 +11,7 @@ final class PaperYml {
 
     private PaperYml() {}
 
-    static String render(PaperExtension paper) {
+    static String render(RedstoneExtension paper) {
         PaperYml out = new PaperYml();
         out.line(0, "name", paper.getName().get());
         out.line(0, "version", paper.getVersion().get());
@@ -29,7 +29,7 @@ final class PaperYml {
         return out.yml.toString();
     }
 
-    private void dependencies(PaperExtension paper) {
+    private void dependencies(RedstoneExtension paper) {
         if (paper.getServerDependencies().isEmpty()) return;
         raw(0, "dependencies:");
         raw(1, "server:");
@@ -41,7 +41,7 @@ final class PaperYml {
         }
     }
 
-    private void permissions(PaperExtension paper) {
+    private void permissions(RedstoneExtension paper) {
         if (paper.getPermissions().isEmpty()) return;
         raw(0, "permissions:");
         for (PaperPermission permission : paper.getPermissions()) {
@@ -61,7 +61,7 @@ final class PaperYml {
 
     private static String oneOf(String what, String value, String... allowed) {
         if (!List.of(allowed).contains(value)) {
-            throw new GradleException("paper { }: " + what + " is '" + value + "', use one of " + String.join(", ", allowed));
+            throw new GradleException("redstone { }: " + what + " is '" + value + "', use one of " + String.join(", ", allowed));
         }
         return value;
     }
