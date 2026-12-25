@@ -4,6 +4,8 @@ import io.github.mrjimin.redstone.paper.annotation.Execute
 import io.github.mrjimin.redstone.paper.annotation.Range
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import org.bukkit.command.CommandSender
 import java.lang.reflect.Proxy
 import kotlin.test.Test
@@ -26,7 +28,10 @@ class CommandDispatcherTest {
         arrayOf(CommandSender::class.java),
     ) { _, method, arguments ->
         when (method.name) {
-            "sendMessage" -> output.add(arguments[0] as String).let { null }
+            "sendMessage" -> output.add(
+                (arguments[0] as? Component)?.let(PlainTextComponentSerializer.plainText()::serialize)
+                    ?: arguments[0] as String,
+            ).let { null }
             "getName" -> "tester"
             "hasPermission" -> true
             "hashCode" -> 1
@@ -37,7 +42,7 @@ class CommandDispatcherTest {
     private val dispatcher = CommandDispatcher(
         "sample",
         RouteScanner(builtInTypes).scan(Sample()),
-        DefaultCommandMessages,
+        CommandReply { _, key, values -> output.add("$key $values") },
         CoroutineScope(Dispatchers.Unconfined),
     )
 
@@ -46,7 +51,7 @@ class CommandDispatcherTest {
         dispatcher.execute(sender, listOf("add", "3"))
         dispatcher.execute(sender, listOf("add", "9"))
 
-        assertEquals(listOf("added 3", "count must be between 1 and 5."), output)
+        assertEquals(listOf("added 3", "out-of-range {name=count, min=1, max=5}"), output)
     }
 
     @Test

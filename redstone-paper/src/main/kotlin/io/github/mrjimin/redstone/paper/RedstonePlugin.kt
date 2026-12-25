@@ -4,9 +4,12 @@ import io.github.mrjimin.redstone.ApplicationRunner
 import io.github.mrjimin.redstone.annotation.RedstoneApplication
 import io.github.mrjimin.redstone.context.RedstoneContext
 import io.github.mrjimin.redstone.paper.annotation.Command
+import io.github.mrjimin.redstone.paper.annotation.Lang
 import io.github.mrjimin.redstone.paper.command.CommandRegistrar
 import io.github.mrjimin.redstone.paper.config.YamlConfigSource
 import io.github.mrjimin.redstone.paper.error.ErrorHandlers
+import io.github.mrjimin.redstone.paper.message.LangProperties
+import io.github.mrjimin.redstone.paper.message.LangProxy
 import io.github.mrjimin.redstone.paper.message.Messages
 import io.github.mrjimin.redstone.paper.event.ListenerRegistrar
 import io.github.mrjimin.redstone.paper.menu.MenuSupport
@@ -20,14 +23,19 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.plus
 import org.bukkit.plugin.java.JavaPlugin
 import java.util.logging.Level
+import kotlin.reflect.KClass
 import kotlin.reflect.full.hasAnnotation
 
 /** Base class of a Redstone plugin. */
 abstract class RedstonePlugin : JavaPlugin() {
-    private val context = RedstoneContext(YamlConfigSource(this), javaClass.classLoader)
+    private val type = applicationClass(javaClass)
+    private val context = RedstoneContext(YamlConfigSource(this), type.classLoader)
     private val mainDispatcher = BukkitDispatcher(this)
     private val errors = CoroutineExceptionHandler { _, error -> logger.log(Level.SEVERE, "Unhandled error", error) }
     private val scope = CoroutineScope(SupervisorJob() + errors + Dispatchers.Default)
+
+    /** A bean of the application, for code that Redstone does not create, such as a test. */
+    fun <T : Any> getBean(type: KClass<T>): T = context.get(type)
 
     final override fun onEnable() {
         val startedAt = System.nanoTime()
@@ -50,7 +58,7 @@ abstract class RedstonePlugin : JavaPlugin() {
     }
 
     private fun boot() {
-        val application = checkNotNull(javaClass.getAnnotation(RedstoneApplication::class.java)) {
+        val application = checkNotNull(type.getAnnotation(RedstoneApplication::class.java)) {
             "${javaClass.simpleName} is missing @RedstoneApplication"
         }
         if (application.banner) printBanner()
@@ -59,16 +67,22 @@ abstract class RedstonePlugin : JavaPlugin() {
         context.registerSingleton(this)
         context.registerSingleton(scope, "redstoneScope")
         context.registerSingleton(mainDispatcher, "bukkitDispatcher")
-        context.register(MenuSupport::class, Messages::class)
-        context.importFrom(javaClass.kotlin)
-        context.scan(javaClass, *application.scanBasePackages)
-        context.loadAutoConfigurations(javaClass, *application.exclude)
+        context.register(MenuSupport::class, LangProperties::class, Messages::class)
+        val languages = context.findAnnotated(type, Lang::class, *application.scanBasePackages).map { lang ->
+            LangProxy(lang, { context.get(Messages::class) }).also { context.registerSingleton(it.instance, lang.name) }
+        }
+        context.importFrom(type.kotlin)
+        context.scan(type, *application.scanBasePackages)
+        context.loadAutoConfigurations(type, *application.exclude)
         val profiles = context.environment.activeProfiles
         logger.info(
             if (profiles.isEmpty()) "No active profile set"
             else "The following profiles are active: ${profiles.joinToString()}",
         )
         context.refresh()
+
+        val messages = context.get(Messages::class)
+        languages.flatMap { it.keys }.filterNot(messages::has).forEach { logger.warning("Missing message: $it") }
 
         val beans = context.beans()
         val errorHandlers = ErrorHandlers(beans, logger)

@@ -6,6 +6,7 @@ import kotlinx.coroutines.CoroutineScope
 import io.github.mrjimin.redstone.paper.error.ErrorContext
 import io.github.mrjimin.redstone.context.RedstoneContext
 import io.github.mrjimin.redstone.paper.annotation.Command
+import io.github.mrjimin.redstone.paper.message.Messages
 import io.papermc.paper.command.brigadier.CommandSourceStack
 import io.papermc.paper.command.brigadier.Commands
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents
@@ -19,18 +20,24 @@ internal class CommandRegistrar(
 ) {
     fun register(beans: List<Any>) {
         val scanner = RouteScanner(builtInTypes + beans.filterIsInstance<ArgumentType<*>>())
-        val messages = context.getAll(CommandMessages::class).firstOrNull() ?: DefaultCommandMessages
+        val messages = context.get(Messages::class)
+        val reply = CommandReply { sender, key, values -> messages.send(sender, "redstone.command.$key", values) }
+
+        val reload = ReloadAction(context::reload, reply, plugin.logger)
 
         val commands = beans.mapNotNull { bean ->
             val info = bean.javaClass.getAnnotation(Command::class.java) ?: return@mapNotNull null
-            info to CommandDispatcher(info.value.first(), scanner.scan(bean), messages, scope, onError = onError)
+            val routes = withReloadRoutes(bean, scanner.scan(bean), plugin.name, reload)
+            info to CommandDispatcher(
+                info.value.first(), routes, reply, scope, onError = onError, describe = messages::describe,
+            )
         }
         if (commands.isEmpty()) return
 
         plugin.lifecycleManager.registerEventHandler(LifecycleEvents.COMMANDS) { event ->
             commands.forEach { (info, dispatcher) ->
                 val root = dispatcher.branch(Commands.literal(info.value.first()), emptyList()).build()
-                event.registrar().register(root, info.description, info.value.drop(1))
+                event.registrar().register(root, messages.describe(null, info.description), info.value.drop(1))
             }
         }
     }

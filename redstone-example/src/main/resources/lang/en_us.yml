@@ -1,0 +1,6 @@
+home:
+  missing: "&cThere is no home called {name}."
+  added: "&aAdded the home {name}."
+  full: "&cThat home exists, or you cannot add more."
+error:
+  unknown: "&cSomething went wrong. Please tell an admin."

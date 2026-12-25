@@ -19,10 +19,11 @@ import kotlin.math.ceil
 internal class CommandDispatcher(
     private val label: String,
     private val routes: List<CommandRoute>,
-    private val messages: CommandMessages,
+    private val reply: CommandReply,
     private val scope: CoroutineScope,
     private val clock: () -> Long = System::currentTimeMillis,
     private val onError: (Throwable, ErrorContext) -> Boolean = { _, _ -> false },
+    private val describe: (CommandSender, String) -> String = { _, text -> text },
 ) {
     private val readyAt = mutableMapOf<Pair<String, KFunction<*>>, Long>()
 
@@ -34,8 +35,10 @@ internal class CommandDispatcher(
 
         try {
             run(route, sender, args.drop(route.path.size))
+        } catch (e: Rejected) {
+            reply.send(sender, e.key, e.values)
         } catch (e: CommandException) {
-            sender.sendMessage(e.message.orEmpty())
+            sender.sendMessage(e.component)
         } catch (e: Exception) {
             if (!onError(e, context(route, sender))) throw e
         }
@@ -45,12 +48,12 @@ internal class CommandDispatcher(
         ErrorContext("${route.instance::class.simpleName}.${route.function.name}", sender)
 
     private fun run(route: CommandRoute, sender: CommandSender, inputs: List<String>) {
-        if (!route.allows(sender)) fail(messages.noPermission())
-        if (!route.accepts(sender)) fail(senderError(route))
+        if (!route.allows(sender)) reject("no-permission")
+        if (!route.accepts(sender)) reject(senderError(route))
 
         val key = sender.name to route.function
         val remaining = (readyAt[key] ?: 0) - clock()
-        if (remaining > 0) fail(messages.cooldown(ceil(remaining / 1000.0).toInt()))
+        if (remaining > 0) reject("cooldown", "seconds" to ceil(remaining / 1000.0).toInt())
 
         val values = bind(route, sender, inputs)
         if (route.function.isSuspend) {
@@ -72,7 +75,7 @@ internal class CommandDispatcher(
             unwrap { route.function.callSuspendBy(values) }
         } catch (e: CommandException) {
             readyAt.remove(key)
-            sender.sendMessage(e.message.orEmpty())
+            sender.sendMessage(e.component)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -101,21 +104,21 @@ internal class CommandDispatcher(
         for (argument in route.arguments) {
             if (index >= inputs.size) {
                 if (argument.parameter.isOptional) continue
-                fail(messages.usage(usage(route)))
+                reject("usage", "usage" to usage(route))
             }
             val input = if (argument.greedy) {
                 inputs.drop(index).joinToString(" ").also { index = inputs.size }
             } else {
                 inputs[index++]
             }
-            val value = argument.type.parse(input) ?: fail(messages.invalidArgument(input))
+            val value = argument.type.parse(input) ?: reject("invalid-argument", "input" to input)
             argument.range?.let { range ->
                 val number = (value as Number).toDouble()
-                if (number < range.min || number > range.max) fail(messages.outOfRange(argument.name, range.min, range.max))
+                if (number < range.min || number > range.max) reject("out-of-range", "name" to argument.name, "min" to range.min, "max" to range.max)
             }
             values[argument.parameter] = value
         }
-        if (index < inputs.size) fail(messages.usage(usage(route)))
+        if (index < inputs.size) reject("usage", "usage" to usage(route))
         return values
     }
 
@@ -150,8 +153,8 @@ internal class CommandDispatcher(
 
     private fun help(sender: CommandSender) =
         routes.filter { it.primary && it.usableBy(sender) }.forEach {
-            val description = if (it.description.isEmpty()) "" else " - ${it.description}"
-            sender.sendMessage(messages.usage(usage(it)) + description)
+            val description = if (it.description.isEmpty()) "" else " - ${describe(sender, it.description)}"
+            reply.send(sender, "usage", mapOf("usage" to usage(it) + description))
         }
 
     private fun usage(route: CommandRoute): String {
@@ -166,9 +169,9 @@ internal class CommandDispatcher(
     }
 
     private fun senderError(route: CommandRoute) = when {
-        route.senderType.isSubclassOf(Player::class) -> messages.playersOnly()
-        route.senderType.isSubclassOf(ConsoleCommandSender::class) -> messages.consoleOnly()
-        else -> messages.unsupportedSender()
+        route.senderType.isSubclassOf(Player::class) -> "players-only"
+        route.senderType.isSubclassOf(ConsoleCommandSender::class) -> "console-only"
+        else -> "unsupported-sender"
     }
 
     private fun CommandRoute.matches(args: List<String>, length: Int) =
@@ -178,5 +181,7 @@ internal class CommandDispatcher(
     private fun CommandRoute.accepts(sender: CommandSender) = senderType.isInstance(sender)
     private fun CommandRoute.usableBy(sender: CommandSender) = allows(sender) && accepts(sender)
 
-    private fun fail(message: String): Nothing = throw CommandException(message)
+    private fun reject(key: String, vararg values: Pair<String, Any>): Nothing = throw Rejected(key, values.toMap())
+
+    private class Rejected(val key: String, val values: Map<String, Any>) : RuntimeException()
 }

@@ -1,0 +1,12 @@
+redstone:
+  command:
+    no-permission: "You don't have permission."
+    players-only: "Only players can use this command."
+    console-only: "Only the console can use this command."
+    unsupported-sender: "You can't use this command."
+    cooldown: "Try again in {seconds} seconds."
+    invalid-argument: "Invalid value: {input}"
+    out-of-range: "{name} must be between {min} and {max}."
+    usage: "Usage: {usage}"
+    reloaded: "&aReloaded."
+    reload-failed: "&cCould not reload. Check the console."

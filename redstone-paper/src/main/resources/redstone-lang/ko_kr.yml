@@ -1,0 +1,12 @@
+redstone:
+  command:
+    no-permission: "&c권한이 없어요."
+    players-only: "&c플레이어만 사용할 수 있어요."
+    console-only: "&c콘솔에서만 사용할 수 있어요."
+    unsupported-sender: "&c이 대상은 사용할 수 없어요."
+    cooldown: "&c{seconds}초 뒤에 다시 사용할 수 있어요."
+    invalid-argument: "&c잘못된 값: {input}"
+    out-of-range: "&c{name} 값은 {min}~{max} 사이여야 해요."
+    usage: "사용법: {usage}"
+    reloaded: "&a설정을 다시 불러왔어요."
+    reload-failed: "&c다시 불러오지 못했어요. 콘솔을 확인해 주세요."

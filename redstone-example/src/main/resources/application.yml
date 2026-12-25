@@ -1,9 +1,4 @@
-redstone:
-  # profiles:
-  #   active: dev        # also loads application-dev.yml
-  datasource:
-    type: sqlite         # sqlite, mysql, mariadb
-    file: data.db
+# Settings of this plugin. Redstone settings come from redstone { } in build.gradle.kts.
 
 visit:
   message: "&a방문 횟수: &e"
