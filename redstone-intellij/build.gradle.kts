@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "io.github.mrjimin"
-version = "0.6.0"
+version = "1.0.0"
 
 repositories {
     mavenCentral()
@@ -17,18 +17,12 @@ kotlin {
     jvmToolchain(21)
 }
 
-fun installedIde(): String {
-    val candidates = listOf(
-        "/Applications/IntelliJ IDEA.app",
-        "${System.getProperty("user.home")}/Applications/IntelliJ IDEA.app",
-    )
-    return candidates.firstOrNull { File(it).exists() } ?: candidates.first()
-}
-
 dependencies {
     intellijPlatform {
-        // Builds against the IDE installed on this Mac. Override with -PidePath=...
-        local(providers.gradleProperty("idePath").orElse(provider { installedIde() }))
+        // Built against the oldest supported IDE, so that no newer API slips in. 2025.2 is the first with Java 25.
+        // -PidePath="..." builds against an installed IDE instead, for trying the plugin in it.
+        val idePath = providers.gradleProperty("idePath")
+        if (idePath.isPresent) local(idePath) else intellijIdeaCommunity("2025.2")
         bundledPlugin("com.intellij.java")
     }
 }
@@ -37,6 +31,7 @@ intellijPlatform {
     buildSearchableOptions = false
     pluginConfiguration {
         ideaVersion {
+            sinceBuild = "252"
             untilBuild = provider { null }
         }
     }

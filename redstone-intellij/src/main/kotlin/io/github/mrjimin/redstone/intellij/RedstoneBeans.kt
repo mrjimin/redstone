@@ -19,6 +19,7 @@ import com.intellij.psi.util.PsiTypesUtil
 
 private const val COMPONENT = "io.github.mrjimin.redstone.annotation.Component"
 private const val BEAN = "io.github.mrjimin.redstone.annotation.Bean"
+private const val LANG = "io.github.mrjimin.redstone.paper.annotation.Lang"
 private const val APPLICATION = "io.github.mrjimin.redstone.annotation.RedstoneApplication"
 
 /** A bean is a component class or a @Bean method. */
@@ -80,6 +81,11 @@ object RedstoneBeans {
         val methods = bean?.let { AnnotatedElementsSearch.searchPsiMethods(it, sources).findAll() }.orEmpty()
             .mapNotNull { method -> method.returnType?.let { RedstoneBean(method, it) } }
 
-        return classes + methods
+        // Redstone implements these interfaces itself.
+        val lang = JavaPsiFacade.getInstance(project).findClass(LANG, everything)
+        val languages = lang?.let { AnnotatedElementsSearch.searchPsiClasses(it, sources).findAll() }.orEmpty()
+            .map { RedstoneBean(it, PsiTypesUtil.getClassType(it)) }
+
+        return classes + methods + languages
     }
 }

@@ -17,12 +17,10 @@ Navigate Redstone beans in Paper plugins written in Kotlin or Java.</p>
 ]]></description>
 
     <change-notes><![CDATA[
-<p>First release.</p>
 <ul>
-  <li>Bean gutter icons and navigation to injection points</li>
-  <li>Optional icons for parameters, events, commands and scheduled functions</li>
-  <li>No false "unused" warnings</li>
-  <li>Kotlin (K1 and K2 mode) and Java</li>
+  <li>First stable release, together with Redstone 1.0.0</li>
+  <li>Supports IntelliJ IDEA 2025.2 and later</li>
+  <li><code>@Lang</code> interfaces are beans: gutter icons and navigation</li>
 </ul>
 ]]></change-notes>
 

@@ -23,7 +23,8 @@ class RedstoneImplicitUsageProvider : ImplicitUsageProvider {
 
     /** The application class or any class carrying a component stereotype. */
     private fun isManaged(type: PsiClass): Boolean =
-        type.hasAnnotation("$CORE.RedstoneApplication") || isComponent(type, mutableSetOf())
+        type.hasAnnotation("$CORE.RedstoneApplication") || type.hasAnnotation("$PAPER.Lang") ||
+            isComponent(type, mutableSetOf())
 
     private fun isComponent(type: PsiClass, seen: MutableSet<String>): Boolean =
         type.modifierList?.annotations.orEmpty().any { annotation ->
