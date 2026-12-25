@@ -7,6 +7,8 @@ import java.io.File
 internal fun createDataSource(properties: DatabaseProperties, folder: File, poolName: String): HikariDataSource {
     val config = HikariConfig()
     config.poolName = poolName
+    config.connectionTimeout = properties.connectionTimeout * 1000
+    properties.properties.forEach(config::addDataSourceProperty)
 
     when (properties.type) {
         DatabaseType.SQLITE -> {
@@ -28,4 +30,6 @@ private fun HikariConfig.server(properties: DatabaseProperties, scheme: String, 
     username = properties.username
     password = properties.password
     maximumPoolSize = properties.poolSize
+    minimumIdle = properties.minimumIdle
+    maxLifetime = properties.maxLifetime * 1000
 }

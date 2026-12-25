@@ -13,6 +13,13 @@ data class DatabaseProperties(
     val username: String = "root",
     val password: String = "",
     val poolSize: Int = 10,
+    val minimumIdle: Int = poolSize,
+    /** Seconds to wait for a connection. */
+    val connectionTimeout: Long = 30,
+    /** Seconds after which a connection is replaced. */
+    val maxLifetime: Long = 1800,
+    /** Options of the JDBC driver. */
+    val properties: Map<String, String> = emptyMap(),
     /** Seconds between automatic saves of player data. */
     val saveInterval: Long = 300,
     /** How long a player stays locked after a server stops responding. */
