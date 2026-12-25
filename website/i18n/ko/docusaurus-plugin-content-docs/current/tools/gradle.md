@@ -16,6 +16,8 @@ group = "com.example"
 version = "1.0.0"
 ```
 
+플러그인은 [Gradle Plugin Portal](https://plugins.gradle.org/plugin/io.github.mrjimin.redstone)에 올라가 있어요.
+
 ## 자동으로 설정되는 것
 
 - Kotlin과 Java, JDK 25 툴체인, `-parameters` 옵션

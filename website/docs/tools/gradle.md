@@ -16,6 +16,8 @@ group = "com.example"
 version = "1.0.0"
 ```
 
+The plugin is published on the [Gradle Plugin Portal](https://plugins.gradle.org/plugin/io.github.mrjimin.redstone).
+
 ## What it sets up
 
 - Kotlin and Java, with a JDK 25 toolchain and the `-parameters` flag

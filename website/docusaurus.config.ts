@@ -43,6 +43,11 @@ const config: Config = {
     },
     footer: {
       style: 'dark',
+      links: [
+        {label: 'Gradle Plugin Portal', href: 'https://plugins.gradle.org/plugin/io.github.mrjimin.redstone'},
+        {label: 'JetBrains Marketplace', href: 'https://plugins.jetbrains.com/plugin/37711-redstone'},
+        {label: 'GitHub', href: repository},
+      ],
       copyright: 'Redstone · Apache-2.0 · Not affiliated with Mojang, Microsoft, PaperMC or Spring.',
     },
     prism: {
