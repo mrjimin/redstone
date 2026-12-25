@@ -9,10 +9,7 @@ repositories {
 }
 
 redstone {
-    database("sqlite")
-}
-
-paper {
+    database(sqlite)
     name = "SmokeTest"
     serverDependencies {
         register("Vault") { required = false }

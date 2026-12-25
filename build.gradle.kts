@@ -8,7 +8,7 @@ tasks.clean {
     delete(layout.projectDirectory.dir("target"))
 }
 
-// Separate Gradle build: it needs a local IntelliJ IDEA, so `build` does not include it.
+// Separate Gradle build: it downloads IntelliJ IDEA, so `build` does not include it.
 tasks.register<Exec>("intellij") {
     group = "build"
     description = "Builds the IntelliJ plugin into target/redstone-intellij.zip"

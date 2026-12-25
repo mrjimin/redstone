@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.0.0
+
+The first stable release. From here on, breaking changes only come with a new major version.
+
+### Changed (breaking)
+- `messages.yml` is replaced by `lang/<locale>.yml`
+- `CommandMessages` is removed: write `redstone.command.*` keys in the language files
+- The `paper { }` block is merged into `redstone { }`
+- `database("sqlite")` is now `database(sqlite)`
+
+### Added
+- `redstone-test`: test commands, menus, events, messages and the database on a mock server with `redstone { test() }`
+- A player whose language has no text reads English
+- A warning lists the keys that a language file lacks
+- Command descriptions may be keys of the language files
+- `deploy` removes older versions of the plugin from the test server
+- `@Lang` interfaces: typed messages with `{name}` placeholders
+- `@ReloadCommand`: a reload sub command with permission and messages
+- `CommandException` takes a `Component`, and color codes work in its text
+- `@Lang` functions can return `List<Component>` for YAML lists, and `Messages.lines`
+- Each player reads the language of their game, set by `redstone.lang.default` and `use-client-locale`
+- PlaceholderAPI placeholders work in messages when the plugin is installed
+- Built-in command messages in Korean and English
+- `application.yml` is created even when the plugin ships none, and `redstone { }` sets its defaults: `language`, `useClientLocale` and `database`
+- Database settings `minimum-idle`, `connection-timeout`, `max-lifetime` and `properties`
+- Text settings accept numbers, such as `password: 1234`
+
+### Fixed
+- A plugin in the default package found no beans
+- Documentation and example used `redstone.datasource`; the key is `redstone.database`
+
 ## 0.6.0
 
 ### Changed (breaking)
