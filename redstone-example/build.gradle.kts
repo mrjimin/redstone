@@ -4,9 +4,9 @@ plugins {
 
 redstone {
     database()
-}
+    language = "ko_kr"
+    test()
 
-paper {
     name = "RedstoneExample"
     serverDependencies {
         register("Vault") { required = false }
@@ -21,5 +21,6 @@ configurations.all {
     resolutionStrategy.dependencySubstitution {
         substitute(module("io.github.mrjimin:redstone-paper")).using(project(":redstone-paper"))
         substitute(module("io.github.mrjimin:redstone-database")).using(project(":redstone-database"))
+        substitute(module("io.github.mrjimin:redstone-test")).using(project(":redstone-test"))
     }
 }

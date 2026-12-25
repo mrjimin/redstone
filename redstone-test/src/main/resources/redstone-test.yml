@@ -1,0 +1,4 @@
+# Put on top of application.yml while testing, so that no database server is needed.
+redstone:
+  database:
+    type: sqlite
