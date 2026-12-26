@@ -9,7 +9,7 @@ title: Gradle 플러그인
 
 ```kotlin title="build.gradle.kts"
 plugins {
-    id("io.github.mrjimin.redstone") version "2.0.0"
+    id("io.github.mrjimin.redstone") version "2.1.0"
 }
 
 group = "com.example"

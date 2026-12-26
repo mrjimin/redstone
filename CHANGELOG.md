@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.1.0 (unreleased)
+## 2.1.0 (2026-12-27)
 
 ### Added
 - Packet menus can be anvils, blast furnaces, smokers, crafting tables, enchanting tables, grindstones, cartography tables, looms, smithing tables, stonecutters, beacons and merchants

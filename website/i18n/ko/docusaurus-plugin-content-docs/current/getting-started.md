@@ -11,7 +11,7 @@ JDK 25와 Paper 26.3 서버가 필요해요.
 
 ```kotlin title="build.gradle.kts"
 plugins {
-    id("io.github.mrjimin.redstone") version "2.0.0"
+    id("io.github.mrjimin.redstone") version "2.1.0"
 }
 
 group = "com.example"
