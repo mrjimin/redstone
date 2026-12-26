@@ -93,7 +93,7 @@ public abstract class RedstoneExtension {
 
     public abstract Property<Boolean> getUseNms();
 
-    /** Adds redstone-nms, for client items. It only works on the Minecraft version it was built for. */
+    /** Adds redstone-nms with the module of each supported version, for client items and packet menus. */
     public void nms() {
         getUseNms().set(true);
     }

@@ -7,5 +7,5 @@ import io.github.mrjimin.redstone.annotation.Import
 /** Turns on when the plugin runs on a real server, so tests with a mock server leave it out. */
 @AutoConfiguration
 @ConditionalOnClass("org.bukkit.craftbukkit.entity.CraftPlayer")
-@Import(ClientItemService::class)
+@Import(NmsManager::class, PacketMenuService::class, PacketService::class)
 internal class NmsAutoConfiguration

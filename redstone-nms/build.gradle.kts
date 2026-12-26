@@ -2,16 +2,16 @@ plugins {
     kotlin("jvm")
     `java-library`
     id("com.vanniktech.maven.publish")
-    id("io.papermc.paperweight.userdev") version "2.0.0-beta.24"
 }
 
 kotlin {
     jvmToolchain(25)
 }
 
+// Code that needs the server itself is in the modules of each version, such as v26_3.
 dependencies {
     api(project(":redstone-paper"))
-    paperweight.paperDevBundle("26.3.build.+")
+    compileOnly("io.papermc.paper:paper-api:26.3.build.+")
 }
 
 mavenPublishing {

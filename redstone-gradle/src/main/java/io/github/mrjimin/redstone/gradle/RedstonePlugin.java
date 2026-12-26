@@ -140,7 +140,10 @@ public abstract class RedstonePlugin implements Plugin<Project> {
         implementation.getDependencies().addAllLater(dependencies(project, project.provider(() -> {
             List<String> modules = new ArrayList<>(List.of("redstone-paper"));
             if (redstone.getUseDatabase().get()) modules.add("redstone-database");
-            if (redstone.getUseNms().get()) modules.add("redstone-nms");
+            if (redstone.getUseNms().get()) {
+                modules.add("redstone-nms");
+                modules.add("redstone-nms-v26_3");
+            }
             return modules.stream().map(module -> Libraries.GROUP + ":" + module + ":" + version).toList();
         })));
         project.getConfigurations().getByName("compileOnly").getDependencies()
