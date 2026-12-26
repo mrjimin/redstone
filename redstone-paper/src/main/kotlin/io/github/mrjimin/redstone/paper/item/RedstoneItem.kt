@@ -43,6 +43,7 @@ open class RedstoneItem private constructor(
     internal val data = mutableListOf<(PersistentDataContainer) -> Unit>()
     internal val components = mutableListOf<String>()
     internal var skullOwner: String? = null
+    internal var clientBound: RedstoneItem? = null
 
     fun name(text: String) {
         name = text
@@ -101,6 +102,15 @@ open class RedstoneItem private constructor(
     /** Persistent data of every stack of this item. */
     fun <T : Any> data(key: DataKey<T>, value: T) {
         data += { key.write(it, value) }
+    }
+
+    /**
+     * How the item looks to players, while the server keeps the item as it is. Needs redstone-nms.
+     * Only what [setup] sets changes, and [material] is the material players see.
+     */
+    fun clientBound(material: Material? = null, setup: RedstoneItem.() -> Unit) {
+        val shown = material?.name ?: requireNotNull(source) { "clientBound needs a material" }
+        clientBound = RedstoneItem(shown).apply(setup)
     }
 
     /** A value for `{key}` in the texts of this item. */

@@ -91,6 +91,13 @@ public abstract class RedstoneExtension {
         action.execute(getDatabaseSettings());
     }
 
+    public abstract Property<Boolean> getUseNms();
+
+    /** Adds redstone-nms, for client items. It only works on the Minecraft version it was built for. */
+    public void nms() {
+        getUseNms().set(true);
+    }
+
     // Development
 
     public abstract Property<Boolean> getUseTest();

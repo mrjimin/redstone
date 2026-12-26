@@ -28,10 +28,20 @@ internal class ItemRenderer(
         return stack
     }
 
+    /** [stack] with the look of [view]. Everything [view] does not set stays as it is. */
+    fun show(stack: ItemStack, view: RedstoneItem, viewer: Player, placeholders: Map<String, Any?>): ItemStack {
+        val template = base(view)
+        val shown = if (template.type == stack.type) stack.clone() else stack.withType(template.type)
+        if (view.components.isNotEmpty()) shown.copyDataFrom(template) { template.isDataOverridden(it) }
+        shown.editMeta { decorate(it, view, viewer, placeholders + view.placeholders) }
+        return shown
+    }
+
     /** Fails early for a material or factory that does not exist. */
     fun check(item: RedstoneItem) {
         base(item)
         item.enchants.forEach { enchantment(it.first) }
+        item.clientBound?.let(::check)
     }
 
     private fun decorate(meta: ItemMeta, item: RedstoneItem, viewer: Player?, placeholders: Map<String, Any?>) {

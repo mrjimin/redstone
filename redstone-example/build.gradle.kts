@@ -3,6 +3,7 @@ plugins {
 }
 
 redstone {
+    nms()
     database()
     language = "ko_kr"
     test()
@@ -21,6 +22,7 @@ configurations.all {
     resolutionStrategy.dependencySubstitution {
         substitute(module("io.github.mrjimin:redstone-paper")).using(project(":redstone-paper"))
         substitute(module("io.github.mrjimin:redstone-database")).using(project(":redstone-database"))
+        substitute(module("io.github.mrjimin:redstone-nms")).using(project(":redstone-nms"))
         substitute(module("io.github.mrjimin:redstone-test")).using(project(":redstone-test"))
     }
 }

@@ -8,6 +8,7 @@ import io.github.mrjimin.redstone.paper.annotation.OnUse
 import io.github.mrjimin.redstone.paper.annotation.Cooldown
 import io.github.mrjimin.redstone.paper.message.Messages
 import io.github.mrjimin.redstone.paper.script.Scripts
+import org.bukkit.GameMode
 import org.bukkit.NamespacedKey
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
@@ -31,6 +32,8 @@ class ItemRegistry internal constructor(
 ) : Reloadable {
     private val factories = mutableMapOf<String, RedstoneItemFactory>()
     private val code = LinkedHashMap<String, RedstoneItem>()
+    // Also read while packets are written.
+    @Volatile
     private var file = emptyMap<String, RedstoneItem>()
 
     private val namespace = plugin.name.lowercase() + ":"
@@ -73,6 +76,28 @@ class ItemRegistry internal constructor(
     }
 
     fun give(player: Player, id: String, amount: Int = 1) = give(player, require(id), amount)
+
+    /**
+     * [stack] as [viewer] sees it, or null when it looks as it is stored.
+     * For redstone-nms, which calls it while packets are written.
+     */
+    fun display(stack: ItemStack, viewer: Player): ItemStack? {
+        val item = of(stack) ?: return null
+        val view = item.clientBound ?: return null
+        val shown = renderer.show(stack, view, viewer, item.placeholders)
+        // A creative client sends stacks back to the server, so it carries the real one along.
+        if (viewer.gameMode == GameMode.CREATIVE) {
+            val original = stack.serializeAsBytes()
+            shown.editMeta { it.persistentDataContainer.set(ORIGINAL, PersistentDataType.BYTE_ARRAY, original) }
+        }
+        return shown
+    }
+
+    /** The stored stack of one made by [display] for a creative player, or null. */
+    fun restore(shown: ItemStack): ItemStack? {
+        val bytes = shown.itemMeta?.persistentDataContainer?.get(ORIGINAL, PersistentDataType.BYTE_ARRAY) ?: return null
+        return ItemStack.deserializeBytes(bytes).also { it.amount = shown.amount }
+    }
 
     /** Rewrites the name and lore of the items [player] carries, after a reload or a language change. */
     fun refresh(player: Player) {
@@ -173,6 +198,7 @@ class ItemRegistry internal constructor(
     }
 
     private companion object {
+        val ORIGINAL by lazy { NamespacedKey.fromString("redstone:original")!! }
         val ID = Regex("[a-z0-9_.\\-]+")
     }
 }

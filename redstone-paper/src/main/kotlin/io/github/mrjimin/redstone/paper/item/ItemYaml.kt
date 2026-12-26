@@ -11,8 +11,12 @@ internal object ItemYaml {
     )
 
     /** [values] fill `%name%` in the material. The other texts are filled when the item is shown. */
-    fun read(section: ConfigurationSection, values: Map<String, Any?> = emptyMap()): RedstoneItem {
-        val written = requireNotNull(section.getString("material")) { "material is missing" }
+    fun read(
+        section: ConfigurationSection,
+        values: Map<String, Any?> = emptyMap(),
+        defaultMaterial: String? = null,
+    ): RedstoneItem {
+        val written = requireNotNull(section.getString("material") ?: defaultMaterial) { "material is missing" }
         val material = values.entries.fold(written) { text, (key, value) -> text.replace("%$key%", value.toString()) }
         val item = RedstoneItem(material)
         (section.getString("display_name") ?: section.getString("name"))?.let(item::name)

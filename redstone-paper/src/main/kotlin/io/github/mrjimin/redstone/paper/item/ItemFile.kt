@@ -22,10 +22,11 @@ internal class ItemFile(
     }
 
     private fun item(section: ConfigurationSection): RedstoneItem {
-        val unknown = section.getKeys(false) - ItemYaml.KEYS - SCRIPT_KEYS
+        val unknown = section.getKeys(false) - ItemYaml.KEYS - SCRIPT_KEYS - CLIENT_BOUND
         require(unknown.isEmpty()) { "unknown keys: ${unknown.joinToString()}" }
 
         val item = ItemYaml.read(section)
+        item.clientBound = clientBound(section)
         TRIGGERS.forEach { (key, trigger) ->
             val script = scripts.script(
                 section.get("${key}_commands"),
@@ -39,7 +40,17 @@ internal class ItemFile(
         return item
     }
 
+    private fun clientBound(section: ConfigurationSection): RedstoneItem? {
+        if (!section.contains(CLIENT_BOUND)) return null
+        val client = requireNotNull(section.getConfigurationSection(CLIENT_BOUND)) { "$CLIENT_BOUND is not a section" }
+        // The amount is always that of the stored item.
+        val unknown = client.getKeys(false) - (ItemYaml.KEYS - "amount")
+        require(unknown.isEmpty()) { "unknown keys in $CLIENT_BOUND: ${unknown.joinToString()}" }
+        return ItemYaml.read(client, defaultMaterial = section.getString("material"))
+    }
+
     private companion object {
+        const val CLIENT_BOUND = "client_bound"
         val TRIGGERS = ItemTrigger.entries.associateBy { it.name.lowercase() }
         val SCRIPT_KEYS = TRIGGERS.keys.flatMap { listOf("${it}_commands", "${it}_requirement") }.toSet() + "cooldown"
     }

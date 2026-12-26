@@ -48,6 +48,7 @@ public abstract class RedstonePlugin implements Plugin<Project> {
         RedstoneExtension redstone = project.getExtensions().create("redstone", RedstoneExtension.class);
         redstone.getUseDatabase().convention(false);
         redstone.getUseTest().convention(false);
+        redstone.getUseNms().convention(false);
         redstone.getName().convention(project.getName());
         redstone.getVersion().convention(project.provider(() -> String.valueOf(project.getVersion())));
         redstone.getApiVersion().convention("26.3");
@@ -139,6 +140,7 @@ public abstract class RedstonePlugin implements Plugin<Project> {
         implementation.getDependencies().addAllLater(dependencies(project, project.provider(() -> {
             List<String> modules = new ArrayList<>(List.of("redstone-paper"));
             if (redstone.getUseDatabase().get()) modules.add("redstone-database");
+            if (redstone.getUseNms().get()) modules.add("redstone-nms");
             return modules.stream().map(module -> Libraries.GROUP + ":" + module + ":" + version).toList();
         })));
         project.getConfigurations().getByName("compileOnly").getDependencies()

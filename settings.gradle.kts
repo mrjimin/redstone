@@ -8,4 +8,4 @@ plugins {
 
 rootProject.name = "redstone"
 
-include("redstone-core", "redstone-paper", "redstone-database", "redstone-test", "redstone-example")
+include("redstone-core", "redstone-paper", "redstone-database", "redstone-nms", "redstone-test", "redstone-example")

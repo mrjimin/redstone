@@ -105,3 +105,13 @@ money_ticket:
     - "[givemoney] 100"
     - "[player] redstone ping 1"
     - "[console] say %player% used a ticket"
+
+# 클라이언트 아이템: 서버에는 종이로 저장되고, 플레이어에게는 client_bound 모습으로 보여요 (redstone-nms 필요)
+ruby_sword:
+  material: paper
+  client_bound:
+    material: diamond_sword
+    display_name: "<red>%player%의 루비 검"
+    lore:
+      - "<gray>서버에서는 종이예요"
+    glow: true
