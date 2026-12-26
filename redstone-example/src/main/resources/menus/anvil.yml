@@ -1,0 +1,14 @@
+# A window that only packet menus have. Without redstone-nms it opens as a chest.
+menu_title: "<dark_gray>Anvil window"
+inventory_type: ANVIL
+packet: true
+items:
+  info:
+    slot: 0
+    material: paper
+    display_name: "<yellow>Anvil"
+  close:
+    slot: 2
+    material: barrier
+    display_name: "<red>Close"
+    click_commands: ["[close]"]
