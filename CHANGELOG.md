@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0 (unreleased)
+## 2.0.0 (2026-12-27)
 
 ### Changed (breaking)
 - The settings of a plugin are in `config.yml`; `application.yml` holds `redstone.*` only. `@ConfigurationProperties` reads `config.yml` by default
