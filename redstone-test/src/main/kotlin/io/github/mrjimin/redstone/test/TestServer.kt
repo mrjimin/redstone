@@ -51,7 +51,10 @@ class TestServer private constructor(
             val mock = MockBukkit.mock()
             try {
                 val loaded = MockBukkit.load(plugin)
-                check(loaded.isEnabled) { "${plugin.simpleName} failed to start, see the log above" }
+                if (!loaded.isEnabled) {
+                    val cause = loaded.startupFailure
+                    throw IllegalStateException("${plugin.simpleName} failed to start: $cause", cause)
+                }
                 return TestServer(mock, loaded)
             } catch (e: Throwable) {
                 MockBukkit.unmock()
