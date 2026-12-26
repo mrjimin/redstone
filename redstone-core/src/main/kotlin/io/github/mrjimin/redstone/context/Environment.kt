@@ -2,17 +2,20 @@ package io.github.mrjimin.redstone.context
 
 import io.github.mrjimin.redstone.config.ConfigSource
 
-/** application.yml, overridden by application-{profile}.yml for each of `redstone.profiles.active`. */
+/**
+ * config.yml with application.yml over it, then `config-{profile}.yml` and `application-{profile}.yml`
+ * for each of `redstone.profiles.active`.
+ */
 class Environment(source: ConfigSource) {
     val activeProfiles: List<String>
     val properties: Map<String, Any?>
 
     init {
-        val base = source.load("application.yml")
+        val base = merge(source.load("config.yml"), source.load("application.yml"))
         activeProfiles = find(base, "redstone.profiles.active")?.toString()
             ?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
         properties = activeProfiles.fold(base) { merged, profile ->
-            merge(merged, source.load("application-$profile.yml"))
+            merge(merge(merged, source.load("config-$profile.yml")), source.load("application-$profile.yml"))
         }
     }
 

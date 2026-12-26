@@ -1,0 +1,8 @@
+# Settings of this plugin. Redstone settings are in application.yml.
+
+visit:
+  message: "&a방문 횟수: &e"
+
+home:
+  max-homes: 3
+  welcome: true

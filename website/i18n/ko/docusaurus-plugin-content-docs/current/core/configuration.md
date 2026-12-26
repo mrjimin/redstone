@@ -5,11 +5,11 @@ title: 설정
 
 # 설정
 
-설정은 `application.yml`에 둬요. `redstone.profiles.active`에 적은 프로필은 `application-{profile}.yml`을 그 위에 덮어써요.
+Redstone 설정(`redstone.*`)은 `application.yml`에, 내 플러그인 설정은 `config.yml`에 둬요. `redstone.profiles.active`에 적은 프로필은 `config-{profile}.yml`과 `application-{profile}.yml`을 그 위에 덮어써요.
 
 파일은 처음 켤 때 플러그인 폴더에 만들어지고 덮어쓰지 않아요. 플러그인에 이 파일이 없으면 빌드의 `redstone { }` 값을 주석으로 적은 파일이 생겨요. 주석을 지우지 않은 설정은 빌드에 적은 값을 따라요.
 
-```yaml title="application.yml"
+```yaml title="config.yml"
 redstone:
   profiles:
     active: dev

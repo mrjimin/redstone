@@ -1,5 +1,6 @@
 package io.github.mrjimin.redstone.paper.command
 
+import io.github.mrjimin.redstone.paper.annotation.Confirm
 import io.github.mrjimin.redstone.paper.annotation.Execute
 import io.github.mrjimin.redstone.paper.annotation.Range
 import kotlinx.coroutines.CoroutineScope
@@ -14,6 +15,10 @@ import kotlin.test.assertEquals
 private class Sample {
     @Execute("add")
     fun add(sender: CommandSender, @Range(1, 5) count: Int) = sender.sendMessage("added $count")
+
+    @Execute("delete")
+    @Confirm(5)
+    fun delete(sender: CommandSender, name: String) = sender.sendMessage("deleted $name")
 
     @Execute("load")
     suspend fun load(sender: CommandSender) {
@@ -59,5 +64,14 @@ class CommandDispatcherTest {
         dispatcher.execute(sender, listOf("load"))
 
         assertEquals(listOf("not found"), output)
+    }
+
+    @Test
+    fun runsConfirmedCommandsOnTheSecondTime() {
+        dispatcher.execute(sender, listOf("delete", "a"))
+        dispatcher.execute(sender, listOf("delete", "b"))
+        dispatcher.execute(sender, listOf("delete", "b"))
+
+        assertEquals(listOf("confirm {seconds=5}", "confirm {seconds=5}", "deleted b"), output)
     }
 }

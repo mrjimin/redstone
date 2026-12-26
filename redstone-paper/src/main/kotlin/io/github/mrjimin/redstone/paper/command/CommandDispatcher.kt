@@ -1,5 +1,6 @@
 package io.github.mrjimin.redstone.paper.command
 
+import io.github.mrjimin.redstone.paper.cooldown.CooldownStore
 import io.github.mrjimin.redstone.paper.error.ErrorContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -8,6 +9,8 @@ import org.bukkit.command.CommandSender
 import org.bukkit.command.ConsoleCommandSender
 import org.bukkit.entity.Player
 import java.lang.reflect.InvocationTargetException
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.reflect.KFunction
 import kotlin.reflect.KParameter
 import kotlin.reflect.full.callSuspendBy
@@ -24,8 +27,10 @@ internal class CommandDispatcher(
     private val clock: () -> Long = System::currentTimeMillis,
     private val onError: (Throwable, ErrorContext) -> Boolean = { _, _ -> false },
     private val describe: (CommandSender, String) -> String = { _, text -> text },
+    private val dispatcher: (CommandSender) -> CoroutineContext = { EmptyCoroutineContext },
+    private val cooldowns: CooldownStore = CooldownStore(null, clock),
 ) {
-    private val readyAt = mutableMapOf<Pair<String, KFunction<*>>, Long>()
+    private val pending = mutableMapOf<Pair<String, KFunction<*>>, Pair<List<String>, Long>>()
 
     fun execute(sender: CommandSender, args: List<String>) {
         val matched = routes.filter { it.matches(args, it.path.size) }
@@ -52,29 +57,39 @@ internal class CommandDispatcher(
         if (!route.accepts(sender)) reject(senderError(route))
 
         val key = sender.name to route.function
-        val remaining = (readyAt[key] ?: 0) - clock()
+        val remaining = cooldowns.remaining(sender.name, cooldownKey(route))
         if (remaining > 0) reject("cooldown", "seconds" to ceil(remaining / 1000.0).toInt())
 
         val values = bind(route, sender, inputs)
+        if (route.confirm > 0 && !confirmed(key, route, inputs)) {
+            return reply.send(sender, "confirm", mapOf("seconds" to route.confirm))
+        }
         if (route.function.isSuspend) {
-            startCooldown(key, route)
-            scope.launch { invokeSuspending(route, sender, key, values) }
+            startCooldown(sender, route)
+            scope.launch(dispatcher(sender)) { invokeSuspending(route, sender, values) }
         } else {
             unwrap { route.function.callBy(values) }
-            startCooldown(key, route)
+            startCooldown(sender, route)
         }
+    }
+
+    /** True when the same input was typed a short time ago. */
+    private fun confirmed(key: Pair<String, KFunction<*>>, route: CommandRoute, inputs: List<String>): Boolean {
+        val earlier = pending.remove(key)
+        if (earlier != null && earlier.first == inputs && clock() < earlier.second) return true
+        pending[key] = inputs to clock() + route.confirm * 1000L
+        return false
     }
 
     private suspend fun invokeSuspending(
         route: CommandRoute,
         sender: CommandSender,
-        key: Pair<String, KFunction<*>>,
         values: Map<KParameter, Any?>,
     ) {
         try {
             unwrap { route.function.callSuspendBy(values) }
         } catch (e: CommandException) {
-            readyAt.remove(key)
+            cooldowns.reset(sender.name, cooldownKey(route))
             sender.sendMessage(e.component)
         } catch (e: CancellationException) {
             throw e
@@ -83,9 +98,10 @@ internal class CommandDispatcher(
         }
     }
 
-    private fun startCooldown(key: Pair<String, KFunction<*>>, route: CommandRoute) {
-        if (route.cooldown > 0) readyAt[key] = clock() + route.cooldown * 1000L
-    }
+    private fun startCooldown(sender: CommandSender, route: CommandRoute) =
+        cooldowns.start(sender.name, cooldownKey(route), route.cooldown.toLong())
+
+    private fun cooldownKey(route: CommandRoute) = "command:${route.function}"
 
     private inline fun unwrap(block: () -> Unit) {
         try {

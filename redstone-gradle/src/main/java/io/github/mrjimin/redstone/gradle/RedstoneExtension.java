@@ -33,7 +33,7 @@ public abstract class RedstoneExtension {
 
     public abstract ListProperty<String> getProvides();
 
-    /** Only marks the plugin. Redstone itself does not support Folia yet. */
+    /** Lets Folia load the plugin. The support of Redstone for Folia is experimental. */
     public abstract Property<Boolean> getFoliaSupported();
 
     public abstract NamedDomainObjectContainer<PaperDependency> getServerDependencies();
@@ -89,6 +89,13 @@ public abstract class RedstoneExtension {
     public void database(DatabaseType type, Action<? super DatabaseSettings> action) {
         database(new DatabaseType[] {type});
         action.execute(getDatabaseSettings());
+    }
+
+    public abstract Property<Boolean> getUseNms();
+
+    /** Adds redstone-nms with the module of each supported version, for client items and packet menus. */
+    public void nms() {
+        getUseNms().set(true);
     }
 
     // Development

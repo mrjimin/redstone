@@ -147,7 +147,7 @@ internal class BeanDefinitionReader(
         }
 
     private fun section(properties: ConfigurationProperties): Map<*, *> {
-        var section: Map<*, *> = if (properties.file == "application.yml") {
+        var section: Map<*, *> = if (properties.file == "config.yml" || properties.file == "application.yml") {
             environment.properties
         } else {
             files.getOrPut(properties.file) { configSource.load(properties.file) }

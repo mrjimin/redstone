@@ -30,7 +30,6 @@ final class PaperYml {
     }
 
     private void dependencies(RedstoneExtension paper) {
-        if (paper.getServerDependencies().isEmpty()) return;
         raw(0, "dependencies:");
         raw(1, "server:");
         for (PaperDependency plugin : paper.getServerDependencies()) {
@@ -38,6 +37,13 @@ final class PaperYml {
             raw(3, "load: " + oneOf("load of " + plugin.getName(), plugin.getLoad().get(), "BEFORE", "AFTER", "OMIT"));
             raw(3, "required: " + plugin.getRequired().get());
             raw(3, "join-classpath: " + plugin.getJoinClasspath().get());
+        }
+        // For @Placeholder: the expansion has to see the classes of PlaceholderAPI.
+        if (paper.getServerDependencies().stream().noneMatch(plugin -> plugin.getName().equals("PlaceholderAPI"))) {
+            raw(2, quote("PlaceholderAPI") + ":");
+            raw(3, "load: BEFORE");
+            raw(3, "required: false");
+            raw(3, "join-classpath: true");
         }
     }
 

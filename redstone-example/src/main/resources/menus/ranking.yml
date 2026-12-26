@@ -1,0 +1,30 @@
+menu_title: "<dark_gray>이번 주 광부 랭킹"
+open_command: ranking
+size: 27
+items:
+  list:
+    type: PAGE
+    source: leaderboard mined weekly
+    slots: "9-17"
+    material: player_head
+    skull_owner: "%name%"
+    display_name: "<gold>%rank%위 %name%"
+    lore:
+      - "<gray>%value%개"
+  previous:
+    type: PREVIOUS_PAGE
+    slot: 21
+    material: arrow
+    display_name: "<yellow>이전 (%current_page%/%max_page%)"
+  next:
+    type: NEXT_PAGE
+    slot: 23
+    material: arrow
+    display_name: "<yellow>다음 (%current_page%/%max_page%)"
+  mine:
+    slot: 22
+    material: book
+    display_name: "<yellow>%player%"
+    lore:
+      - "<gray>내 순위: <white>%stats_rank_mined_weekly%"
+      - "<gray>이번 주: <white>%stats_value_mined_weekly%개"

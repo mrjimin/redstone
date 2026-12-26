@@ -1,0 +1,716 @@
+# 26.3의 데이터 컴포넌트를 하나씩 담은 테스트 아이템
+# 위치: plugins/RedstoneExample/items/components.yml
+# additional_trade_cost, creative_slot_lock, map_post_processing은 저장되지 않는 컴포넌트라 뺐어요
+
+c_attack_animation:
+  material: stick
+  display_name: <yellow>attack_animation
+  components:
+    attack_animation: {type: stab, duration: 17}
+
+c_attack_range:
+  material: stick
+  display_name: <yellow>attack_range
+  components:
+    attack_range: {hitbox_margin: 0.125, max_creative_reach: 6.5, max_reach: 4.5, min_creative_reach: 2.0, min_reach: 2.0, mob_factor: 0.5}
+
+c_attribute_modifiers:
+  material: stick
+  display_name: <yellow>attribute_modifiers
+  components:
+    attribute_modifiers:
+    - {type: 'minecraft:attack_damage', id: 'redstone:test', amount: 5, operation: add_value, slot: mainhand}
+
+c_axolotl_variant:
+  material: axolotl_bucket
+  display_name: <yellow>axolotl/variant
+  components: {axolotl/variant: blue}
+
+c_banner_patterns:
+  material: white_banner
+  display_name: <yellow>banner_patterns
+  components:
+    banner_patterns:
+    - {pattern: 'minecraft:stripe_top', color: red}
+
+c_base_color:
+  material: shield
+  display_name: <yellow>base_color
+  components: {base_color: red}
+
+c_bees:
+  material: bee_nest
+  display_name: <yellow>bees
+  components:
+    bees:
+    - entity_data: {id: 'minecraft:bee'}
+      min_ticks_in_hive: 600
+      ticks_in_hive: 0
+
+c_block_entity_data:
+  material: chest
+  display_name: <yellow>block_entity_data
+  components:
+    block_entity_data: {id: 'minecraft:chest'}
+
+c_block_state:
+  material: bee_nest
+  display_name: <yellow>block_state
+  components:
+    block_state: {honey_level: '5'}
+
+c_block_transformer:
+  material: stick
+  display_name: <yellow>block_transformer
+  components: {block_transformer: 'minecraft:axe'}
+
+c_blocks_attacks:
+  material: stick
+  display_name: <yellow>blocks_attacks
+  components:
+    blocks_attacks: {block_delay_seconds: 0.25}
+
+c_break_sound:
+  material: stick
+  display_name: <yellow>break_sound
+  components: {break_sound: 'minecraft:entity.item.break'}
+
+c_brewing_fuel:
+  material: stick
+  display_name: <yellow>brewing_fuel
+  components:
+    brewing_fuel: {speed_multiplier: 'minecraft:brewing/speed_default', uses: 'minecraft:brewing/uses_default'}
+
+c_bucket_entity_data:
+  material: axolotl_bucket
+  display_name: <yellow>bucket_entity_data
+  components:
+    bucket_entity_data: {NoAI: true}
+
+c_bundle_contents:
+  material: bundle
+  display_name: <yellow>bundle_contents
+  components:
+    bundle_contents:
+    - {id: 'minecraft:apple', count: 3}
+
+c_can_break:
+  material: diamond_pickaxe
+  display_name: <yellow>can_break
+  components:
+    can_break: {blocks: 'minecraft:stone'}
+
+c_can_place_on:
+  material: stone
+  display_name: <yellow>can_place_on
+  components:
+    can_place_on: {blocks: 'minecraft:stone'}
+
+c_cat_collar:
+  material: cat_spawn_egg
+  display_name: <yellow>cat/collar
+  components: {cat/collar: red}
+
+c_cat_sound_variant:
+  material: cat_spawn_egg
+  display_name: <yellow>cat/sound_variant
+  components: {cat/sound_variant: 'minecraft:royal'}
+
+c_cat_variant:
+  material: cat_spawn_egg
+  display_name: <yellow>cat/variant
+  components: {cat/variant: 'minecraft:black'}
+
+c_charged_projectiles:
+  material: crossbow
+  display_name: <yellow>charged_projectiles
+  components:
+    charged_projectiles:
+    - {id: 'minecraft:arrow', count: 1}
+
+c_chicken_sound_variant:
+  material: chicken_spawn_egg
+  display_name: <yellow>chicken/sound_variant
+  components: {chicken/sound_variant: 'minecraft:picky'}
+
+c_chicken_variant:
+  material: egg
+  display_name: <yellow>chicken/variant
+  components: {chicken/variant: 'minecraft:cold'}
+
+c_compostable:
+  material: stick
+  display_name: <yellow>compostable
+  components:
+    compostable: {layers: 'minecraft:compostable/low'}
+
+c_consumable:
+  material: stick
+  display_name: <yellow>consumable
+  components:
+    consumable: {consume_seconds: 1.0}
+
+c_container:
+  material: shulker_box
+  display_name: <yellow>container
+  components:
+    container:
+    - slot: 0
+      item: {id: 'minecraft:apple', count: 3}
+
+c_container_loot:
+  material: chest
+  display_name: <yellow>container_loot
+  components:
+    container_loot: {loot_table: 'minecraft:chests/simple_dungeon'}
+
+c_cooking_fuel:
+  material: stick
+  display_name: <yellow>cooking_fuel
+  components:
+    cooking_fuel: {burn_time: 'minecraft:cooking/time_wool', speed_multiplier: 'minecraft:cooking/speed_default'}
+
+c_cow_sound_variant:
+  material: cow_spawn_egg
+  display_name: <yellow>cow/sound_variant
+  components: {cow/sound_variant: 'minecraft:moody'}
+
+c_cow_variant:
+  material: cow_spawn_egg
+  display_name: <yellow>cow/variant
+  components: {cow/variant: 'minecraft:cold'}
+
+c_cushion_color:
+  material: light_blue_cushion
+  display_name: <yellow>cushion/color
+  components: {cushion/color: pink}
+
+c_custom_data:
+  material: paper
+  display_name: <yellow>custom_data
+  components:
+    custom_data: {level: 3, owner: jimin}
+
+c_custom_model_data:
+  material: paper
+  display_name: <yellow>custom_model_data
+  components:
+    custom_model_data:
+      floats: [1.0]
+      flags: [true]
+      strings: [red]
+      colors: [16711680]
+
+c_custom_name:
+  material: paper
+  components:
+    custom_name: {text: 컴포넌트 이름, color: gold, italic: false}
+
+c_damage:
+  material: diamond_pickaxe
+  display_name: <yellow>damage
+  components: {damage: 100}
+
+c_damage_resistant:
+  material: stick
+  display_name: <yellow>damage_resistant
+  components:
+    damage_resistant: {types: '#minecraft:is_fire'}
+
+c_damage_type:
+  material: stick
+  display_name: <yellow>damage_type
+  components: {damage_type: 'minecraft:spear'}
+
+c_death_protection:
+  material: stick
+  display_name: <yellow>death_protection
+  components:
+    death_protection:
+      death_effects:
+      - {type: 'minecraft:clear_all_effects'}
+
+c_debug_stick_state:
+  material: debug_stick
+  display_name: <yellow>debug_stick_state
+  components:
+    debug_stick_state: {'minecraft:oak_fence': north}
+
+c_dye:
+  material: light_blue_dye
+  display_name: <yellow>dye
+  components: {dye: pink}
+
+c_dyed_color:
+  material: leather_chestplate
+  display_name: <yellow>dyed_color
+  components: {dyed_color: 16711680}
+
+c_enchantable:
+  material: stick
+  display_name: <yellow>enchantable
+  components:
+    enchantable: {value: 12}
+
+c_enchantment_glint_override:
+  material: stick
+  display_name: <yellow>enchantment_glint_override
+  components: {enchantment_glint_override: true}
+
+c_enchantments:
+  material: stick
+  display_name: <yellow>enchantments
+  components:
+    enchantments: {'minecraft:sharpness': 5}
+
+c_entity_data:
+  material: pig_spawn_egg
+  display_name: <yellow>entity_data
+  components:
+    entity_data: {id: 'minecraft:pig', NoAI: true}
+
+c_equippable:
+  material: paper
+  display_name: <yellow>equippable
+  components:
+    equippable: {slot: head}
+
+c_firework_explosion:
+  material: firework_star
+  display_name: <yellow>firework_explosion
+  components:
+    firework_explosion:
+      shape: star
+      colors: [16711680]
+      has_trail: true
+
+c_fireworks:
+  material: firework_rocket
+  display_name: <yellow>fireworks
+  components:
+    fireworks:
+      flight_duration: 2
+      explosions:
+      - shape: small_ball
+        colors: [255]
+
+c_food:
+  material: stick
+  display_name: <yellow>food
+  components:
+    food: {nutrition: 4, saturation: 2.4, can_always_eat: true}
+
+c_fox_variant:
+  material: fox_spawn_egg
+  display_name: <yellow>fox/variant
+  components: {fox/variant: snow}
+
+c_frog_variant:
+  material: frog_spawn_egg
+  display_name: <yellow>frog/variant
+  components: {frog/variant: 'minecraft:cold'}
+
+c_glider:
+  material: leather_chestplate
+  display_name: <yellow>glider
+  components:
+    glider: {}
+
+c_horse_variant:
+  material: horse_spawn_egg
+  display_name: <yellow>horse/variant
+  components: {horse/variant: white}
+
+c_instrument:
+  material: goat_horn
+  display_name: <yellow>instrument
+  components: {instrument: 'minecraft:ponder_goat_horn'}
+
+c_intangible_projectile:
+  material: arrow
+  display_name: <yellow>intangible_projectile
+  components:
+    intangible_projectile: {}
+
+c_interact_animation:
+  material: stick
+  display_name: <yellow>interact_animation
+  components:
+    interact_animation: {}
+
+c_item_model:
+  material: stick
+  display_name: <yellow>item_model
+  components: {item_model: 'minecraft:netherite_sword'}
+
+c_item_name:
+  material: paper
+  components:
+    item_name: {text: 아이템 이름}
+
+c_jukebox_playable:
+  material: stick
+  display_name: <yellow>jukebox_playable
+  components: {jukebox_playable: 'minecraft:11'}
+
+c_kinetic_weapon:
+  material: stick
+  display_name: <yellow>kinetic_weapon
+  components:
+    kinetic_weapon:
+      damage_conditions: {max_duration_ticks: 175, min_relative_speed: 4.6}
+      damage_multiplier: 1.2
+      delay_ticks: 8
+      dismount_conditions: {max_duration_ticks: 50, min_speed: 9.0}
+      forward_movement: 0.38
+      hit_sound: minecraft:item.spear.hit
+      knockback_conditions: {max_duration_ticks: 110, min_speed: 5.1}
+      sound: minecraft:item.spear.use
+
+c_llama_variant:
+  material: llama_spawn_egg
+  display_name: <yellow>llama/variant
+  components: {llama/variant: creamy}
+
+c_lock:
+  material: chest
+  display_name: <yellow>lock
+  components:
+    lock: {items: 'minecraft:tripwire_hook'}
+
+c_lodestone_tracker:
+  material: compass
+  display_name: <yellow>lodestone_tracker
+  components:
+    lodestone_tracker:
+      target:
+        pos: [0, 64, 0]
+        dimension: minecraft:overworld
+      tracked: false
+
+c_lore:
+  material: paper
+  display_name: <yellow>lore
+  components:
+    lore:
+    - {text: 컴포넌트 설명, color: gray}
+
+c_map_decorations:
+  material: filled_map
+  display_name: <yellow>map_decorations
+  components:
+    map_decorations:
+      mark: {type: 'minecraft:red_x', x: 0.0, z: 0.0, rotation: 0.0}
+
+c_map_id:
+  material: filled_map
+  display_name: <yellow>map_id
+  components: {map_id: 0}
+
+c_max_damage:
+  material: diamond_pickaxe
+  display_name: <yellow>max_damage
+  components: {max_damage: 5000}
+
+c_max_stack_size:
+  material: stick
+  display_name: <yellow>max_stack_size
+  components: {max_stack_size: 16}
+
+c_minimum_attack_charge:
+  material: stick
+  display_name: <yellow>minimum_attack_charge
+  components: {minimum_attack_charge: 1.0}
+
+c_mob_visibility:
+  material: zombie_head
+  display_name: <yellow>mob_visibility
+  components:
+    mob_visibility: {targeting_entity_types: 'minecraft:zombie', visibility: 0.5}
+
+c_mooshroom_variant:
+  material: mooshroom_spawn_egg
+  display_name: <yellow>mooshroom/variant
+  components: {mooshroom/variant: brown}
+
+c_note_block_sound:
+  material: player_head
+  display_name: <yellow>note_block_sound
+  components: {note_block_sound: 'minecraft:entity.creeper.primed'}
+
+c_ominous_bottle_amplifier:
+  material: ominous_bottle
+  display_name: <yellow>ominous_bottle_amplifier
+  components: {ominous_bottle_amplifier: 2}
+
+c_painting_variant:
+  material: painting
+  display_name: <yellow>painting/variant
+  components: {painting/variant: 'minecraft:kebab'}
+
+c_parrot_variant:
+  material: parrot_spawn_egg
+  display_name: <yellow>parrot/variant
+  components: {parrot/variant: blue}
+
+c_piercing_weapon:
+  material: stick
+  display_name: <yellow>piercing_weapon
+  components:
+    piercing_weapon: {hit_sound: 'minecraft:item.spear.hit', sound: 'minecraft:item.spear.attack'}
+
+c_pig_sound_variant:
+  material: pig_spawn_egg
+  display_name: <yellow>pig/sound_variant
+  components: {pig/sound_variant: 'minecraft:big'}
+
+c_pig_variant:
+  material: pig_spawn_egg
+  display_name: <yellow>pig/variant
+  components: {pig/variant: 'minecraft:cold'}
+
+c_pot_decorations:
+  material: decorated_pot
+  display_name: <yellow>pot_decorations
+  components:
+    pot_decorations:
+      back: {id: 'minecraft:brick'}
+      front: {id: 'minecraft:brick'}
+      left: {id: 'minecraft:brick'}
+      right: {id: 'minecraft:brick'}
+
+c_potion_contents:
+  material: potion
+  display_name: <yellow>potion_contents
+  components:
+    potion_contents: {potion: 'minecraft:strength'}
+
+c_potion_duration_scale:
+  material: tipped_arrow
+  display_name: <yellow>potion_duration_scale
+  components: {potion_duration_scale: 0.5}
+
+c_profile:
+  material: player_head
+  display_name: <yellow>profile
+  components:
+    profile: {name: Notch}
+
+c_provides_banner_patterns:
+  material: paper
+  display_name: <yellow>provides_banner_patterns
+  components: {provides_banner_patterns: '#minecraft:pattern_item/globe'}
+
+c_provides_pottery_pattern:
+  material: paper
+  display_name: <yellow>provides_pottery_pattern
+  components: {provides_pottery_pattern: 'minecraft:angler'}
+
+c_provides_trim_material:
+  material: paper
+  display_name: <yellow>provides_trim_material
+  components: {provides_trim_material: 'minecraft:amethyst'}
+
+c_rabbit_variant:
+  material: rabbit_spawn_egg
+  display_name: <yellow>rabbit/variant
+  components: {rabbit/variant: white}
+
+c_rarity:
+  material: stick
+  display_name: <yellow>rarity
+  components: {rarity: epic}
+
+c_recipes:
+  material: knowledge_book
+  display_name: <yellow>recipes
+  components:
+    recipes: ['minecraft:crafting_table']
+
+c_repair_cost:
+  material: diamond_sword
+  display_name: <yellow>repair_cost
+  components: {repair_cost: 5}
+
+c_repairable:
+  material: diamond_sword
+  display_name: <yellow>repairable
+  components:
+    repairable: {items: 'minecraft:emerald'}
+
+c_salmon_size:
+  material: salmon_bucket
+  display_name: <yellow>salmon/size
+  components: {salmon/size: large}
+
+c_sheep_color:
+  material: sheep_spawn_egg
+  display_name: <yellow>sheep/color
+  components: {sheep/color: pink}
+
+c_shulker_color:
+  material: shulker_spawn_egg
+  display_name: <yellow>shulker/color
+  components: {shulker/color: purple}
+
+c_sign_text_back:
+  material: oak_hanging_sign
+  display_name: <yellow>sign_text_back
+  components:
+    sign_text_back:
+      color: red
+      has_glowing_text: true
+      messages: ['1', '2', '3', '4']
+
+c_sign_text_front:
+  material: oak_sign
+  display_name: <yellow>sign_text_front
+  components:
+    sign_text_front:
+      color: red
+      has_glowing_text: true
+      messages: ['1', '2', '3', '4']
+
+c_stored_enchantments:
+  material: enchanted_book
+  display_name: <yellow>stored_enchantments
+  components:
+    stored_enchantments: {'minecraft:mending': 1}
+
+c_sulfur_cube_content:
+  material: bucket
+  display_name: <yellow>sulfur_cube_content
+  components:
+    sulfur_cube_content: {id: 'minecraft:iron_block'}
+
+c_suspicious_stew_effects:
+  material: suspicious_stew
+  display_name: <yellow>suspicious_stew_effects
+  components:
+    suspicious_stew_effects:
+    - {id: 'minecraft:speed', duration: 200}
+
+c_tool:
+  material: stick
+  display_name: <yellow>tool
+  components:
+    tool:
+      rules:
+      - {blocks: 'minecraft:stone', speed: 20.0, correct_for_drops: true}
+
+c_tooltip_display:
+  material: diamond_sword
+  display_name: <yellow>tooltip_display
+  components:
+    tooltip_display:
+      hidden_components: ['minecraft:attribute_modifiers']
+
+c_tooltip_style:
+  material: paper
+  display_name: <yellow>tooltip_style
+  components: {tooltip_style: 'minecraft:nether'}
+
+c_trim:
+  material: iron_chestplate
+  display_name: <yellow>trim
+  components:
+    trim: {material: 'minecraft:diamond', pattern: 'minecraft:sentry'}
+
+c_tropical_fish_base_color:
+  material: tropical_fish_bucket
+  display_name: <yellow>tropical_fish/base_color
+  components: {tropical_fish/base_color: red}
+
+c_tropical_fish_pattern:
+  material: tropical_fish_bucket
+  display_name: <yellow>tropical_fish/pattern
+  components: {tropical_fish/pattern: kob}
+
+c_tropical_fish_pattern_color:
+  material: tropical_fish_bucket
+  display_name: <yellow>tropical_fish/pattern_color
+  components: {tropical_fish/pattern_color: white}
+
+c_unbreakable:
+  material: diamond_pickaxe
+  display_name: <yellow>unbreakable
+  components:
+    unbreakable: {}
+
+c_use_cooldown:
+  material: ender_pearl
+  display_name: <yellow>use_cooldown
+  components:
+    use_cooldown: {seconds: 3.0}
+
+c_use_effects:
+  material: stick
+  display_name: <yellow>use_effects
+  components:
+    use_effects: {can_sprint: true, speed_multiplier: 1.0}
+
+c_use_remainder:
+  material: apple
+  display_name: <yellow>use_remainder
+  components:
+    use_remainder: {id: 'minecraft:bowl'}
+
+c_villager_variant:
+  material: villager_spawn_egg
+  display_name: <yellow>villager/variant
+  components: {villager/variant: 'minecraft:desert'}
+
+c_villager_food:
+  material: stick
+  display_name: <yellow>villager_food
+  components:
+    villager_food: {nutrition: 1}
+
+c_waxed:
+  material: stick
+  display_name: <yellow>waxed
+  components:
+    waxed: {}
+
+c_weapon:
+  material: stick
+  display_name: <yellow>weapon
+  components:
+    weapon: {item_damage_per_attack: 2}
+
+c_wolf_collar:
+  material: wolf_spawn_egg
+  display_name: <yellow>wolf/collar
+  components: {wolf/collar: red}
+
+c_wolf_sound_variant:
+  material: wolf_spawn_egg
+  display_name: <yellow>wolf/sound_variant
+  components: {wolf/sound_variant: 'minecraft:angry'}
+
+c_wolf_variant:
+  material: wolf_spawn_egg
+  display_name: <yellow>wolf/variant
+  components: {wolf/variant: 'minecraft:ashen'}
+
+c_writable_book_content:
+  material: writable_book
+  display_name: <yellow>writable_book_content
+  components:
+    writable_book_content:
+      pages: [첫 페이지]
+
+c_written_book_content:
+  material: written_book
+  display_name: <yellow>written_book_content
+  components:
+    written_book_content:
+      title: 책
+      author: jimin
+      pages:
+      - {text: 안녕}
+
+c_zombie_nautilus_variant:
+  material: zombie_nautilus_spawn_egg
+  display_name: <yellow>zombie_nautilus/variant
+  components: {zombie_nautilus/variant: 'minecraft:warm'}

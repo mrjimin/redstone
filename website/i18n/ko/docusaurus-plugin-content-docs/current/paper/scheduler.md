@@ -36,3 +36,16 @@ class AnnounceTask(private val main: BukkitDispatcher) {
 | `JavaPlugin` | 플러그인 자신 |
 | `CoroutineScope` | 백그라운드 scope |
 | `BukkitDispatcher` | 메인 스레드 dispatcher |
+
+## @Daily
+
+```kotlin
+@Daily("00:00", zone = "Asia/Seoul")
+suspend fun resetAttendance() { }
+```
+
+서버가 꺼져 있을 때 지나간 시각은 실행하지 않아요.
+
+## Folia (실험적)
+
+`redstone { }`에 `foliaSupported = true`를 넣으세요. 명령어, 아이템, 플레이어 이벤트는 suspend 뒤에도 그 플레이어의 스레드에서 이어져요. 사이드바는 쓸 수 없어요. 실제 Folia 서버에서는 아직 확인하지 않았어요.

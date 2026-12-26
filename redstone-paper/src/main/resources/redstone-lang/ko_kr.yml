@@ -1,5 +1,6 @@
 redstone:
   command:
+    confirm: "실행하려면 {seconds}초 안에 한 번 더 입력하세요."
     no-permission: "&c권한이 없어요."
     players-only: "&c플레이어만 사용할 수 있어요."
     console-only: "&c콘솔에서만 사용할 수 있어요."
@@ -10,3 +11,8 @@ redstone:
     usage: "사용법: {usage}"
     reloaded: "&a설정을 다시 불러왔어요."
     reload-failed: "&c다시 불러오지 못했어요. 콘솔을 확인해 주세요."
+  menu:
+    previous: "&e이전"
+    next: "&e다음"
+    "yes": "<green>예"
+    "no": "<red>아니요"

@@ -12,6 +12,7 @@ dependencies {
     api(project(":redstone-core"))
     compileOnlyApi("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
     compileOnly("io.papermc.paper:paper-api:26.3.build.+")
+    compileOnly("me.clip:placeholderapi:2.12.3")
 
     testImplementation(kotlin("test"))
     testImplementation(kotlin("reflect"))

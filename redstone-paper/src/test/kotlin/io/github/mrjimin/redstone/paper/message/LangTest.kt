@@ -40,4 +40,11 @@ class LangTest {
     fun unknownPlaceholdersStay() {
         assertEquals("100% {x} %a_b%", formatText("100% {x} %a_b%", emptyMap()) { null })
     }
+
+    @Test
+    fun fillsValuesBetweenPercentSigns() {
+        val text = formatText("%name% has %value% %server_online%", mapOf("name" to "jimin", "value" to 3)) { "5" }
+
+        assertEquals("jimin has 3 5", text)
+    }
 }

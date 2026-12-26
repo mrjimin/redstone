@@ -1,0 +1,50 @@
+# /shop opens this menu.
+menu_title: "<dark_gray>상점"
+open_command: shop
+size: 27
+fill_item:
+  material: gray_stained_glass_pane
+  display_name: " "
+items:
+  daily:
+    slot: 11
+    material: chest
+    display_name: "<gold>매일 선물"
+    lore:
+      - "<gray>하루에 한 번 받을 수 있어요"
+    cooldown: 1d
+    click_commands:
+      - "[give] healing_apple"
+      - "[sound] entity.player.levelup"
+  buy:
+    slot: 13
+    item: healing_apple
+    click_requirement:
+      requirements:
+        - "money: 100"
+      deny_commands:
+        - "[message] <red>돈이 부족해요"
+    click_commands:
+      - "[takemoney] 100"
+      - "[give] healing_apple"
+  miner:
+    slot: 15
+    material: iron_pickaxe
+    display_name: "<aqua>광부 보상"
+    lore:
+      - "<gray>블록 10개를 캐면 받아요"
+      - "<gray>지금까지 캔 블록: <white>%stats_value_mined_total%"
+    cooldown: 1d
+    click_requirement:
+      requirements:
+        - "stat: mined 10"
+      deny_commands:
+        - "[message] <red>블록을 더 캐 주세요"
+    click_commands:
+      - "[give] heal_crystal 3"
+  ranking:
+    slot: 26
+    material: book
+    display_name: "<yellow>랭킹 보기"
+    click_commands:
+      - "[open] ranking"
