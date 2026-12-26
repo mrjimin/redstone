@@ -10,6 +10,8 @@ internal class BukkitScreen(
     private val support: MenuSupport,
     private val view: MenuView,
     private val size: Int,
+    /** The slots of the menu; a chest that stands in for another window has more. */
+    private val menuSize: Int,
     private val type: InventoryType?,
     title: Component,
     /** True for a packet menu without redstone-nms: its slots outside the inventory are left out. */
@@ -26,7 +28,7 @@ internal class BukkitScreen(
     override val isViewing: Boolean get() = view.player.openMenu === view
 
     override fun set(slot: Int, stack: ItemStack?) {
-        if (lenient && slot >= inventory.size) return
+        if (lenient && slot >= menuSize) return
         inventory.setItem(slot, stack)
     }
 

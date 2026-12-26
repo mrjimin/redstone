@@ -142,11 +142,12 @@ class Menus internal constructor(
 
     private fun definition(id: String, yaml: ConfigurationSection): MenuDefinition {
         check(yaml, MENU_KEYS)
+        val packet = yaml.getBoolean("packet")
         val type = parseMenuType(
             yaml.getString("inventory_type"),
             if (yaml.contains("size")) yaml.getInt("size") else null,
+            packet,
         )
-        val packet = yaml.getBoolean("packet")
         // A packet menu can also draw on the 36 slots of the player.
         val slotCount = if (packet) type.size + 36 else type.size
         val titles = if (yaml.isList("menu_title")) yaml.getStringList("menu_title")

@@ -26,7 +26,7 @@ class MenuView internal constructor(
     val isPacket: Boolean = provider != null
 
     private val screen: MenuScreen = provider?.create(player, size, type, title, this)
-        ?: BukkitScreen(support, this, size, type, title, menu.packet)
+        ?: fallback(type, title)
     private var shownTitle: String? = null
     private val actions = HashMap<Int, MenuAction>()
 
@@ -38,6 +38,14 @@ class MenuView internal constructor(
         internal set
 
     val isViewing: Boolean get() = screen.isViewing
+
+    // Without redstone-nms, a window that only packet menus have opens as a chest with enough rows.
+    private fun fallback(type: InventoryType?, title: Component): BukkitScreen =
+        if (type != null && type.name in PACKET_MENU_SIZES) {
+            BukkitScreen(support, this, (size + 8) / 9 * 9, size, null, title, menu.packet)
+        } else {
+            BukkitScreen(support, this, size, size, type, title, menu.packet)
+        }
 
     /** A packet menu has no inventory. */
     override fun getInventory(): Inventory =
