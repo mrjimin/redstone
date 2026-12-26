@@ -11,13 +11,13 @@ import org.bukkit.entity.Player
 import java.lang.reflect.InvocationTargetException
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.math.ceil
 import kotlin.reflect.KFunction
 import kotlin.reflect.KParameter
 import kotlin.reflect.full.callSuspendBy
 import kotlin.reflect.full.instanceParameter
 import kotlin.reflect.full.isSubclassOf
 import kotlin.reflect.full.valueParameters
-import kotlin.math.ceil
 
 internal class CommandDispatcher(
     private val label: String,

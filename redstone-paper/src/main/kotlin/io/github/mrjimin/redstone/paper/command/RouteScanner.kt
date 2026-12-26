@@ -1,20 +1,11 @@
 package io.github.mrjimin.redstone.paper.command
 
-import io.github.mrjimin.redstone.paper.annotation.Execute
-import io.github.mrjimin.redstone.paper.annotation.Confirm
-import io.github.mrjimin.redstone.paper.annotation.Cooldown
-import io.github.mrjimin.redstone.paper.annotation.Name
-import io.github.mrjimin.redstone.paper.annotation.Permission
-import io.github.mrjimin.redstone.paper.annotation.Suggest
+import io.github.mrjimin.redstone.paper.annotation.*
 import org.bukkit.command.CommandSender
 import kotlin.reflect.KClass
 import kotlin.reflect.KFunction
 import kotlin.reflect.KParameter
-import kotlin.reflect.full.findAnnotation
-import kotlin.reflect.full.isSubclassOf
-import kotlin.reflect.full.memberFunctions
-import kotlin.reflect.full.memberProperties
-import kotlin.reflect.full.valueParameters
+import kotlin.reflect.full.*
 import kotlin.reflect.jvm.isAccessible
 
 internal class RouteScanner(types: List<ArgumentType<*>>) {

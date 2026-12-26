@@ -4,7 +4,7 @@ import io.github.mrjimin.redstone.annotation.Repository
 import io.github.mrjimin.redstone.database.player.PlayerRepository
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
-import java.util.UUID
+import java.util.*
 
 @Repository
 class PointRepository : PlayerRepository<PointData>(Points) {

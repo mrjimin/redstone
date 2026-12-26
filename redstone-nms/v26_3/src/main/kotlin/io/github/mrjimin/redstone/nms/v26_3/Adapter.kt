@@ -11,11 +11,7 @@ import io.github.mrjimin.redstone.nms.v26_3.player.channel
 import io.github.mrjimin.redstone.nms.v26_3.player.send
 import io.papermc.paper.adventure.PaperAdventure
 import net.kyori.adventure.text.Component
-import net.minecraft.network.protocol.game.ClientboundContainerClosePacket
-import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket
-import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket
-import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket
-import net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket
+import net.minecraft.network.protocol.game.*
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import net.minecraft.world.item.ItemStack as NmsStack

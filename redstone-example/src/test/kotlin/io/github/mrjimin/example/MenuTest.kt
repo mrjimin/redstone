@@ -1,7 +1,7 @@
 package io.github.mrjimin.example
 
-import io.github.mrjimin.redstone.paper.item.ItemRegistry
 import io.github.mrjimin.redstone.event.EventBus
+import io.github.mrjimin.redstone.paper.item.ItemRegistry
 import io.github.mrjimin.redstone.paper.menu.MenuClickEvent
 import io.github.mrjimin.redstone.paper.menu.Menus
 import io.github.mrjimin.redstone.paper.stats.Stats

@@ -1,9 +1,10 @@
 package io.github.mrjimin.redstone.gradle;
 
-import javax.inject.Inject;
 import org.gradle.api.Named;
 import org.gradle.api.provider.MapProperty;
 import org.gradle.api.provider.Property;
+
+import javax.inject.Inject;
 
 public abstract class PaperPermission implements Named {
     private final String name;

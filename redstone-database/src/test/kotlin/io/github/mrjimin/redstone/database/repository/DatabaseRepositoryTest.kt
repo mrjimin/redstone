@@ -2,9 +2,9 @@ package io.github.mrjimin.redstone.database.repository
 
 import io.github.mrjimin.redstone.context.RedstoneContext
 import io.github.mrjimin.redstone.database.DatabaseProperties
+import io.github.mrjimin.redstone.database.Transactions
 import io.github.mrjimin.redstone.database.createDataSource
 import io.github.mrjimin.redstone.database.table.SchemaInitializer
-import io.github.mrjimin.redstone.database.Transactions
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.exposed.v1.core.Table
 import org.jetbrains.exposed.v1.jdbc.Database

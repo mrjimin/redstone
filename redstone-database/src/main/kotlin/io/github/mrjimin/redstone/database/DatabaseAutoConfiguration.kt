@@ -1,24 +1,17 @@
 package io.github.mrjimin.redstone.database
 
 import com.zaxxer.hikari.HikariDataSource
-import io.github.mrjimin.redstone.annotation.AutoConfiguration
-import io.github.mrjimin.redstone.annotation.Bean
-import io.github.mrjimin.redstone.annotation.ConditionalOnClass
-import io.github.mrjimin.redstone.annotation.ConditionalOnMissingBean
-import io.github.mrjimin.redstone.annotation.Import
-import io.github.mrjimin.redstone.database.DatabaseProperties
-import io.github.mrjimin.redstone.database.createDataSource
+import io.github.mrjimin.redstone.annotation.*
 import io.github.mrjimin.redstone.database.player.PlayerDataListener
 import io.github.mrjimin.redstone.database.player.PlayerDataRepository
 import io.github.mrjimin.redstone.database.player.PlayerLocks
 import io.github.mrjimin.redstone.database.player.PlayerSessions
 import io.github.mrjimin.redstone.database.repository.RepositoryInjector
 import io.github.mrjimin.redstone.database.table.SchemaInitializer
-import io.github.mrjimin.redstone.database.Transactions
-import javax.sql.DataSource
 import org.bukkit.plugin.java.JavaPlugin
-import org.jetbrains.exposed.v1.core.Table as SqlTable
 import org.jetbrains.exposed.v1.jdbc.Database
+import javax.sql.DataSource
+import org.jetbrains.exposed.v1.core.Table as SqlTable
 
 /** Turns on when Exposed and HikariCP are on the classpath. Your own DataSource or Database bean wins. */
 @AutoConfiguration

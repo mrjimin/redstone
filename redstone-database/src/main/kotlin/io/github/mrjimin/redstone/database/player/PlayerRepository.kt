@@ -7,7 +7,7 @@ import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.upsert
-import java.util.UUID
+import java.util.*
 
 /** A [PlayerDataRepository] stored as one row of [table]. Only the mapping has to be written. */
 abstract class PlayerRepository<T : Any>(private val table: PlayerTable) : PlayerDataRepository<T>() {

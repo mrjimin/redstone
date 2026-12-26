@@ -1,8 +1,9 @@
 package io.github.mrjimin.redstone.gradle;
 
-import javax.inject.Inject;
 import org.gradle.api.Named;
 import org.gradle.api.provider.Property;
+
+import javax.inject.Inject;
 
 /** A plugin under {@code dependencies.server}. */
 public abstract class PaperDependency implements Named {

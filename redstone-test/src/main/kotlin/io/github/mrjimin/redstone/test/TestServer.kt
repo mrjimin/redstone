@@ -5,8 +5,7 @@ import io.github.mrjimin.redstone.paper.message.LangProperties
 import org.mockbukkit.mockbukkit.MockBukkit
 import org.mockbukkit.mockbukkit.ServerMock
 import org.mockbukkit.mockbukkit.entity.PlayerMock
-import java.util.Locale
-import java.util.UUID
+import java.util.*
 import kotlin.reflect.KClass
 
 /** A mock server running one plugin. [mock] and [plugin] give everything MockBukkit offers. */

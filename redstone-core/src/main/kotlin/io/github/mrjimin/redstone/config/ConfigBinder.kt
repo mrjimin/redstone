@@ -2,9 +2,9 @@ package io.github.mrjimin.redstone.config
 
 import io.github.mrjimin.redstone.RedstoneException
 import io.github.mrjimin.redstone.beans.constructorOf
-import kotlin.reflect.KClass
 import java.lang.reflect.ParameterizedType
 import java.lang.reflect.Type
+import kotlin.reflect.KClass
 import kotlin.reflect.KParameter
 import kotlin.reflect.KType
 import kotlin.reflect.KTypeProjection

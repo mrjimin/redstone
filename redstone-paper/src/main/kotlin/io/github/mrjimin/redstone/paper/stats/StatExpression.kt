@@ -1,7 +1,7 @@
 package io.github.mrjimin.redstone.paper.stats
 
 import java.math.BigDecimal
-import java.util.UUID
+import java.util.*
 
 /** `value_<stat>_<period>`, `rank_<stat>_<period>` or `top_<stat>_<period>_<position>_<name|value>`. */
 internal fun StatBoard.resolve(expression: String, viewer: UUID?): String? {

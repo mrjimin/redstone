@@ -4,8 +4,7 @@ import io.github.mrjimin.redstone.RedstoneException
 import io.github.mrjimin.redstone.annotation.PostConstruct
 import io.github.mrjimin.redstone.annotation.PreDestroy
 import java.lang.reflect.InvocationTargetException
-import java.util.Collections
-import java.util.IdentityHashMap
+import java.util.*
 import kotlin.reflect.full.memberFunctions
 import kotlin.reflect.jvm.isAccessible
 

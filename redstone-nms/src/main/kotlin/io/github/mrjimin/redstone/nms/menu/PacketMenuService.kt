@@ -6,13 +6,13 @@ import io.github.mrjimin.redstone.nms.packet.ClickMode
 import io.github.mrjimin.redstone.paper.annotation.Subscribe
 import io.github.mrjimin.redstone.paper.menu.PacketScreenProvider
 import io.github.mrjimin.redstone.paper.menu.PacketScreens
-import java.util.UUID
-import java.util.concurrent.ConcurrentHashMap
 import org.bukkit.entity.Player
 import org.bukkit.event.inventory.InventoryCloseEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
 import org.bukkit.event.player.PlayerQuitEvent
 import org.bukkit.plugin.java.JavaPlugin
+import java.util.*
+import java.util.concurrent.ConcurrentHashMap
 
 /** The open packet menus. Everything but [click], [closeByClient] and [holdsInventory] runs on server threads. */
 internal class PacketMenuService(

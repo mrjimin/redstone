@@ -4,16 +4,12 @@ import io.github.mrjimin.redstone.paper.item.ItemRegistry
 import io.github.mrjimin.redstone.paper.item.RedstoneItem
 import io.papermc.paper.registry.RegistryAccess
 import io.papermc.paper.registry.RegistryKey
-import org.bukkit.Bukkit
-import org.bukkit.Material
-import org.bukkit.NamespacedKey
-import org.bukkit.OfflinePlayer
-import org.bukkit.enchantments.Enchantment
+import org.bukkit.*
 import org.bukkit.command.CommandSender
+import org.bukkit.enchantments.Enchantment
 import org.bukkit.entity.Player
-import org.bukkit.World
 import java.time.Duration
-import java.util.UUID
+import java.util.*
 import kotlin.reflect.KClass
 
 /** Converts command input. Register a component to add a type. */

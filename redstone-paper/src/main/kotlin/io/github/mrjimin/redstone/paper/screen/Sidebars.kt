@@ -14,7 +14,7 @@ import org.bukkit.event.player.PlayerQuitEvent
 import org.bukkit.plugin.java.JavaPlugin
 import org.bukkit.scoreboard.Criteria
 import org.bukkit.scoreboard.DisplaySlot
-import java.util.UUID
+import java.util.*
 
 /** A sidebar of each player. Folia has no scoreboards of plugins. */
 class Sidebars internal constructor(

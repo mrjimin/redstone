@@ -3,8 +3,8 @@ package io.github.mrjimin.redstone.database.table
 import io.github.mrjimin.redstone.RedstoneException
 import io.github.mrjimin.redstone.annotation.PostConstruct
 import io.github.mrjimin.redstone.database.Transactions
-import org.jetbrains.exposed.v1.core.Table as SqlTable
 import org.jetbrains.exposed.v1.jdbc.SchemaUtils
+import org.jetbrains.exposed.v1.core.Table as SqlTable
 
 /** Creates missing tables and columns. Existing columns are never changed or dropped. */
 internal class SchemaInitializer(

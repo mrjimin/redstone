@@ -2,8 +2,8 @@ package io.github.mrjimin.example.task
 
 import io.github.mrjimin.example.home.HomeRepository
 import io.github.mrjimin.redstone.annotation.Component
-import io.github.mrjimin.redstone.paper.scheduler.BukkitDispatcher
 import io.github.mrjimin.redstone.paper.annotation.Scheduled
+import io.github.mrjimin.redstone.paper.scheduler.BukkitDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.bukkit.plugin.java.JavaPlugin

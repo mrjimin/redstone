@@ -1,7 +1,8 @@
 package io.github.mrjimin.redstone.gradle;
 
-import java.util.List;
 import org.gradle.api.GradleException;
+
+import java.util.List;
 
 /** Renders everything of paper-plugin.yml except {@code main}. */
 final class PaperYml {

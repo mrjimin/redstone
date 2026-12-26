@@ -2,13 +2,7 @@ package io.github.mrjimin.example.command
 
 import io.github.mrjimin.example.home.HomeLang
 import io.github.mrjimin.example.home.HomeService
-import io.github.mrjimin.redstone.paper.annotation.ReloadCommand
-import io.github.mrjimin.redstone.paper.annotation.Command
-import io.github.mrjimin.redstone.paper.annotation.Execute
-import io.github.mrjimin.redstone.paper.annotation.Cooldown
-import io.github.mrjimin.redstone.paper.annotation.Name
-import io.github.mrjimin.redstone.paper.annotation.Range
-import io.github.mrjimin.redstone.paper.annotation.Suggest
+import io.github.mrjimin.redstone.paper.annotation.*
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 
