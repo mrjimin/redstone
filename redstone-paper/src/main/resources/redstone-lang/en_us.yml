@@ -11,6 +11,9 @@ redstone:
     usage: "Usage: {usage}"
     reloaded: "&aReloaded."
     reload-failed: "&cCould not reload. Check the console."
+  sidebar:
+    shown: "<green>Sidebar is on."
+    hidden: "<gray>Sidebar is off."
   menu:
     previous: "&ePrevious"
     next: "&eNext"

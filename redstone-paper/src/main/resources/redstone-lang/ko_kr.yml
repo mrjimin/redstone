@@ -11,6 +11,9 @@ redstone:
     usage: "사용법: {usage}"
     reloaded: "&a설정을 다시 불러왔어요."
     reload-failed: "&c다시 불러오지 못했어요. 콘솔을 확인해 주세요."
+  sidebar:
+    shown: "<green>사이드바를 켰어요."
+    hidden: "<gray>사이드바를 껐어요."
   menu:
     previous: "&e이전"
     next: "&e다음"

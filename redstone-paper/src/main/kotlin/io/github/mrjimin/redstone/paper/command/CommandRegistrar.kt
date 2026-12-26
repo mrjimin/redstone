@@ -9,6 +9,7 @@ import io.github.mrjimin.redstone.paper.error.ErrorContext
 import io.github.mrjimin.redstone.paper.item.ItemRegistry
 import io.github.mrjimin.redstone.paper.menu.Menus
 import io.github.mrjimin.redstone.paper.message.Messages
+import io.github.mrjimin.redstone.paper.screen.Sidebars
 import io.papermc.paper.command.brigadier.CommandSourceStack
 import io.papermc.paper.command.brigadier.Commands
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents
@@ -43,7 +44,9 @@ internal class CommandRegistrar(
         }
         val menus = context.get(Menus::class)
         val menuCommands = menus.commands()
-        if (commands.isEmpty() && menuCommands.isEmpty()) return
+        val sidebars = context.get(Sidebars::class)
+        val sidebarCommands = sidebars.commands()
+        if (commands.isEmpty() && menuCommands.isEmpty() && sidebarCommands.isEmpty()) return
 
         plugin.lifecycleManager.registerEventHandler(LifecycleEvents.COMMANDS) { event ->
             commands.forEach { (info, dispatcher) ->
@@ -51,6 +54,7 @@ internal class CommandRegistrar(
                 event.registrar().register(root, messages.describe(null, info.description), info.value.drop(1))
             }
             menuCommands.forEach { (name, id) -> event.registrar().register(menuCommand(menus, name, id), "", emptyList()) }
+            sidebarCommands.forEach { name -> event.registrar().register(sidebarCommand(sidebars, name), "", emptyList()) }
         }
     }
 
@@ -59,6 +63,18 @@ internal class CommandRegistrar(
         .executes { command ->
             val sender = command.source.sender
             if (sender is Player && id in menus.ids) menus.open(sender, id)
+            1
+        }
+        .build()
+
+    /** The `toggle_command` of a YAML sidebar. */
+    private fun sidebarCommand(sidebars: Sidebars, name: String) = Commands.literal(name)
+        .executes { command ->
+            val sender = command.source.sender
+            if (sender is Player) {
+                val key = if (sidebars.toggle(sender)) "redstone.sidebar.shown" else "redstone.sidebar.hidden"
+                context.get(Messages::class).send(sender, key)
+            }
             1
         }
         .build()

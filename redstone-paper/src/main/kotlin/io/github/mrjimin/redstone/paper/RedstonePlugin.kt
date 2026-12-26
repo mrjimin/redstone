@@ -25,9 +25,11 @@ import io.github.mrjimin.redstone.paper.placeholder.PlaceholderRegistrar
 import io.github.mrjimin.redstone.paper.prompt.Prompts
 import io.github.mrjimin.redstone.paper.scheduler.BukkitDispatcher
 import io.github.mrjimin.redstone.paper.scheduler.ScheduledRegistrar
+import io.github.mrjimin.redstone.paper.screen.ScoreboardPackets
 import io.github.mrjimin.redstone.paper.screen.Screens
 import io.github.mrjimin.redstone.paper.screen.Sidebars
 import io.github.mrjimin.redstone.paper.script.Scripts
+import io.github.mrjimin.redstone.paper.tab.Tabs
 import io.github.mrjimin.redstone.paper.stats.StatPlaceholders
 import io.github.mrjimin.redstone.paper.stats.Stats
 import kotlinx.coroutines.*
@@ -88,7 +90,7 @@ abstract class RedstonePlugin : JavaPlugin() {
             MenuSupport::class, ItemRegistry::class, ItemListener::class, LangProperties::class, Messages::class,
             Economy::class, Screens::class, Sidebars::class, Prompts::class, PlaceholderRegistrar::class,
             Cooldowns::class, Stats::class, StatPlaceholders::class, Scripts::class, Menus::class,
-            EventBus::class, PacketScreens::class,
+            EventBus::class, PacketScreens::class, ScoreboardPackets::class, Tabs::class,
         )
         val languages = context.findAnnotated(type, Lang::class, *application.scanBasePackages).map { lang ->
             LangProxy(lang, { context.get(Messages::class) }, { context.get(Screens::class) }).also { context.registerSingleton(it.instance, lang.name) }
@@ -112,6 +114,8 @@ abstract class RedstonePlugin : JavaPlugin() {
         context.get(Scripts::class).load(beans)
         context.get(ItemRegistry::class).load(beans)
         context.get(Menus::class).load()
+        context.get(Sidebars::class).load()
+        context.get(Tabs::class).load()
         context.get(ItemListener::class).onError = errorHandlers::handle
         val bus = context.get(EventBus::class)
         val listeners = ListenerRegistrar(this, scope + mainDispatcher, bus, errorHandlers::handle) { event ->

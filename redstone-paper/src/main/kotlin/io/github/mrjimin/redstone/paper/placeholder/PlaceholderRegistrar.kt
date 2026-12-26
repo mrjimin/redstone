@@ -35,6 +35,10 @@ internal class PlaceholderRegistrar(
 
     private fun local(placeholders: Placeholders, player: Player?, name: String): String? = when (name) {
         "player" -> player?.name
+        "online" -> plugin.server.onlinePlayers.size.toString()
+        "max_players" -> plugin.server.maxPlayers.toString()
+        "ping" -> player?.ping?.toString()
+        "world" -> player?.world?.name
         "money" -> player?.let { if (economy.isAvailable) economy.format(economy.balance(it)) else "-" }
         else -> {
             val prefix = "${plugin.name.lowercase()}_"
