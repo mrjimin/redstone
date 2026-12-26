@@ -2,6 +2,7 @@ package io.github.mrjimin.redstone.nms.adapter
 
 import io.github.mrjimin.redstone.nms.menu.WindowType
 import io.github.mrjimin.redstone.nms.packet.PacketHandler
+import io.github.mrjimin.redstone.paper.screen.ScoreboardPacketProvider
 import net.kyori.adventure.text.Component
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
@@ -11,6 +12,9 @@ import org.bukkit.inventory.ItemStack
  * `io.github.mrjimin.redstone.nms.<version>`, such as `v26_3`.
  */
 interface NmsAdapter {
+    /** The scoreboard packets of sidebars and the player list. */
+    val scoreboard: ScoreboardPacketProvider
+
     /** Sends the packets of [player] through [handler]. [name] is unique to the plugin. */
     fun attach(player: Player, name: String, handler: PacketHandler)
 

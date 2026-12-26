@@ -9,6 +9,8 @@ import io.github.mrjimin.redstone.nms.v26_3.packet.ChannelBridge
 import io.github.mrjimin.redstone.nms.v26_3.packet.PacketRewriter
 import io.github.mrjimin.redstone.nms.v26_3.player.channel
 import io.github.mrjimin.redstone.nms.v26_3.player.send
+import io.github.mrjimin.redstone.nms.v26_3.scoreboard.Scoreboards
+import io.github.mrjimin.redstone.paper.screen.ScoreboardPacketProvider
 import io.papermc.paper.adventure.PaperAdventure
 import net.kyori.adventure.text.Component
 import net.minecraft.network.protocol.game.*
@@ -18,6 +20,8 @@ import net.minecraft.world.item.ItemStack as NmsStack
 
 /** Minecraft 26.3. Loaded by name by NmsManager. */
 class Adapter : NmsAdapter {
+    override val scoreboard: ScoreboardPacketProvider = Scoreboards()
+
     override fun attach(player: Player, name: String, handler: PacketHandler) {
         val channel = player.channel
         channel.eventLoop().execute {
