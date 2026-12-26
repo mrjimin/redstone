@@ -33,7 +33,7 @@ public abstract class RedstoneExtension {
 
     public abstract ListProperty<String> getProvides();
 
-    /** Only marks the plugin. Redstone itself does not support Folia yet. */
+    /** Lets Folia load the plugin. The support of Redstone for Folia is experimental. */
     public abstract Property<Boolean> getFoliaSupported();
 
     public abstract NamedDomainObjectContainer<PaperDependency> getServerDependencies();
