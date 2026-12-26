@@ -1,5 +1,6 @@
 redstone:
   command:
+    confirm: "Type the command again within {seconds} seconds to confirm."
     no-permission: "You don't have permission."
     players-only: "Only players can use this command."
     console-only: "Only the console can use this command."
@@ -10,3 +11,8 @@ redstone:
     usage: "Usage: {usage}"
     reloaded: "&aReloaded."
     reload-failed: "&cCould not reload. Check the console."
+  menu:
+    previous: "&ePrevious"
+    next: "&eNext"
+    "yes": "<green>Yes"
+    "no": "<red>No"

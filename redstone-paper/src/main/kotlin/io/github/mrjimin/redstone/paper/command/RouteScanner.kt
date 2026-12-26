@@ -1,6 +1,7 @@
 package io.github.mrjimin.redstone.paper.command
 
 import io.github.mrjimin.redstone.paper.annotation.Execute
+import io.github.mrjimin.redstone.paper.annotation.Confirm
 import io.github.mrjimin.redstone.paper.annotation.Cooldown
 import io.github.mrjimin.redstone.paper.annotation.Name
 import io.github.mrjimin.redstone.paper.annotation.Permission
@@ -35,10 +36,11 @@ internal class RouteScanner(types: List<ArgumentType<*>>) {
 
             val permissions = listOfNotNull(classPermission, function.findAnnotation<Permission>()?.value)
             val cooldown = function.findAnnotation<Cooldown>()?.seconds ?: 0
+            val confirm = function.findAnnotation<Confirm>()?.seconds ?: 0
 
             mapping.value.toList().ifEmpty { listOf("") }.mapIndexed { index, path ->
                 val words = path.split(" ").filter { it.isNotEmpty() }
-                CommandRoute(controller, function, words, index == 0, permissions, senderType, arguments, cooldown, mapping.description)
+                CommandRoute(controller, function, words, index == 0, permissions, senderType, arguments, cooldown, mapping.description, confirm)
             }
         }
     }

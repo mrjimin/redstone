@@ -18,8 +18,11 @@ abstract class Menu(private val title: String, private val rows: Int = 3) {
     /** Places the items. Runs on every [open] and [MenuView.redraw]. */
     protected abstract fun draw(view: MenuView)
 
-    fun open(player: Player) = support.afterClick {
-        val view = MenuView(support, player, rows * 9, title.toMMComponent(), ::draw)
+    /** Runs when the player closes this menu, also by opening another one. */
+    protected open fun onClose(view: MenuView) {}
+
+    fun open(player: Player) = support.afterClick(player) {
+        val view = MenuView(support, player, rows * 9, title.toMMComponent(), ::draw, ::onClose)
         view.redraw()
         player.openInventory(view.getInventory())
     }

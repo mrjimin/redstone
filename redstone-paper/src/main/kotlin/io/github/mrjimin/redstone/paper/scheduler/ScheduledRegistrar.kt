@@ -1,5 +1,6 @@
 package io.github.mrjimin.redstone.paper.scheduler
 
+import io.github.mrjimin.redstone.paper.annotation.Daily
 import io.github.mrjimin.redstone.paper.annotation.Scheduled
 import io.github.mrjimin.redstone.paper.error.ErrorContext
 import kotlinx.coroutines.CancellationException
@@ -7,6 +8,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.lang.reflect.InvocationTargetException
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
 import java.util.logging.Level
 import java.util.logging.Logger
 import kotlin.reflect.KFunction
@@ -24,8 +28,8 @@ internal class ScheduledRegistrar(
     fun register(beans: List<Any>) {
         beans.forEach { component ->
             component::class.memberFunctions.forEach { function ->
-                val info = function.findAnnotation<Scheduled>() ?: return@forEach
-                start(component, function, info)
+                function.findAnnotation<Scheduled>()?.let { start(component, function, it) }
+                function.findAnnotation<Daily>()?.let { daily(component, function, it) }
             }
         }
     }
@@ -42,6 +46,30 @@ internal class ScheduledRegistrar(
             while (true) {
                 run(name) { function.callSuspend(component) }
                 delay(info.fixedDelay.seconds)
+            }
+        }
+    }
+
+    private fun daily(component: Any, function: KFunction<*>, info: Daily) {
+        val name = "${component::class.simpleName}.${function.name}"
+        require(function.isSuspend && function.parameters.size == 1) {
+            "$name: must be a suspend function without parameters"
+        }
+        val time = LocalTime.parse(info.time)
+        val zone = if (info.zone.isEmpty()) ZoneId.systemDefault() else ZoneId.of(info.zone)
+        function.isAccessible = true
+
+        scope.launch {
+            var next = nextDaily(ZonedDateTime.now(zone), time)
+            while (true) {
+                // Short waits, so that a changed system clock is noticed.
+                val left = java.time.Duration.between(ZonedDateTime.now(zone), next).toMillis()
+                if (left > 0) {
+                    delay(minOf(left, 30_000L))
+                    continue
+                }
+                run(name) { function.callSuspend(component) }
+                next = nextDaily(maxOf(next, ZonedDateTime.now(zone)), time)
             }
         }
     }

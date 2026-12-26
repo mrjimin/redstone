@@ -1,0 +1,12 @@
+# Items of this plugin. Texts are lang keys or MiniMessage.
+welcome_stick:
+  material: stick
+  name: "<gold>환영 막대"
+  lore:
+    - "<gray>우클릭해 보세요"
+  glow: true
+  cooldown: 3
+  on-right-click:
+    - "message: <green>{player}님, 환영합니다!"
+    - "sound: entity.player.levelup"
+    - "cancel"

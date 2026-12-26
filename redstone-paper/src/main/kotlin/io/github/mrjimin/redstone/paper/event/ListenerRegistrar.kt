@@ -11,6 +11,8 @@ import org.bukkit.event.Listener
 import org.bukkit.plugin.EventExecutor
 import org.bukkit.plugin.java.JavaPlugin
 import java.lang.reflect.InvocationTargetException
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.reflect.KClass
 import kotlin.reflect.KFunction
 import kotlin.reflect.full.callSuspend
@@ -24,6 +26,7 @@ internal class ListenerRegistrar(
     private val plugin: JavaPlugin,
     private val scope: CoroutineScope,
     private val onError: (Throwable, ErrorContext) -> Boolean = { _, _ -> false },
+    private val dispatcher: (Event) -> CoroutineContext = { EmptyCoroutineContext },
 ) {
     private val handle = object : Listener {}
 
@@ -58,7 +61,7 @@ internal class ListenerRegistrar(
     private fun call(bean: Any, function: KFunction<*>, event: Event) {
         val context = ErrorContext("${bean::class.simpleName}.${function.name}")
         if (function.isSuspend) {
-            scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            scope.launch(dispatcher(event), start = CoroutineStart.UNDISPATCHED) {
                 try {
                     function.callSuspend(bean, event)
                 } catch (e: CancellationException) {

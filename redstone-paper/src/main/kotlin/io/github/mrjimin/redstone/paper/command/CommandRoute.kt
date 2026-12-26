@@ -29,4 +29,5 @@ internal class CommandRoute(
     val arguments: List<Argument>,
     val cooldown: Int,
     val description: String,
+    val confirm: Int = 0,
 )

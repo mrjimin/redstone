@@ -1,12 +1,12 @@
 package io.github.mrjimin.redstone.paper.menu
 
+import io.github.mrjimin.redstone.paper.item.RedstoneItem
 import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import org.bukkit.event.inventory.ClickType
 import org.bukkit.inventory.Inventory
 import org.bukkit.inventory.InventoryHolder
-import org.bukkit.inventory.ItemStack
 
 /** A menu opened by one [player]. */
 class MenuView internal constructor(
@@ -15,6 +15,7 @@ class MenuView internal constructor(
     size: Int,
     title: Component,
     private val drawer: (MenuView) -> Unit,
+    private val closer: (MenuView) -> Unit,
 ) : InventoryHolder {
     private val items: Inventory = Bukkit.createInventory(this, size, title)
     private val actions = HashMap<Int, MenuAction>()
@@ -24,14 +25,23 @@ class MenuView internal constructor(
 
     override fun getInventory(): Inventory = items
 
-    fun item(slot: Int, item: ItemStack) {
+    /** Shows [item] in the language of the player. */
+    fun item(slot: Int, item: RedstoneItem) {
         actions.remove(slot)
-        items.setItem(slot, item)
+        items.setItem(slot, support.items.create(item, player))
     }
 
-    fun button(slot: Int, item: ItemStack, action: MenuAction) {
-        items.setItem(slot, item)
+    fun button(slot: Int, item: RedstoneItem, action: MenuAction) {
+        item(slot, item)
         actions[slot] = action
+    }
+
+    /** Puts [item] into every empty slot. */
+    fun fill(item: RedstoneItem) {
+        val stack = support.items.create(item, player)
+        for (slot in 0 until items.size) {
+            if (items.getItem(slot) == null) items.setItem(slot, stack.clone())
+        }
     }
 
     fun redraw() {
@@ -40,7 +50,9 @@ class MenuView internal constructor(
         drawer(this)
     }
 
-    fun close() = support.afterClick { player.closeInventory() }
+    fun close() = support.afterClick(player) { player.closeInventory() }
+
+    internal fun closed() = closer(this)
 
     internal fun click(slot: Int, click: ClickType) {
         actions[slot]?.onClick(click)

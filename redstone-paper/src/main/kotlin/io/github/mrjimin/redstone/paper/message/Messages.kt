@@ -6,9 +6,11 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextDecoration
 import net.kyori.adventure.text.minimessage.MiniMessage
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
+import org.bukkit.NamespacedKey
 import org.bukkit.command.CommandSender
 import org.bukkit.configuration.file.YamlConfiguration
 import org.bukkit.entity.Player
+import org.bukkit.persistence.PersistentDataType
 import org.bukkit.plugin.java.JavaPlugin
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
@@ -42,13 +44,17 @@ class Messages internal constructor(
             if (!File(plugin.dataFolder, "lang/$name").exists()) plugin.saveResource("lang/$name", false)
         }
 
-        val files = bundled.mapKeys { locale(it.key) }.mapValues { texts(it.value) }.toMutableMap()
-        File(plugin.dataFolder, "lang").listFiles { file -> file.extension == "yml" }?.forEach { file ->
+        // lang/ko_kr.yml and every file of lang/ko_kr/ are the texts of ko_kr.
+        val files = HashMap<String, Map<String, String>>()
+        bundled.forEach { (name, text) -> files.merge(locale(name), texts(text)) { old, new -> old + new } }
+        val folder = File(plugin.dataFolder, "lang")
+        folder.walk().maxDepth(2).filter { it.isFile && it.extension == "yml" }.sorted().forEach { file ->
             val yaml = YamlConfiguration().apply { load(file) }
-            val name = locale(file.name)
+            val name = locale(file.relativeTo(folder).invariantSeparatorsPath)
             files[name] = files[name].orEmpty() + flatten(yaml)
         }
         catalog = LangCatalog(files, BUILT_IN.associateWith { texts(builtIn(it)) })
+        locales = files.keys.toSortedSet()
         missing.clear()
         catalog.missing().forEach { (locale, keys) ->
             val more = if (keys.size > SHOWN) " and ${keys.size - SHOWN} more" else ""
@@ -84,6 +90,49 @@ class Messages internal constructor(
     fun send(receiver: CommandSender, key: String, vararg placeholders: Pair<String, Any?>) =
         send(receiver, key, placeholders.toMap())
 
+    /** [text] is a key of the language files or the text itself. One component for each line, not italic. */
+    internal fun text(viewer: CommandSender?, text: String, placeholders: Map<String, Any?>): List<Component> {
+        if (has(text)) return lines(viewer, text, placeholders)
+        return text.split('\n').map { line ->
+            MiniMessage.miniMessage().deserialize(fill(line, placeholders, viewer as? Player))
+                .decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE)
+        }
+    }
+
+    /** Languages of the files of the plugin, such as `ko_kr`. */
+    var locales: Set<String> = emptySet()
+        private set
+
+    private val localeKey by lazy { NamespacedKey(plugin, "locale") }
+
+    /** The language [player] chose, over the one of their game. Null goes back to that one. It is saved. */
+    fun setLocale(player: Player, locale: String?) {
+        val data = player.persistentDataContainer
+        if (locale == null) data.remove(localeKey)
+        else data.set(localeKey, PersistentDataType.STRING, locale.lowercase())
+    }
+
+    /** The language [player] reads. */
+    fun localeOf(player: Player): String =
+        player.persistentDataContainer.get(localeKey, PersistentDataType.STRING)
+            ?: player.takeIf { properties.useClientLocale }
+                ?.locale()?.let { "${it.language}_${it.country}".lowercase() }
+            ?: properties.default.lowercase()
+
+    /** Sends [key] to every player and the console, each in their language. */
+    fun broadcast(key: String, vararg placeholders: Pair<String, Any?>) {
+        val values = placeholders.toMap()
+        plugin.server.onlinePlayers.forEach { send(it, key, values) }
+        send(plugin.server.consoleSender, key, values)
+    }
+
+    /** A title of an inventory: the text of [text] in the language of [viewer], in MiniMessage. */
+    internal fun plain(viewer: CommandSender?, text: String): String {
+        if (!has(text)) return text
+        val (template, player) = find(viewer, text)
+        return fill(template, emptyMap(), player)
+    }
+
     internal fun has(key: String) = catalog.find(key, properties.default, properties.default) != null
 
     /** A description of a command: the text of the key when [text] is one, otherwise [text] itself. */
@@ -99,9 +148,7 @@ class Messages internal constructor(
     /** The template in the language of [viewer], and the player for PlaceholderAPI. */
     private fun find(viewer: CommandSender?, key: String): Pair<String, Player?> {
         val player = viewer as? Player
-        val locale = player?.takeIf { properties.useClientLocale }
-            ?.locale()?.let { "${it.language}_${it.country}".lowercase() }
-            ?: properties.default.lowercase()
+        val locale = player?.let(::localeOf) ?: properties.default.lowercase()
         val template = catalog.find(key, locale, properties.default.lowercase()) ?: key.also {
             if (missing.add(key)) plugin.logger.warning("Missing message: $key (add it to lang/${properties.default}.yml)")
         }
@@ -115,8 +162,9 @@ class Messages internal constructor(
     private fun bundledFiles(): Map<String, String> {
         val root = File(applicationClass(plugin.javaClass).protectionDomain.codeSource.location.toURI())
         if (root.isDirectory) {
-            return File(root, "lang").listFiles { file -> file.extension == "yml" }
-                .orEmpty().associate { it.name to it.readText() }
+            val folder = File(root, "lang")
+            return folder.walk().maxDepth(2).filter { it.isFile && it.extension == "yml" }
+                .associate { it.relativeTo(folder).invariantSeparatorsPath to it.readText() }
         }
         return JarFile(root).use { jar ->
             jar.entries().asSequence()
@@ -141,11 +189,11 @@ class Messages internal constructor(
                 if (yaml.isList(key)) yaml.getStringList(key).joinToString("\n") else yaml.getString(key).orEmpty()
             }
 
-    private fun locale(fileName: String) = fileName.removeSuffix(".yml").lowercase()
+    private fun locale(path: String) = path.substringBefore('/').removeSuffix(".yml").lowercase()
 
     private companion object {
         const val SHOWN = 10
-        val BUNDLED = Regex("lang/[^/]+\\.yml")
+        val BUNDLED = Regex("lang/([^/]+/)?[^/]+\\.yml")
         val BUILT_IN = listOf("en_us", "ko_kr")
     }
 }

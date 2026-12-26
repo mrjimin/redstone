@@ -3,11 +3,19 @@ package io.github.mrjimin.redstone.paper.menu
 import io.github.mrjimin.redstone.annotation.PreDestroy
 import io.github.mrjimin.redstone.beans.BeanPostProcessor
 import io.github.mrjimin.redstone.paper.annotation.Subscribe
+import io.github.mrjimin.redstone.paper.item.ItemRegistry
+import io.github.mrjimin.redstone.paper.scheduler.BukkitDispatcher
+import org.bukkit.entity.Player
+import org.bukkit.event.inventory.InventoryCloseEvent
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryDragEvent
 import org.bukkit.plugin.java.JavaPlugin
 
-internal class MenuSupport(private val plugin: JavaPlugin) : BeanPostProcessor {
+internal class MenuSupport(
+    private val plugin: JavaPlugin,
+    val items: ItemRegistry,
+    private val bukkitDispatcher: BukkitDispatcher,
+) : BeanPostProcessor {
     private var clicking = false
 
     override fun process(bean: Any) {
@@ -15,8 +23,13 @@ internal class MenuSupport(private val plugin: JavaPlugin) : BeanPostProcessor {
     }
 
     /** Opening or closing an inventory inside a click event has to wait for the next tick. */
-    fun afterClick(task: () -> Unit) {
-        if (clicking) plugin.server.scheduler.runTask(plugin, Runnable { task() }) else task()
+    fun afterClick(player: Player, task: () -> Unit) {
+        if (clicking) bukkitDispatcher.later(player, task) else task()
+    }
+
+    @Subscribe
+    fun onClose(event: InventoryCloseEvent) {
+        (event.view.topInventory.holder as? MenuView)?.closed()
     }
 
     @Subscribe

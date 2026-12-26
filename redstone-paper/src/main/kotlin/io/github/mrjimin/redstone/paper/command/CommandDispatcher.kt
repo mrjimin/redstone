@@ -8,6 +8,8 @@ import org.bukkit.command.CommandSender
 import org.bukkit.command.ConsoleCommandSender
 import org.bukkit.entity.Player
 import java.lang.reflect.InvocationTargetException
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.reflect.KFunction
 import kotlin.reflect.KParameter
 import kotlin.reflect.full.callSuspendBy
@@ -24,7 +26,9 @@ internal class CommandDispatcher(
     private val clock: () -> Long = System::currentTimeMillis,
     private val onError: (Throwable, ErrorContext) -> Boolean = { _, _ -> false },
     private val describe: (CommandSender, String) -> String = { _, text -> text },
+    private val dispatcher: (CommandSender) -> CoroutineContext = { EmptyCoroutineContext },
 ) {
+    private val pending = mutableMapOf<Pair<String, KFunction<*>>, Pair<List<String>, Long>>()
     private val readyAt = mutableMapOf<Pair<String, KFunction<*>>, Long>()
 
     fun execute(sender: CommandSender, args: List<String>) {
@@ -56,13 +60,24 @@ internal class CommandDispatcher(
         if (remaining > 0) reject("cooldown", "seconds" to ceil(remaining / 1000.0).toInt())
 
         val values = bind(route, sender, inputs)
+        if (route.confirm > 0 && !confirmed(key, route, inputs)) {
+            return reply.send(sender, "confirm", mapOf("seconds" to route.confirm))
+        }
         if (route.function.isSuspend) {
             startCooldown(key, route)
-            scope.launch { invokeSuspending(route, sender, key, values) }
+            scope.launch(dispatcher(sender)) { invokeSuspending(route, sender, key, values) }
         } else {
             unwrap { route.function.callBy(values) }
             startCooldown(key, route)
         }
+    }
+
+    /** True when the same input was typed a short time ago. */
+    private fun confirmed(key: Pair<String, KFunction<*>>, route: CommandRoute, inputs: List<String>): Boolean {
+        val earlier = pending.remove(key)
+        if (earlier != null && earlier.first == inputs && clock() < earlier.second) return true
+        pending[key] = inputs to clock() + route.confirm * 1000L
+        return false
     }
 
     private suspend fun invokeSuspending(
