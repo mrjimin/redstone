@@ -1,6 +1,6 @@
-package io.github.mrjimin.redstone.nms.v26_3
+package io.github.mrjimin.redstone.nms.v26_3.packet
 
-import io.github.mrjimin.redstone.nms.PacketHandler
+import io.github.mrjimin.redstone.nms.packet.PacketHandler
 import io.netty.channel.ChannelDuplexHandler
 import io.netty.channel.ChannelHandlerContext
 import io.netty.channel.ChannelPromise

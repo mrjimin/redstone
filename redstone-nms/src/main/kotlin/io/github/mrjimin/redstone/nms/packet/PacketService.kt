@@ -1,16 +1,18 @@
-package io.github.mrjimin.redstone.nms
+package io.github.mrjimin.redstone.nms.packet
 
 import io.github.mrjimin.redstone.annotation.PostConstruct
 import io.github.mrjimin.redstone.annotation.PreDestroy
 import io.github.mrjimin.redstone.context.Reloadable
+import io.github.mrjimin.redstone.nms.adapter.NmsManager
+import io.github.mrjimin.redstone.nms.menu.PacketMenuService
 import io.github.mrjimin.redstone.paper.annotation.Subscribe
 import io.github.mrjimin.redstone.paper.item.ItemRegistry
+import java.util.logging.Level
 import org.bukkit.entity.Player
 import org.bukkit.event.player.PlayerGameModeChangeEvent
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.inventory.ItemStack
 import org.bukkit.plugin.java.JavaPlugin
-import java.util.logging.Level
 
 /** Watches the packets of every player, for client items and packet menus. */
 internal class PacketService(

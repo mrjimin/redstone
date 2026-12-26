@@ -1,4 +1,4 @@
-package io.github.mrjimin.redstone.nms
+package io.github.mrjimin.redstone.nms.packet
 
 import org.bukkit.event.inventory.ClickType
 

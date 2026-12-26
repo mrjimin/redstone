@@ -1,5 +1,7 @@
-package io.github.mrjimin.redstone.nms
+package io.github.mrjimin.redstone.nms.adapter
 
+import io.github.mrjimin.redstone.nms.menu.WindowType
+import io.github.mrjimin.redstone.nms.packet.PacketHandler
 import net.kyori.adventure.text.Component
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack

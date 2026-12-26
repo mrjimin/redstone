@@ -1,5 +1,6 @@
-package io.github.mrjimin.redstone.nms
+package io.github.mrjimin.redstone.nms.menu
 
+import io.github.mrjimin.redstone.nms.adapter.NmsAdapter
 import io.github.mrjimin.redstone.paper.menu.MenuScreen
 import io.github.mrjimin.redstone.paper.menu.MenuScreenListener
 import net.kyori.adventure.text.Component

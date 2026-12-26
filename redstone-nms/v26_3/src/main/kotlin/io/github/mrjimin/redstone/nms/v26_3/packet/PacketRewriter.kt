@@ -1,8 +1,10 @@
-package io.github.mrjimin.redstone.nms.v26_3
+package io.github.mrjimin.redstone.nms.v26_3.packet
 
 import com.mojang.datafixers.util.Pair
-import io.github.mrjimin.redstone.nms.ClickMode
-import io.github.mrjimin.redstone.nms.PacketHandler
+import io.github.mrjimin.redstone.nms.packet.ClickMode
+import io.github.mrjimin.redstone.nms.packet.PacketHandler
+import io.github.mrjimin.redstone.nms.v26_3.item.toBukkit
+import io.github.mrjimin.redstone.nms.v26_3.item.toNms
 import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.game.ClientGamePacketListener
 import net.minecraft.network.protocol.game.ClientboundBundlePacket
@@ -20,7 +22,6 @@ import net.minecraft.network.syncher.SynchedEntityData
 import net.minecraft.world.inventory.ContainerInput
 import net.minecraft.world.item.ItemStack
 import org.bukkit.GameMode
-import org.bukkit.craftbukkit.inventory.CraftItemStack
 import org.bukkit.entity.Player
 
 /** Makes new packets; the stacks of the server are never changed. */
@@ -79,8 +80,8 @@ internal class PacketRewriter(
 
     private fun creative(packet: ServerboundSetCreativeModeSlotPacket): ServerboundSetCreativeModeSlotPacket {
         if (player.gameMode != GameMode.CREATIVE) return packet
-        val original = handler.restore(CraftItemStack.asBukkitCopy(packet.itemStack())) ?: return packet
-        return ServerboundSetCreativeModeSlotPacket(packet.slotNum(), CraftItemStack.asNMSCopy(original))
+        val original = handler.restore(packet.itemStack().toBukkit()) ?: return packet
+        return ServerboundSetCreativeModeSlotPacket(packet.slotNum(), original.toNms())
     }
 
     private fun mode(input: ContainerInput): ClickMode = when (input) {
@@ -108,7 +109,7 @@ internal class PacketRewriter(
     private fun show(stack: ItemStack): ItemStack {
         // Items of Redstone always have components of their own.
         if (stack.isEmpty || stack.componentsPatch.isEmpty) return stack
-        val shown = handler.show(CraftItemStack.asBukkitCopy(stack)) ?: return stack
-        return CraftItemStack.asNMSCopy(shown)
+        val shown = handler.show(stack.toBukkit()) ?: return stack
+        return shown.toNms()
     }
 }

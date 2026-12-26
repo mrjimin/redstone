@@ -1,4 +1,4 @@
-package io.github.mrjimin.redstone.nms
+package io.github.mrjimin.redstone.nms.adapter
 
 import org.bukkit.plugin.java.JavaPlugin
 
