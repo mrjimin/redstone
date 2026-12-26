@@ -3,7 +3,7 @@ package io.github.mrjimin.redstone.database
 import io.github.mrjimin.redstone.annotation.ConfigurationProperties
 
 /** `redstone.database` in application.yml. */
-@ConfigurationProperties(prefix = "redstone.database")
+@ConfigurationProperties(prefix = "redstone.database", file = "application.yml")
 data class DatabaseProperties(
     val type: DatabaseType = DatabaseType.SQLITE,
     val file: String = "data.db",
