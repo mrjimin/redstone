@@ -11,7 +11,7 @@ Add `redstone-database` and the database is configured automatically. No annotat
 
 ```kotlin title="build.gradle.kts"
 redstone {
-    database(sqlite)   // or mysql, mariadb
+    database(sqlite)   // or mysql, mariadb, postgresql
 }
 ```
 
@@ -24,7 +24,7 @@ Write the defaults in `redstone { }` ([Gradle plugin](../tools/gradle.md#databas
 ```yaml title="application.yml"
 redstone:
   database:
-    type: sqlite      # sqlite, mysql, mariadb
+    type: sqlite      # sqlite, mysql, mariadb, postgresql
     file: data.db     # sqlite
     host: localhost
     port: 3306
@@ -35,6 +35,8 @@ redstone:
     lock-seconds: 30
     save-interval: 300   # seconds between player data saves
 ```
+
+Without `port` and `username`, the usual ones of the type are used: 3306 and `root` for MySQL and MariaDB, 5432 and `postgres` for PostgreSQL. With PostgreSQL, create the `database` on the server first.
 
 ## Tables
 
@@ -84,7 +86,7 @@ For data spread over several tables, extend `PlayerDataRepository` and write `lo
 
 ## Proxies (servers sharing a database)
 
-Servers A and B sharing one MySQL or MariaDB are safe without configuration. Only the server holding the lock of a player reads and writes their data.
+Servers A and B sharing one MySQL, MariaDB or PostgreSQL are safe without configuration. Only the server holding the lock of a player reads and writes their data.
 
 - Right after a server switch the value can be `null` until the previous server has saved. `PlayerDataLoadedEvent` fires when it is ready.
 - The lock of a dead server expires after `lock-seconds`. Changes it had not saved are lost.

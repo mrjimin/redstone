@@ -95,7 +95,7 @@ fun `buys from the shop`() {
 
 ## Database
 
-Tests always use SQLite, also when the plugin is set to MySQL or MariaDB. Queries that only work on MySQL have to be checked on a real server.
+Tests always use SQLite, also when the plugin is set to MySQL, MariaDB or PostgreSQL. Queries that depend on the database have to be checked on a real server.
 
 ## Limits
 

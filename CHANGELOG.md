@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.2.0 (unreleased)
+
+### Added
+- PostgreSQL: `redstone { database(postgresql) }` and `type: postgresql`
+
+### Changed
+- `port` and `username` of the database have no fixed default: each type uses its usual one. `DatabaseProperties.port` is 0 and `username` is empty when they are not set
+- `database()` without types also downloads the PostgreSQL driver on the server
+
 ## 2.1.0 (2026-12-27)
 
 ### Added

@@ -11,7 +11,7 @@ title: 데이터베이스 (Exposed)
 
 ```kotlin title="build.gradle.kts"
 redstone {
-    database(sqlite)   // 또는 mysql, mariadb
+    database(sqlite)   // 또는 mysql, mariadb, postgresql
 }
 ```
 
@@ -24,7 +24,7 @@ redstone {
 ```yaml title="application.yml"
 redstone:
   database:
-    type: sqlite      # sqlite, mysql, mariadb
+    type: sqlite      # sqlite, mysql, mariadb, postgresql
     file: data.db     # sqlite
     host: localhost
     port: 3306
@@ -35,6 +35,8 @@ redstone:
     lock-seconds: 30
     save-interval: 300   # 플레이어 데이터 자동 저장(초)
 ```
+
+`port`와 `username`을 비워 두면 종류에 맞는 값을 써요. MySQL/MariaDB는 3306과 `root`, PostgreSQL은 5432와 `postgres`예요. PostgreSQL에서는 `database`를 서버에 미리 만들어 두세요.
 
 ## 테이블
 
@@ -84,7 +86,7 @@ class PointRepository : PlayerRepository<Point>(Points) {
 
 ## 프록시 (여러 서버가 DB 공유)
 
-서버 A와 B가 같은 MySQL/MariaDB를 쓰면 설정 없이 안전하게 동작해요. 한 플레이어의 데이터는 잠금을 가진 서버만 읽고 쓸 수 있어요.
+서버 A와 B가 같은 MySQL/MariaDB/PostgreSQL를 쓰면 설정 없이 안전하게 동작해요. 한 플레이어의 데이터는 잠금을 가진 서버만 읽고 쓸 수 있어요.
 
 - 서버를 옮긴 직후에는 이전 서버가 저장을 마칠 때까지 값이 `null`일 수 있어요. 준비되면 `PlayerDataLoadedEvent`가 발생해요.
 - 서버가 죽으면 `lock-seconds` 뒤에 잠금이 풀려요. 그 서버에서 저장하지 못한 변경은 사라져요.

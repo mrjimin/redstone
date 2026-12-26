@@ -82,7 +82,7 @@ redstone {
 ## database
 
 ```kotlin
-database()                  // 드라이버 셋 다, 기본은 SQLite
+database()                  // 모든 드라이버, 기본은 SQLite
 database(sqlite, mariadb)   // 이 드라이버만, 첫 번째가 기본
 database(mysql) { }         // 접속 기본값까지 지정
 ```
