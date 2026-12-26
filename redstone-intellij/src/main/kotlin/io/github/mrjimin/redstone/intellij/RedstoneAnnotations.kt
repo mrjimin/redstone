@@ -16,6 +16,10 @@ internal val ENTRY_METHODS = listOf(
     "$PAPER.Execute",
     "$PAPER.ExceptionHandler",
     "$PAPER.Scheduled",
+    "$PAPER.Item",
+    "$PAPER.OnUse",
+    "$PAPER.Daily",
+    "$PAPER.Placeholder",
 )
 
 /** The function or property name in `@Suggest(from = "...")`, or null. */
