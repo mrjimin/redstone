@@ -2,8 +2,7 @@ package io.github.mrjimin.redstone.paper.menu
 
 import io.github.mrjimin.redstone.annotation.Qualifier
 import io.github.mrjimin.redstone.context.Reloadable
-import io.github.mrjimin.redstone.paper.applicationClass
-import io.github.mrjimin.redstone.paper.economy.Economy
+import io.github.mrjimin.redstone.paper.data.bundledYaml
 import io.github.mrjimin.redstone.paper.item.ItemRegistry
 import io.github.mrjimin.redstone.paper.item.ItemYaml
 import io.github.mrjimin.redstone.paper.item.RedstoneItem
@@ -12,28 +11,24 @@ import io.github.mrjimin.redstone.paper.scheduler.BukkitDispatcher
 import io.github.mrjimin.redstone.paper.script.ScriptContext
 import io.github.mrjimin.redstone.paper.script.Scripts
 import io.github.mrjimin.redstone.paper.stats.Stats
-import io.github.mrjimin.redstone.paper.stats.resolve
-import io.github.mrjimin.redstone.paper.text.toMMComponent
+import io.github.mrjimin.redstone.paper.stats.formatNumber
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
-import net.kyori.adventure.text.Component
 import org.bukkit.configuration.ConfigurationSection
 import org.bukkit.configuration.file.YamlConfiguration
 import org.bukkit.entity.Player
 import org.bukkit.event.inventory.ClickType
 import org.bukkit.plugin.java.JavaPlugin
 import java.io.File
-import java.util.jar.JarFile
 import java.util.logging.Level
 
 /** The menus of `menus/<id>.yml`. */
 class Menus internal constructor(
     private val plugin: JavaPlugin,
     private val messages: Messages,
-    internal val items: ItemRegistry,
-    private val economy: Economy,
+    private val items: ItemRegistry,
     private val stats: Stats,
     private val scripts: Scripts,
     private val support: MenuSupport,
@@ -48,54 +43,67 @@ class Menus internal constructor(
         scripts.menus = this
     }
 
-    /** False when the player may not open the menu. */
+    /** False when the `open_requirement` of the menu is not met. */
     fun open(player: Player, id: String): Boolean {
         val menu = requireNotNull(menus[id]) { "Unknown menu: $id" }
-        val definition = menu.definition
-        if (definition.permission != null && !player.hasPermission(definition.permission)) {
-            messages.send(player, "redstone.command.no-permission")
-            return false
-        }
-        menu.open(player)
-        definition.open?.let { script ->
-            support.later(player) { launch(player) { scripts.run(script, "menu:$id:open", ScriptContext(player)) } }
-        }
-        return true
+        val script = menu.definition.open
+        val context = ScriptContext(player)
+        val allowed = script == null || script.allows(context)
+        if (allowed) menu.open(player)
+        // The next tick: the menu is open by then, and this can be a click in another one.
+        script?.let { support.later(player) { launch(player) { scripts.run(it, "menu:$id:open", context) } } }
+        return allowed
     }
 
-    /** Menus that have a `command`, by the name of the command. */
+    /** The `open_command` names and the menus they open. */
     internal fun commands(): Map<String, String> =
-        menus.values.mapNotNull { menu -> menu.definition.command?.let { it to menu.definition.id } }.toMap()
+        menus.values.flatMap { menu -> menu.definition.commands.map { it to menu.definition.id } }.toMap()
 
-    internal fun permission(id: String): String? = menus[id]?.definition?.permission
+    internal fun title(viewer: Player, text: String, values: Map<String, String>): String =
+        messages.plain(viewer, text, values)
 
-    internal fun title(viewer: Player, text: String): Component = messages.plain(viewer, text).toMMComponent()
-
-    /** Fills `{player}`, `{money}`, `{value_…}`, `{rank_…}` and `{top_…}` of the texts of [item]. */
-    internal fun values(viewer: Player, item: RedstoneItem): Array<Pair<String, Any?>> {
-        val texts = (listOfNotNull(item.name) + item.lore).joinToString("\n") { messages.plain(viewer, it) }
-        return TOKEN.findAll(texts).map { it.groupValues[1] }.distinct().mapNotNull { key ->
-            val value = when (key) {
-                "player" -> viewer.name
-                "money" -> if (economy.isAvailable) economy.format(economy.balance(viewer)) else "-"
-                else -> stats.board.resolve(key, viewer.uniqueId)
-            }
-            value?.let { key to it }
-        }.toList().toTypedArray()
+    internal fun entries(viewer: Player, source: PageSource): List<Map<String, String>> = when (source) {
+        is PageSource.Leaderboard -> stats.board.ranking(source.stat, source.period).map {
+            mapOf("rank" to it.position.toString(), "name" to it.name, "value" to formatNumber(it.value))
+        }
+        PageSource.Players -> plugin.server.onlinePlayers
+            .filter { viewer.canSee(it) }
+            .map { it.name }
+            .sorted()
+            .map { mapOf("name" to it) }
+        PageSource.Items -> items.ids.sorted().map { mapOf("id" to it) }
+        is PageSource.Entries -> source.entries
     }
 
-    internal fun click(menu: YamlMenu, view: MenuView, entry: MenuEntry, click: ClickType) {
-        val script = when {
-            click.isLeftClick -> entry.leftClick ?: entry.click
-            click.isRightClick -> entry.rightClick ?: entry.click
-            else -> null
-        } ?: return
+    /** The item of an entry for [values], or null when it cannot be made. */
+    internal fun icon(entry: MenuEntry, values: Map<String, String>): RedstoneItem? {
+        entry.item?.let { return it }
+        return runCatching {
+            val reference = entry.reference
+                ?: values["id"].takeIf { entry.source == PageSource.Items && !entry.section.contains("material") }
+            if (reference == null) return ItemYaml.read(entry.section, values)
+            items[values.entries.fold(reference) { text, (key, value) -> text.replace("%$key%", value) }]
+        }.onFailure { plugin.logger.warning("Menu item ${entry.name}: ${it.message}") }.getOrNull()
+    }
+
+    internal fun click(menu: YamlMenu, view: MenuView, entry: MenuEntry, click: ClickType, values: Map<String, String>) {
+        val side = when {
+            click.isLeftClick -> "left_click"
+            click.isRightClick -> "right_click"
+            else -> return
+        }
+        val kind = listOfNotNull("shift_$side".takeIf { click.isShiftClick }, side, "click")
+            .firstOrNull { it in entry.scripts } ?: return
         val player = view.player
         // The next tick: the script can open and close inventories.
         support.later(player) {
             launch(player) {
-                scripts.run(script, "menu:${menu.definition.id}:${entry.name}", ScriptContext(player))
-                if (player.openInventory.topInventory.holder === view) view.redraw()
+                scripts.run(
+                    entry.scripts.getValue(kind),
+                    "menu:${menu.definition.id}:${entry.name}:$kind",
+                    ScriptContext(player, values = values),
+                )
+                if (player.openMenu === view) view.redraw()
             }
         }
     }
@@ -120,7 +128,7 @@ class Menus internal constructor(
     /** A wrong menu is left out with a warning. */
     internal fun load() {
         val folder = File(plugin.dataFolder, "menus")
-        if (!folder.exists()) bundled().forEach { plugin.saveResource(it, false) }
+        if (!folder.exists()) bundledYaml(plugin, "menus").forEach { plugin.saveResource(it, false) }
 
         menus = folder.listFiles { file -> file.extension == "yml" }.orEmpty().sortedBy { it.name }.mapNotNull { file ->
             val id = file.nameWithoutExtension
@@ -133,57 +141,77 @@ class Menus internal constructor(
 
     private fun definition(id: String, yaml: ConfigurationSection): MenuDefinition {
         check(yaml, MENU_KEYS)
-        val rows = if (yaml.contains("rows")) yaml.getInt("rows") else 3
-        require(rows in 1..6) { "rows must be between 1 and 6" }
+        val type = parseMenuType(
+            yaml.getString("inventory_type"),
+            if (yaml.contains("size")) yaml.getInt("size") else null,
+        )
         val entries = yaml.getConfigurationSection("items")?.let { section ->
             section.getKeys(false).map { name ->
                 try {
-                    entry(name, requireNotNull(section.getConfigurationSection(name)) { "not a section" }, rows * 9)
+                    entry(name, requireNotNull(section.getConfigurationSection(name)) { "not a section" }, type.size)
                 } catch (e: IllegalArgumentException) {
                     throw IllegalArgumentException("$name: ${e.message}", e)
                 }
             }
         }.orEmpty()
+        val commands = if (yaml.isList("open_command")) yaml.getStringList("open_command")
+        else listOfNotNull(yaml.getString("open_command"))
+        commands.forEach { require(COMMAND.matches(it)) { "'$it' cannot be a command" } }
 
         return MenuDefinition(
             id,
-            yaml.getString("title") ?: id,
-            rows,
-            yaml.getString("permission"),
-            yaml.getString("command")?.also { require(COMMAND.matches(it)) { "'$it' cannot be a command" } },
-            yaml.get("open")?.let(scripts::actions),
-            yaml.getConfigurationSection("fill")?.let { inline(it, emptySet()) },
+            yaml.getString("menu_title") ?: id,
+            type,
+            commands,
+            scripts.script(yaml.get("open_commands"), yaml.get("open_requirement")),
+            yaml.getConfigurationSection("fill_item")?.let { section ->
+                check(section, ItemYaml.KEYS)
+                ItemYaml.read(section).also(items.renderer::check)
+            },
             entries,
         )
     }
 
     private fun entry(name: String, section: ConfigurationSection, size: Int): MenuEntry {
+        check(section, ItemYaml.KEYS + ENTRY_KEYS)
+        val typeName = section.getString("type") ?: "ITEM"
+        val type = requireNotNull(EntryType.entries.find { it.name.equals(typeName, ignoreCase = true) }) {
+            "unknown type: $typeName. Use ${EntryType.entries.joinToString()}"
+        }
         val slot = requireNotNull(section.get("slot") ?: section.get("slots")) { "slot is missing" }
-        val slots = if (slot is List<*>) slot.joinToString(",") else slot.toString()
-        val reference = section.getString("item")
-        val item = if (reference == null) {
-            inline(section, ENTRY_KEYS)
+        val slots = parseSlots(if (slot is List<*>) slot.joinToString(",") else slot.toString(), size)
+
+        val source = if (type == EntryType.PAGE) {
+            val written = requireNotNull(section.getString("source")) { "a PAGE needs a source" }
+            parseSource(written, section.getMapList("entries"))
         } else {
-            check(section, ENTRY_KEYS + "item")
-            require(items[reference] != null) { "unknown item: $reference" }
             null
         }
-        fun script(key: String) = section.get(key)?.let { scripts.parse(it) }
+        val reference = section.getString("item")
+        var item: RedstoneItem? = null
+        if (type != EntryType.PAGE) {
+            if (reference == null) item = ItemYaml.read(section).also(items.renderer::check)
+            else require(items[reference] != null) { "unknown item: $reference" }
+        } else if (reference == null && source != PageSource.Items) {
+            require(section.contains("material")) { "material is missing" }
+        }
+
+        val scripted = CLICKS.mapNotNull { kind ->
+            scripts.script(section.get("${kind}_commands"), section.get("${kind}_requirement"), section.get("cooldown"))
+                ?.let { kind to it }
+        }.toMap()
         return MenuEntry(
             name,
-            parseSlots(slots, size),
+            type,
+            slots,
+            section.getInt("priority"),
             item,
             reference,
-            scripts.requirements(section.get("show")),
-            script("click"),
-            script("left-click"),
-            script("right-click"),
+            section,
+            source,
+            scripts.requirements(section.get("view_requirement")),
+            scripted,
         )
-    }
-
-    private fun inline(section: ConfigurationSection, extra: Set<String>): RedstoneItem {
-        check(section, ItemYaml.KEYS + extra)
-        return ItemYaml.read(section).also(items.renderer::check)
     }
 
     private fun check(section: ConfigurationSection, keys: Set<String>) {
@@ -191,22 +219,15 @@ class Menus internal constructor(
         require(unknown.isEmpty()) { "unknown keys: ${unknown.joinToString()}" }
     }
 
-    /** The menus inside the jar. */
-    private fun bundled(): List<String> {
-        val root = File(applicationClass(plugin.javaClass).protectionDomain.codeSource.location.toURI())
-        if (root.isDirectory) {
-            return File(root, "menus").listFiles { file -> file.extension == "yml" }.orEmpty().map { "menus/${it.name}" }
-        }
-        return JarFile(root).use { jar ->
-            jar.entries().asSequence().map { it.name }.filter { BUNDLED.matches(it) }.toList()
-        }
-    }
-
     private companion object {
-        val MENU_KEYS = setOf("title", "rows", "permission", "command", "open", "fill", "items")
-        val ENTRY_KEYS = setOf("slot", "slots", "show", "click", "left-click", "right-click")
-        val TOKEN = Regex("\\{(player|money|(?:value|rank|top)_[a-z0-9_-]+)}")
+        val MENU_KEYS = setOf(
+            "menu_title", "open_command", "inventory_type", "size", "open_commands", "open_requirement", "fill_item",
+            "items",
+        )
+        val CLICKS = listOf("click", "left_click", "right_click", "shift_left_click", "shift_right_click")
+        val ENTRY_KEYS = setOf(
+            "type", "slot", "slots", "priority", "item", "source", "entries", "view_requirement", "cooldown",
+        ) + CLICKS.flatMap { listOf("${it}_commands", "${it}_requirement") }
         val COMMAND = Regex("[a-z0-9_-]+")
-        val BUNDLED = Regex("menus/[^/]+\\.yml")
     }
 }

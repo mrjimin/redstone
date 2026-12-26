@@ -3,6 +3,7 @@ package io.github.mrjimin.example
 import io.github.mrjimin.redstone.paper.item.ItemRegistry
 import io.github.mrjimin.redstone.test.RedstoneTest
 import io.github.mrjimin.redstone.test.TestServer
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -22,5 +23,6 @@ class ItemTest(private val server: TestServer) {
     @Test
     fun readsItemsYml() {
         assertTrue("welcome_stick" in server.bean<ItemRegistry>().ids)
+        assertTrue(File(server.plugin.dataFolder, "items/components.yml").isFile)
     }
 }

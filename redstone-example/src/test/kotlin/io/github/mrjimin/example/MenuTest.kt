@@ -9,12 +9,14 @@ import io.github.mrjimin.redstone.test.TestServer
 import org.bukkit.Material
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @RedstoneTest(ExamplePlugin::class)
 class MenuTest(private val server: TestServer) {
     @Test
     fun loadsTheMenus() {
-        assertEquals(setOf("ranking", "shop"), server.bean<Menus>().ids)
+        // The mock server cannot read components, so menus made of such items load on a real server only.
+        assertTrue(server.bean<Menus>().ids.containsAll(setOf("ranking", "shop")))
     }
 
     @Test
@@ -51,7 +53,17 @@ class MenuTest(private val server: TestServer) {
         server.bean<Menus>().open(player.mock, "ranking")
         server.tick()
 
-        assertEquals(Material.GOLD_BLOCK, player.menuItem(11)?.type)
+        assertEquals(Material.PLAYER_HEAD, player.menuItem(9)?.type)
+    }
+
+    @Test
+    fun opensAMenuByCommand() {
+        val player = server.addPlayer("jimin", op = true)
+
+        player.command("menu open shop")
+        server.tick()
+
+        assertEquals(Material.CHEST, player.menuItem(11)?.type)
     }
 
     private fun count(player: TestPlayer, id: String): Int {

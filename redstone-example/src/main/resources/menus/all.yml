@@ -1,0 +1,21 @@
+# /allitems: 등록된 모든 아이템을 페이지로 보고 클릭해서 받아요
+menu_title: "<dark_gray>전체 아이템 (%current_page%/%max_page%)"
+open_command: allitems
+size: 54
+items:
+  list:
+    type: PAGE
+    source: items
+    slots: "0-44"
+    click_commands:
+      - "[give] %id%"
+  previous:
+    type: PREVIOUS_PAGE
+    slot: 45
+    material: arrow
+    display_name: "<yellow>이전"
+  next:
+    type: NEXT_PAGE
+    slot: 53
+    material: arrow
+    display_name: "<yellow>다음"

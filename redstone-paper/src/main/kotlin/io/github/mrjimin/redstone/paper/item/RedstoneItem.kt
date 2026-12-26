@@ -41,6 +41,8 @@ open class RedstoneItem private constructor(
     internal val placeholders = mutableMapOf<String, Any?>()
     internal val handlers = mutableMapOf<ItemTrigger, ItemHandler>()
     internal val data = mutableListOf<(PersistentDataContainer) -> Unit>()
+    internal val components = mutableListOf<String>()
+    internal var skullOwner: String? = null
 
     fun name(text: String) {
         name = text
@@ -81,6 +83,19 @@ open class RedstoneItem private constructor(
 
     fun flags(vararg values: ItemFlag) {
         flags += values
+    }
+
+    /**
+     * A data component as in the `/give` command, such as `food={nutrition:4,saturation:2}`.
+     * Only for items made of a material.
+     */
+    fun component(value: String) {
+        components += value
+    }
+
+    /** The player whose head a `player_head` shows. `%player%` is the viewer. */
+    fun skullOwner(name: String) {
+        skullOwner = name
     }
 
     /** Persistent data of every stack of this item. */

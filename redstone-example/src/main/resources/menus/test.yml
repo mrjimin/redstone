@@ -1,0 +1,142 @@
+# 위치: plugins/RedstoneExample/menus/test.yml
+# /test 명령어는 서버를 다시 켜야 생겨요. 내용 변경은 /redstone reload
+menu_title: "<dark_gray>%player%의 테스트 메뉴"
+open_command:
+  - test
+  - testmenu
+inventory_type: CHEST
+size: 54
+open_requirement:
+  requirements:
+    - "level: 0"
+  deny_commands:
+    - "[message] <red>열 수 없어요"
+open_commands:
+  - "[sound] block.chest.open"
+fill_item:
+  material: gray_stained_glass_pane
+  display_name: " "
+items:
+  border:
+    slots: "0-8"
+    material: black_stained_glass_pane
+    display_name: " "
+  sword:
+    slot: 10
+    item: test_sword
+    click_commands:
+      - "[give] test_sword"
+  wand:
+    slot: 11
+    item: test_wand
+    click_commands:
+      - "[give] test_wand"
+  bread:
+    slot: 12
+    item: magic_bread
+    click_commands:
+      - "[give] magic_bread 4"
+  crystal:
+    slot: 13
+    item: heal_crystal
+    left_click_commands:
+      - "[give] heal_crystal 1"
+    shift_left_click_commands:
+      - "[give] heal_crystal 16"
+    right_click_commands:
+      - "[take] heal_crystal 1"
+  me:
+    slot: 16
+    material: player_head
+    skull_owner: "%player%"
+    display_name: "<yellow>%player%"
+    lore:
+      - "<gray>돈: <white>%money%"
+      - "<gray>전체 기록: <white>%stats_value_mined_total%"
+      - "<gray>전체 순위: <white>%stats_rank_mined_total%"
+      - "<gray>1위: <white>%stats_top_mined_total_1_name%"
+    click_commands:
+      - "[addstat] mined 1"
+  # 같은 칸에 두 개: 조건을 만족하는 것 중 priority가 낮은 것이 보여요
+  locked:
+    slot: 31
+    priority: 10
+    material: barrier
+    display_name: "<red>잠김 (레벨 5 필요)"
+  unlocked:
+    slot: 31
+    priority: 1
+    material: emerald
+    display_name: "<green>100원에 회복 수정"
+    view_requirement:
+      requirements:
+        - "level: 5"
+    cooldown: 2s
+    click_requirement:
+      requirements:
+        - "money: 100"
+      deny_commands:
+        - "[message] <red>돈이 부족해요"
+    click_commands:
+      - "[takemoney] 100"
+      - "[give] heal_crystal"
+  item_list:
+    type: PAGE
+    source: items
+    slots: "19-22"
+    display_name: "<aqua>%id%"
+    lore:
+      - "<gray>클릭하면 받아요"
+    material: paper
+    click_commands:
+      - "[give] %id%"
+  online:
+    type: PAGE
+    source: players
+    slots: "23-25"
+    material: player_head
+    skull_owner: "%name%"
+    display_name: "<white>%name%"
+  custom_list:
+    type: PAGE
+    source: list
+    slots: "37-39"
+    entries:
+      - { icon: apple, title: "사과", price: 10 }
+      - { icon: bread, title: "빵", price: 20 }
+      - { icon: cooked_beef, title: "스테이크", price: 30 }
+      - { icon: cake, title: "케이크", price: 40 }
+    material: "%icon%"
+    display_name: "<gold>%title%"
+    lore:
+      - "<gray>가격: %price%"
+    click_commands:
+      - "[message] <yellow>%title% 선택 (%price%)"
+  previous:
+    type: PREVIOUS_PAGE
+    slot: 45
+    material: arrow
+    display_name: "<yellow>이전 (%current_page%/%max_page%)"
+  next:
+    type: NEXT_PAGE
+    slot: 53
+    material: arrow
+    display_name: "<yellow>다음 (%current_page%/%max_page%)"
+  ranking:
+    slot: 48
+    material: gold_ingot
+    display_name: "<gold>랭킹"
+    click_commands:
+      - "[open] ranking"
+  hopper:
+    slot: 50
+    material: hopper
+    display_name: "<gray>호퍼 메뉴"
+    click_commands:
+      - "[open] hopper"
+  close:
+    slot: 49
+    material: barrier
+    display_name: "<red>닫기"
+    click_commands:
+      - "[close]"

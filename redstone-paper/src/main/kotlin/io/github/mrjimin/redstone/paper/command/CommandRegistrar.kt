@@ -54,9 +54,8 @@ internal class CommandRegistrar(
         }
     }
 
-    /** The `command` of a YAML menu. A new name needs a restart. */
+    /** The `open_command` of a YAML menu. A new name needs a restart. */
     private fun menuCommand(menus: Menus, name: String, id: String) = Commands.literal(name)
-        .requires { source -> menus.permission(id)?.let(source.sender::hasPermission) ?: true }
         .executes { command ->
             val sender = command.source.sender
             if (sender is Player && id in menus.ids) menus.open(sender, id)

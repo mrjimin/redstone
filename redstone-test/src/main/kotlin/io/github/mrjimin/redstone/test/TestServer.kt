@@ -18,8 +18,9 @@ class TestServer private constructor(
     fun addPlayer(name: String, locale: Locale? = null, op: Boolean = false): TestPlayer {
         val player = PlayerMock(mock, name, UUID.randomUUID())
         player.setLocale(locale ?: Locale.forLanguageTag(bean(LangProperties::class).default.replace('_', '-')))
-        player.isOp = op
         mock.addPlayer(player)
+        // MockBukkit can only make a player an operator after it joined.
+        player.isOp = op
         return TestPlayer(player, this)
     }
 

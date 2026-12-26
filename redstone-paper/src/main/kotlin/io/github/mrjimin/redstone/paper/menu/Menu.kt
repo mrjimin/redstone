@@ -3,6 +3,7 @@ package io.github.mrjimin.redstone.paper.menu
 import io.github.mrjimin.redstone.paper.text.toMMComponent
 import net.kyori.adventure.text.Component
 import org.bukkit.entity.Player
+import org.bukkit.event.inventory.InventoryType
 
 /**
  * A chest menu whose items cannot be taken. Register a subclass as a component and call [open].
@@ -11,6 +12,10 @@ import org.bukkit.entity.Player
  */
 abstract class Menu(private val title: String, private val rows: Int = 3) {
     internal lateinit var support: MenuSupport
+
+    /** Null for a chest. */
+    internal open val inventoryType: InventoryType? get() = null
+    internal open val size: Int get() = rows * 9
 
     init {
         require(rows in 1..6) { "rows must be between 1 and 6" }
@@ -26,7 +31,7 @@ abstract class Menu(private val title: String, private val rows: Int = 3) {
     protected open fun title(viewer: Player): Component = title.toMMComponent()
 
     fun open(player: Player) = support.afterClick(player) {
-        val view = MenuView(support, player, rows * 9, title(player), ::draw, ::onClose)
+        val view = MenuView(support, player, size, inventoryType, title(player), ::draw, ::onClose)
         view.redraw()
         player.openInventory(view.getInventory())
     }

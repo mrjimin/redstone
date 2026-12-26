@@ -57,7 +57,7 @@ internal class MenuSupport(
     @PreDestroy
     fun closeAll() {
         plugin.server.onlinePlayers
-            .filter { it.openInventory.topInventory.holder is MenuView }
+            .filter { it.openMenu != null }
             .forEach { it.closeInventory() }
     }
 }

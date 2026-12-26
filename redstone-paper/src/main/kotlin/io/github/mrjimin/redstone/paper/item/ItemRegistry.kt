@@ -1,6 +1,7 @@
 package io.github.mrjimin.redstone.paper.item
 
 import io.github.mrjimin.redstone.context.Reloadable
+import io.github.mrjimin.redstone.paper.data.bundledYaml
 import io.github.mrjimin.redstone.paper.annotation.Item
 import io.github.mrjimin.redstone.paper.annotation.ItemFactory
 import io.github.mrjimin.redstone.paper.annotation.OnUse
@@ -12,6 +13,7 @@ import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
 import org.bukkit.plugin.java.JavaPlugin
+import java.io.File
 import java.lang.reflect.InvocationTargetException
 import kotlin.reflect.KFunction
 import kotlin.reflect.full.callSuspend
@@ -31,7 +33,10 @@ class ItemRegistry internal constructor(
     private val code = LinkedHashMap<String, RedstoneItem>()
     private var file = emptyMap<String, RedstoneItem>()
 
-    internal val renderer = ItemRenderer(messages, NamespacedKey(plugin, "item"), factories)
+    private val namespace = plugin.name.lowercase() + ":"
+    internal val renderer by lazy {
+        ItemRenderer(messages, NamespacedKey.fromString("redstone:id")!!, namespace, factories)
+    }
 
     val ids: Set<String> get() = code.keys + file.keys
 
@@ -45,7 +50,8 @@ class ItemRegistry internal constructor(
     fun of(stack: ItemStack?): RedstoneItem? {
         if (stack == null || stack.type.isAir) return null
         val id = stack.itemMeta?.persistentDataContainer?.get(renderer.idKey, PersistentDataType.STRING)
-        return id?.let { get(it) }
+        // Another plugin of Redstone can use the same ids, so the value names the plugin.
+        return id?.takeIf { it.startsWith(namespace) }?.let { get(it.removePrefix(namespace)) }
     }
 
     fun create(id: String, viewer: Player? = null, vararg values: Pair<String, Any?>): ItemStack =
@@ -97,19 +103,29 @@ class ItemRegistry internal constructor(
         onReload()
     }
 
+    /** Reads items.yml and every YAML file of the items folder. */
     override fun onReload() {
-        val target = java.io.File(plugin.dataFolder, "items.yml")
-        if (!target.exists() && plugin.getResource("items.yml") != null) plugin.saveResource("items.yml", false)
-        val loaded = if (target.exists()) ItemFile(plugin, scripts).read(target) else emptyMap()
+        val main = File(plugin.dataFolder, "items.yml")
+        if (!main.exists() && plugin.getResource("items.yml") != null) plugin.saveResource("items.yml", false)
+        val folder = File(plugin.dataFolder, "items")
+        if (!folder.exists()) bundledYaml(plugin, "items").forEach { plugin.saveResource(it, false) }
+        val more = folder.walk().filter { it.isFile && it.extension == "yml" }.sorted()
 
-        file = loaded.filter { (id, item) ->
-            item.id = id
-            item.renderer = renderer
-            runCatching {
-                check(id !in code) { "code already has an item with this id" }
-                renderer.check(item)
-            }.onFailure { plugin.logger.warning("items.yml: $id: ${it.message}") }.isSuccess
+        val loaded = LinkedHashMap<String, RedstoneItem>()
+        (listOf(main).filter { it.isFile } + more).forEach { source ->
+            ItemFile(plugin, scripts).read(source).forEach { (id, item) ->
+                item.id = id
+                item.renderer = renderer
+                runCatching {
+                    check(ID.matches(id)) { "Invalid item id" }
+                    check(id !in code) { "code already has an item with this id" }
+                    check(id !in loaded) { "another file already has this id" }
+                    renderer.check(item)
+                    loaded[id] = item
+                }.onFailure { plugin.logger.warning("${source.name}: $id: ${it.message}") }
+            }
         }
+        file = loaded
     }
 
     private fun collect(bean: Any) {

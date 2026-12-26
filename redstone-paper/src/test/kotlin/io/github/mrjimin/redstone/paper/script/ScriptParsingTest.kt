@@ -8,9 +8,10 @@ import kotlin.test.assertFailsWith
 class ScriptParsingTest {
     @Test
     fun readsALine() {
-        assertEquals(Step("permission", "shop.vip", true), parseStep("!permission: shop.vip"))
-        assertEquals(Step("message", "a: b", false), parseStep("message: a: b"))
-        assertEquals(Step("cancel", "", false), parseStep("cancel"))
+        assertEquals(Step("permission", "shop.vip", true), parseRequirement("!permission: shop.vip"))
+        assertEquals(Step("message", "a: b"), parseAction("[message] a: b"))
+        assertEquals(Step("cancel", ""), parseAction("[cancel]"))
+        assertFailsWith<IllegalArgumentException> { parseAction("message: a") }
     }
 
     @Test

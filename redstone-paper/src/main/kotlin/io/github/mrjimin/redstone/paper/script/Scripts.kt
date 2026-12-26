@@ -8,7 +8,6 @@ import io.github.mrjimin.redstone.paper.economy.Economy
 import io.github.mrjimin.redstone.paper.item.ItemRegistry
 import io.github.mrjimin.redstone.paper.menu.Menus
 import io.github.mrjimin.redstone.paper.message.Messages
-import io.github.mrjimin.redstone.paper.message.PlaceholderApi
 import io.github.mrjimin.redstone.paper.screen.Screens
 import io.github.mrjimin.redstone.paper.stats.StatPeriod
 import io.github.mrjimin.redstone.paper.stats.Stats
@@ -36,7 +35,6 @@ internal class Scripts(
     private val actions = mutableMapOf<String, RedstoneAction>()
     private val requirements = mutableMapOf<String, RedstoneRequirement>()
     private val running = ConcurrentHashMap.newKeySet<String>()
-    private val placeholderApi = PlaceholderApi(plugin.logger)
 
     /** Collects the actions and requirements of the beans. */
     fun load(beans: List<Any>) {
@@ -57,22 +55,31 @@ internal class Scripts(
         }
     }
 
-    /** A list of actions, or a section with `require`, `actions`, `deny` and `cooldown`. */
-    fun parse(value: Any?, defaultCooldown: Any? = null): Script {
-        if (value !is ConfigurationSection) return script(emptyList(), lines(value), emptyList(), cooldown(defaultCooldown))
-        val unknown = value.getKeys(false) - setOf("require", "actions", "deny", "cooldown")
-        require(unknown.isEmpty()) { "unknown keys: ${unknown.joinToString()}" }
-        return script(
-            lines(value.get("require")),
-            lines(value.get("actions")),
-            lines(value.get("deny")),
-            cooldown(value.get("cooldown") ?: defaultCooldown),
+    /**
+     * The script of `…_commands` and `…_requirement`, or null when neither is written.
+     * A requirement is a list, or a section with `requirements` and `deny_commands`.
+     */
+    fun script(commands: Any?, requirement: Any?, cooldown: Any? = null): Script? {
+        if (commands == null && requirement == null) return null
+        val (require, deny) = block(requirement)
+        val actions = lines(commands)
+        return Script(
+            require.map(::requirement),
+            actions.map(::action),
+            deny.map(::action),
+            cooldown(cooldown),
+            actions.any { parseAction(it).name == "cancel" },
         )
     }
 
-    fun requirements(value: Any?): List<CompiledRequirement> = lines(value).map(::requirement)
+    fun requirements(requirement: Any?): List<CompiledRequirement> = block(requirement).first.map(::requirement)
 
-    fun actions(value: Any?): Script = script(emptyList(), lines(value), emptyList(), 0)
+    private fun block(value: Any?): Pair<List<String>, List<String>> {
+        if (value !is ConfigurationSection) return lines(value) to emptyList()
+        val unknown = value.getKeys(false) - setOf("requirements", "deny_commands")
+        require(unknown.isEmpty()) { "unknown keys: ${unknown.joinToString()}" }
+        return lines(value.get("requirements")) to lines(value.get("deny_commands"))
+    }
 
     /** False when the script was on cooldown, not allowed or stopped by an action. */
     suspend fun run(script: Script, key: String, context: ScriptContext): Boolean {
@@ -105,19 +112,11 @@ internal class Scripts(
         return true
     }
 
-    private fun script(require: List<String>, actions: List<String>, deny: List<String>, cooldown: Long) = Script(
-        require.map(::requirement),
-        actions.map(::action),
-        deny.map(::action),
-        cooldown,
-        actions.any { parseStep(it).name == "cancel" },
-    )
-
     private fun lines(value: Any?): List<String> = when (value) {
         null -> emptyList()
         is String -> listOf(value)
         is List<*> -> value.map {
-            requireNotNull(it as? String) { "write '$it' in quotes, such as \"message: hello\"" }
+            requireNotNull(it as? String) { "write '$it' in quotes, such as \"[message] hello\"" }
         }
         else -> throw IllegalArgumentException("expected a list, but found $value")
     }
@@ -130,7 +129,7 @@ internal class Scripts(
     }
 
     private fun requirement(line: String): CompiledRequirement {
-        val step = parseStep(line)
+        val step = parseRequirement(line)
         val argument = step.argument
         require(argument.isNotEmpty()) { "'$line' needs a value" }
         val test: (ScriptContext) -> Boolean = when (step.name) {
@@ -163,30 +162,30 @@ internal class Scripts(
     }
 
     private fun action(line: String): CompiledAction {
-        val step = parseStep(line)
+        val step = parseAction(line)
         val argument = step.argument
-        require(!step.negated) { "'$line': only requirements can start with !" }
         require(argument.isNotEmpty() || step.name in WITHOUT_ARGUMENT) { "'$line' needs a value" }
         return when (step.name) {
             "cancel" -> always { it.cancel() }
             "close" -> always { it.player.closeInventory() }
             "message" -> always { context ->
-                text(context.player, argument).forEach(context.player::sendMessage)
+                text(context, argument).forEach(context.player::sendMessage)
             }
             "broadcast" -> always { context ->
                 plugin.server.onlinePlayers.forEach { viewer ->
-                    messages.text(viewer, argument, mapOf("player" to context.player.name)).forEach(viewer::sendMessage)
+                    messages.text(viewer, argument, context.values + ("player" to context.player.name))
+                        .forEach(viewer::sendMessage)
                 }
             }
-            "actionbar" -> always { it.player.sendActionBar(text(it.player, argument).first()) }
+            "actionbar" -> always { it.player.sendActionBar(text(it, argument).first()) }
             "title" -> {
                 val title = argument.substringBefore('|').trim()
                 val subtitle = argument.substringAfter('|', "").trim()
                 always { context ->
                     screens.title(
                         context.player,
-                        text(context.player, title).first(),
-                        text(context.player, subtitle).first(),
+                        text(context, title).first(),
+                        text(context, subtitle).first(),
                     )
                 }
             }
@@ -194,30 +193,30 @@ internal class Scripts(
                 val parts = argument.split(' ').filter { it.isNotEmpty() }
                 val volume = parts.getOrNull(1)?.let(::number)?.toFloat() ?: 1f
                 val pitch = parts.getOrNull(2)?.let(::number)?.toFloat() ?: 1f
-                always { it.player.playSound(it.player.location, parts[0], volume, pitch) }
+                always { it.player.playSound(it.player.location, it.fill(parts[0]), volume, pitch) }
             }
-            "command" -> always { it.player.performCommand(it.fill(argument)) }
+            "player" -> always { it.player.performCommand(it.fill(argument)) }
             "console" -> always { plugin.server.dispatchCommand(plugin.server.consoleSender, it.fill(argument)) }
-            "open" -> always { menus.open(it.player, argument) }
+            "open" -> always { menus.open(it.player, it.fill(argument)) }
             "delay" -> {
                 val millis = requireNotNull(parseDuration(argument)) { "'$argument' is not a time such as 2s" }.toMillis()
                 CompiledAction { delay(millis); true }
             }
             "give" -> counted(argument).let { (id, amount) ->
-                always { items.give(it.player, id, amount.toInt()) }
+                always { items.give(it.player, it.fill(id), amount.toInt()) }
             }
             "take" -> counted(argument).let { (id, amount) ->
-                CompiledAction({ count(it.player, id) >= amount }) { take(it.player, id, amount.toInt()) }
+                CompiledAction({ count(it.player, it.fill(id)) >= amount }) { take(it.player, it.fill(id), amount.toInt()) }
             }
-            "give-money" -> number(argument).let { money ->
+            "givemoney" -> number(argument).let { money ->
                 CompiledAction({ economy.isAvailable }) { economy.deposit(it.player, money) }
             }
-            "take-money" -> number(argument).let { money ->
+            "takemoney" -> number(argument).let { money ->
                 CompiledAction({ economy.isAvailable && economy.has(it.player, money) }) {
                     economy.withdraw(it.player, money)
                 }
             }
-            "add-stat" -> counted(argument).let { (stat, amount) ->
+            "addstat" -> counted(argument).let { (stat, amount) ->
                 always { stats.add(it.player, stat, amount) }
             }
             else -> {
@@ -229,10 +228,11 @@ internal class Scripts(
 
     private fun always(block: (ScriptContext) -> Unit) = CompiledAction { block(it); true }
 
-    private fun text(player: Player, text: String) = messages.text(player, text, mapOf("player" to player.name))
+    private fun text(context: ScriptContext, text: String) =
+        messages.text(context.player, text, context.values + ("player" to context.player.name))
 
     private fun placeholders(context: ScriptContext, text: String): String =
-        PLACEHOLDER.replace(context.fill(text)) { placeholderApi.resolve(it.value, context.player) ?: it.value }
+        PLACEHOLDER.replace(context.fill(text)) { messages.placeholder(context.player, it.value) ?: it.value }
 
     private fun number(text: String): Double {
         val value = text.toDoubleOrNull()
@@ -264,11 +264,11 @@ internal class Scripts(
     }
 
     private companion object {
-        val PLACEHOLDER = Regex("%[A-Za-z0-9-]+_[^%\\s]+%")
+        val PLACEHOLDER = Regex("%[^%\\s]+%")
         val WITHOUT_ARGUMENT = setOf("cancel", "close")
         val BUILT_IN_ACTIONS = setOf(
-            "cancel", "close", "message", "broadcast", "actionbar", "title", "sound", "command", "console", "open",
-            "delay", "give", "take", "give-money", "take-money", "add-stat",
+            "cancel", "close", "message", "broadcast", "actionbar", "title", "sound", "player", "console", "open",
+            "delay", "give", "take", "givemoney", "takemoney", "addstat",
         )
         val BUILT_IN_REQUIREMENTS = setOf(
             "permission", "world", "level", "chance", "money", "has-item", "stat", "compare",

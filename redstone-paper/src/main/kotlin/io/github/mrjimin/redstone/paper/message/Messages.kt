@@ -31,6 +31,9 @@ class Messages internal constructor(
     private val placeholderApi = PlaceholderApi(plugin.logger)
     private val missing = ConcurrentHashMap.newKeySet<String>()
 
+    /** The placeholders of this plugin, by the name between the percent signs. */
+    internal var local: ((Player?, String) -> String?)? = null
+
     init {
         reload()
     }
@@ -127,10 +130,9 @@ class Messages internal constructor(
     }
 
     /** A title of an inventory: the text of [text] in the language of [viewer], in MiniMessage. */
-    internal fun plain(viewer: CommandSender?, text: String): String {
-        if (!has(text)) return text
-        val (template, player) = find(viewer, text)
-        return fill(template, emptyMap(), player)
+    internal fun plain(viewer: CommandSender?, text: String, values: Map<String, Any?> = emptyMap()): String {
+        val (template, player) = if (has(text)) find(viewer, text) else text to (viewer as? Player)
+        return fill(template, values, player)
     }
 
     internal fun has(key: String) = catalog.find(key, properties.default, properties.default) != null
@@ -156,7 +158,11 @@ class Messages internal constructor(
     }
 
     private fun fill(template: String, placeholders: Map<String, Any?>, player: Player?) =
-        formatText(template, placeholders) { placeholderApi.resolve(it, player) }
+        formatText(template, placeholders) { placeholder(player, it) }
+
+    /** The value of a token such as `%player%`: of this plugin, or else of PlaceholderAPI. */
+    internal fun placeholder(player: Player?, token: String): String? =
+        local?.invoke(player, token.removeSurrounding("%")) ?: placeholderApi.resolve(token, player)
 
     /** The YAML files in the `lang` folder of the plugin jar, by file name. */
     private fun bundledFiles(): Map<String, String> {

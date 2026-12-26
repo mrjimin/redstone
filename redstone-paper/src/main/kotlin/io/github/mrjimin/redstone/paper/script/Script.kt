@@ -1,9 +1,18 @@
 package io.github.mrjimin.redstone.paper.script
 
-/** One line such as `!permission: shop.vip`. */
-internal data class Step(val name: String, val argument: String, val negated: Boolean)
+/** A line such as `!permission: shop.vip` or `[message] Hello`. */
+internal data class Step(val name: String, val argument: String, val negated: Boolean = false)
 
-internal fun parseStep(line: String): Step {
+private val action = Regex("\\[([a-z0-9_-]+)](.*)", RegexOption.DOT_MATCHES_ALL)
+
+internal fun parseAction(line: String): Step {
+    val (name, argument) = requireNotNull(action.matchEntire(line.trim())) {
+        "'$line' should look like \"[message] Hello\""
+    }.destructured
+    return Step(name, argument.trim())
+}
+
+internal fun parseRequirement(line: String): Step {
     val head = line.substringBefore(':').trim()
     val name = head.removePrefix("!").trim()
     require(name.isNotEmpty()) { "'$line' has no name" }

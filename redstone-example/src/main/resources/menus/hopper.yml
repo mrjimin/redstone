@@ -1,0 +1,10 @@
+# 위치: plugins/RedstoneExample/menus/hopper.yml
+menu_title: "<dark_gray>호퍼"
+inventory_type: HOPPER
+items:
+  dispenser_info:
+    slot: 2
+    material: compass
+    display_name: "<aqua>테스트 메뉴로"
+    click_commands:
+      - "[open] test"

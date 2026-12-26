@@ -17,18 +17,21 @@ internal class ItemFile(
         return yaml.getKeys(false).mapNotNull { id ->
             runCatching {
                 id to item(requireNotNull(yaml.getConfigurationSection(id)) { "not a section" })
-            }.onFailure { plugin.logger.warning("items.yml: $id: ${it.message}") }.getOrNull()
+            }.onFailure { plugin.logger.warning("${file.name}: $id: ${it.message}") }.getOrNull()
         }.toMap()
     }
 
     private fun item(section: ConfigurationSection): RedstoneItem {
-        val unknown = section.getKeys(false) - ItemYaml.KEYS - TRIGGERS.keys - "cooldown"
+        val unknown = section.getKeys(false) - ItemYaml.KEYS - SCRIPT_KEYS
         require(unknown.isEmpty()) { "unknown keys: ${unknown.joinToString()}" }
 
         val item = ItemYaml.read(section)
         TRIGGERS.forEach { (key, trigger) ->
-            val value = section.get(key) ?: return@forEach
-            val script = scripts.parse(value, section.get("cooldown"))
+            val script = scripts.script(
+                section.get("${key}_commands"),
+                section.get("${key}_requirement"),
+                section.get("cooldown"),
+            ) ?: return@forEach
             item.on(trigger) { use ->
                 scripts.run(script, "item:${use.item.id}:${use.trigger}", ScriptContext(use.player, use))
             }
@@ -37,6 +40,7 @@ internal class ItemFile(
     }
 
     private companion object {
-        val TRIGGERS = ItemTrigger.entries.associateBy { "on-" + it.name.lowercase().replace('_', '-') }
+        val TRIGGERS = ItemTrigger.entries.associateBy { it.name.lowercase() }
+        val SCRIPT_KEYS = TRIGGERS.keys.flatMap { listOf("${it}_commands", "${it}_requirement") }.toSet() + "cooldown"
     }
 }

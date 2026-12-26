@@ -41,7 +41,9 @@ internal class Placeholders(beans: List<Any>) {
     /** The value of `%<plugin>_<params>%`, or null when there is no such placeholder. */
     fun resolve(player: OfflinePlayer?, params: String): String? {
         val lower = params.lowercase()
-        val name = entries.keys.filter { lower == it || lower.startsWith("${it}_") }.maxByOrNull { it.length }
+        val name = entries.keys
+            .filter { lower == it || (lower.startsWith("${it}_") && String::class in entries.getValue(it).types) }
+            .maxByOrNull { it.length }
             ?: return null
         val entry = entries.getValue(name)
         val argument = params.drop(name.length + 1)
