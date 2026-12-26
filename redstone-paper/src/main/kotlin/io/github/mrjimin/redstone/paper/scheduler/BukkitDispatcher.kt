@@ -23,6 +23,12 @@ class BukkitDispatcher internal constructor(private val plugin: JavaPlugin) : Co
         else plugin.server.scheduler.runTask(plugin, Runnable { task() })
     }
 
+    /** Runs [task] after [ticks], on the thread of [entity]. */
+    internal fun later(entity: Entity, ticks: Long, task: () -> Unit) {
+        if (folia) entity.scheduler.runDelayed(plugin, { task() }, null, ticks)
+        else plugin.server.scheduler.runTaskLater(plugin, Runnable { task() }, ticks)
+    }
+
     override fun isDispatchNeeded(context: CoroutineContext) =
         if (folia) !plugin.server.isGlobalTickThread else !plugin.server.isPrimaryThread
 

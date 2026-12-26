@@ -3,6 +3,7 @@ package io.github.mrjimin.redstone.paper
 import io.github.mrjimin.redstone.ApplicationRunner
 import io.github.mrjimin.redstone.annotation.RedstoneApplication
 import io.github.mrjimin.redstone.context.RedstoneContext
+import io.github.mrjimin.redstone.event.EventBus
 import io.github.mrjimin.redstone.paper.annotation.Command
 import io.github.mrjimin.redstone.paper.annotation.Lang
 import io.github.mrjimin.redstone.paper.command.CommandRegistrar
@@ -17,6 +18,8 @@ import io.github.mrjimin.redstone.paper.message.LangProperties
 import io.github.mrjimin.redstone.paper.message.LangProxy
 import io.github.mrjimin.redstone.paper.message.Messages
 import io.github.mrjimin.redstone.paper.event.ListenerRegistrar
+import io.github.mrjimin.redstone.paper.event.RedstonePlayerEvent
+import io.github.mrjimin.redstone.paper.menu.PacketScreens
 import io.github.mrjimin.redstone.paper.item.ItemListener
 import io.github.mrjimin.redstone.paper.item.ItemRegistry
 import io.github.mrjimin.redstone.paper.menu.MenuSupport
@@ -90,6 +93,7 @@ abstract class RedstonePlugin : JavaPlugin() {
             MenuSupport::class, ItemRegistry::class, ItemListener::class, LangProperties::class, Messages::class,
             Economy::class, Screens::class, Sidebars::class, Prompts::class, PlaceholderRegistrar::class,
             Cooldowns::class, Stats::class, StatPlaceholders::class, Scripts::class, Menus::class,
+            EventBus::class, PacketScreens::class,
         )
         val languages = context.findAnnotated(type, Lang::class, *application.scanBasePackages).map { lang ->
             LangProxy(lang, { context.get(Messages::class) }, { context.get(Screens::class) }).also { context.registerSingleton(it.instance, lang.name) }
@@ -114,8 +118,13 @@ abstract class RedstonePlugin : JavaPlugin() {
         context.get(ItemRegistry::class).load(beans)
         context.get(Menus::class).load()
         context.get(ItemListener::class).onError = errorHandlers::handle
-        val listeners = ListenerRegistrar(this, scope + mainDispatcher, errorHandlers::handle) { event ->
-            if (event is PlayerEvent) mainDispatcher.of(event.player) else mainDispatcher
+        val bus = context.get(EventBus::class)
+        val listeners = ListenerRegistrar(this, scope + mainDispatcher, bus, errorHandlers::handle) { event ->
+            when (event) {
+                is PlayerEvent -> mainDispatcher.of(event.player)
+                is RedstonePlayerEvent -> mainDispatcher.of(event.player)
+                else -> mainDispatcher
+            }
         }.register(beans)
         CommandRegistrar(this, context, scope + mainDispatcher, errorHandlers::handle) { sender ->
             if (sender is Entity) mainDispatcher.of(sender) else mainDispatcher

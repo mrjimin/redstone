@@ -1,5 +1,7 @@
 package io.github.mrjimin.redstone.paper.event
 
+import io.github.mrjimin.redstone.event.EventBus
+import io.github.mrjimin.redstone.event.RedstoneEvent
 import io.github.mrjimin.redstone.paper.annotation.Subscribe
 import io.github.mrjimin.redstone.paper.error.ErrorContext
 import kotlinx.coroutines.CancellationException
@@ -25,8 +27,9 @@ import kotlin.reflect.jvm.isAccessible
 internal class ListenerRegistrar(
     private val plugin: JavaPlugin,
     private val scope: CoroutineScope,
+    private val bus: EventBus,
     private val onError: (Throwable, ErrorContext) -> Boolean = { _, _ -> false },
-    private val dispatcher: (Event) -> CoroutineContext = { EmptyCoroutineContext },
+    private val dispatcher: (Any) -> CoroutineContext = { EmptyCoroutineContext },
 ) {
     private val handle = object : Listener {}
 
@@ -44,10 +47,18 @@ internal class ListenerRegistrar(
 
     private fun subscribe(bean: Any, function: KFunction<*>, info: Subscribe) {
         val type = function.valueParameters.singleOrNull()?.type?.classifier as? KClass<*>
-        check(type != null && type.isSubclassOf(Event::class)) {
+        check(type != null && (type.isSubclassOf(Event::class) || type.isSubclassOf(RedstoneEvent::class))) {
             "${bean::class.simpleName}.${function.name}: the only parameter must be an event"
         }
         function.isAccessible = true
+
+        if (type.isSubclassOf(RedstoneEvent::class)) {
+            @Suppress("UNCHECKED_CAST")
+            bus.subscribe(type as KClass<RedstoneEvent>, info.priority.ordinal, info.ignoreCancelled) {
+                call(bean, function, it)
+            }
+            return
+        }
 
         val eventType = type.java.asSubclass(Event::class.java)
         val executor = EventExecutor { _, event ->
@@ -58,7 +69,7 @@ internal class ListenerRegistrar(
         )
     }
 
-    private fun call(bean: Any, function: KFunction<*>, event: Event) {
+    private fun call(bean: Any, function: KFunction<*>, event: Any) {
         val context = ErrorContext("${bean::class.simpleName}.${function.name}")
         if (function.isSuspend) {
             scope.launch(dispatcher(event), start = CoroutineStart.UNDISPATCHED) {

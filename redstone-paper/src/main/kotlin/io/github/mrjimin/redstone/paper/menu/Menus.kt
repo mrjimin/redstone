@@ -17,6 +17,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import org.bukkit.configuration.ConfigurationSection
+import org.bukkit.configuration.MemoryConfiguration
 import org.bukkit.configuration.file.YamlConfiguration
 import org.bukkit.entity.Player
 import org.bukkit.event.inventory.ClickType
@@ -103,7 +104,7 @@ class Menus internal constructor(
                     "menu:${menu.definition.id}:${entry.name}:$kind",
                     ScriptContext(player, values = values),
                 )
-                if (player.openMenu === view) view.redraw()
+                if (view.isViewing) view.redraw()
             }
         }
     }
@@ -145,10 +146,16 @@ class Menus internal constructor(
             yaml.getString("inventory_type"),
             if (yaml.contains("size")) yaml.getInt("size") else null,
         )
+        val packet = yaml.getBoolean("packet")
+        // A packet menu can also draw on the 36 slots of the player.
+        val slotCount = if (packet) type.size + 36 else type.size
+        val titles = if (yaml.isList("menu_title")) yaml.getStringList("menu_title")
+        else listOf(yaml.getString("menu_title") ?: id)
+        require(titles.isNotEmpty()) { "menu_title is empty" }
         val entries = yaml.getConfigurationSection("items")?.let { section ->
             section.getKeys(false).map { name ->
                 try {
-                    entry(name, requireNotNull(section.getConfigurationSection(name)) { "not a section" }, type.size)
+                    entry(name, requireNotNull(section.getConfigurationSection(name)) { "not a section" }, slotCount)
                 } catch (e: IllegalArgumentException) {
                     throw IllegalArgumentException("$name: ${e.message}", e)
                 }
@@ -160,7 +167,10 @@ class Menus internal constructor(
 
         return MenuDefinition(
             id,
-            yaml.getString("menu_title") ?: id,
+            titles,
+            yaml.getInt("title_interval", 10),
+            yaml.getInt("update_interval"),
+            packet,
             type,
             commands,
             scripts.script(yaml.get("open_commands"), yaml.get("open_requirement")),
@@ -189,7 +199,13 @@ class Menus internal constructor(
         }
         val reference = section.getString("item")
         var item: RedstoneItem? = null
-        if (type != EntryType.PAGE) {
+        val frames = frames(section)
+        require(frames.isEmpty() || (type != EntryType.PAGE && reference == null)) {
+            "frames only work for an item written in the menu"
+        }
+        if (frames.isNotEmpty()) {
+            item = frames.first()
+        } else if (type != EntryType.PAGE) {
             if (reference == null) item = ItemYaml.read(section).also(items.renderer::check)
             else require(items[reference] != null) { "unknown item: $reference" }
         } else if (reference == null && source != PageSource.Items) {
@@ -210,9 +226,27 @@ class Menus internal constructor(
             section,
             source,
             scripts.requirements(section.get("view_requirement")),
+            frames,
+            section.getInt("interval", 10),
             scripted,
         )
     }
+
+    /** Each frame changes some keys of the item of the entry. */
+    private fun frames(section: ConfigurationSection): List<RedstoneItem> =
+        section.getMapList("frames").map { frame ->
+            val merged = MemoryConfiguration()
+            val written = ItemYaml.KEYS.filter(section::contains).associateWith { section.get(it) }
+            (written + frame.mapKeys { it.key.toString() }).forEach { (key, value) ->
+                when (value) {
+                    is Map<*, *> -> merged.createSection(key, value)
+                    is ConfigurationSection -> merged.createSection(key, value.getValues(false))
+                    else -> merged.set(key, value)
+                }
+            }
+            check(merged, ItemYaml.KEYS)
+            ItemYaml.read(merged).also(items.renderer::check)
+        }
 
     private fun check(section: ConfigurationSection, keys: Set<String>) {
         val unknown = section.getKeys(false) - keys
@@ -222,11 +256,12 @@ class Menus internal constructor(
     private companion object {
         val MENU_KEYS = setOf(
             "menu_title", "open_command", "inventory_type", "size", "open_commands", "open_requirement", "fill_item",
-            "items",
+            "items", "packet", "update_interval", "title_interval",
         )
         val CLICKS = listOf("click", "left_click", "right_click", "shift_left_click", "shift_right_click")
         val ENTRY_KEYS = setOf(
             "type", "slot", "slots", "priority", "item", "source", "entries", "view_requirement", "cooldown",
+            "frames", "interval",
         ) + CLICKS.flatMap { listOf("${it}_commands", "${it}_requirement") }
         val COMMAND = Regex("[a-z0-9_-]+")
     }
