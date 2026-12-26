@@ -20,14 +20,16 @@ internal fun createDataSource(properties: DatabaseProperties, folder: File, pool
 
         DatabaseType.MYSQL -> config.server(properties, "mysql", "com.mysql.cj.jdbc.Driver")
         DatabaseType.MARIADB -> config.server(properties, "mariadb", "org.mariadb.jdbc.Driver")
+        DatabaseType.POSTGRESQL -> config.server(properties, "postgresql", "org.postgresql.Driver")
     }
     return HikariDataSource(config)
 }
 
 private fun HikariConfig.server(properties: DatabaseProperties, scheme: String, driver: String) {
     driverClassName = driver
-    jdbcUrl = "jdbc:$scheme://${properties.host}:${properties.port}/${properties.database}"
-    username = properties.username
+    val port = if (properties.port == 0) properties.type.defaultPort else properties.port
+    jdbcUrl = "jdbc:$scheme://${properties.host}:$port/${properties.database}"
+    username = properties.username.ifEmpty { properties.type.defaultUsername }
     password = properties.password
     maximumPoolSize = properties.poolSize
     minimumIdle = properties.minimumIdle

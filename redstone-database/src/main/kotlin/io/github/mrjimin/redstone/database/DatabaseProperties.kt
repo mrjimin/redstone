@@ -8,9 +8,11 @@ data class DatabaseProperties(
     val type: DatabaseType = DatabaseType.SQLITE,
     val file: String = "data.db",
     val host: String = "localhost",
-    val port: Int = 3306,
+    /** 0 is the usual port of the [type]. */
+    val port: Int = 0,
     val database: String = "minecraft",
-    val username: String = "root",
+    /** Empty is the usual user of the [type]. */
+    val username: String = "",
     val password: String = "",
     val poolSize: Int = 10,
     val minimumIdle: Int = poolSize,
