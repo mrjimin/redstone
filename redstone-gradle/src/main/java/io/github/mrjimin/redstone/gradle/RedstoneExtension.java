@@ -75,6 +75,10 @@ public abstract class RedstoneExtension {
         return DatabaseType.MARIADB;
     }
 
+    public DatabaseType getPostgresql() {
+        return DatabaseType.POSTGRESQL;
+    }
+
     /** Adds redstone-database with every driver. SQLite is used until the settings say otherwise. */
     public void database() {
         database(DatabaseType.values());

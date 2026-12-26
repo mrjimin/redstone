@@ -46,6 +46,7 @@ final class Libraries {
             if (drivers.contains("sqlite")) add(libraries, "org.xerial:sqlite-jdbc", "3.53.2.0");
             if (drivers.contains("mysql")) add(libraries, "com.mysql:mysql-connector-j", "9.7.0");
             if (drivers.contains("mariadb")) add(libraries, "org.mariadb.jdbc:mariadb-java-client", "3.5.11");
+            if (drivers.contains("postgresql")) add(libraries, "org.postgresql:postgresql", "42.7.15");
         }
         return libraries;
     }

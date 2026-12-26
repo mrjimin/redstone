@@ -13,11 +13,13 @@ public abstract class DatabaseSettings {
 
     public abstract Property<String> getHost();
 
+    /** Left out: 3306 for MySQL and MariaDB, 5432 for PostgreSQL. */
     public abstract Property<Integer> getPort();
 
     /** Name of the database on the server. */
     public abstract Property<String> getDatabaseName();
 
+    /** Left out: {@code root} for MySQL and MariaDB, {@code postgres} for PostgreSQL. */
     public abstract Property<String> getUsername();
 
     /** Most connections of the pool. SQLite always uses one. */

@@ -125,9 +125,7 @@ public abstract class RedstonePlugin implements Plugin<Project> {
         DatabaseSettings database = redstone.getDatabaseSettings();
         database.getFile().convention("data.db");
         database.getHost().convention("localhost");
-        database.getPort().convention(3306);
         database.getDatabaseName().convention("minecraft");
-        database.getUsername().convention("root");
         database.getPoolSize().convention(10);
         database.getConnectionTimeout().convention(30);
         database.getMaxLifetime().convention(1800);

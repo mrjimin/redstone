@@ -48,9 +48,15 @@ final class SettingsYml {
         if (sqlite) value(2, "file", PaperYml.quote(settings.getFile().get()), "sqlite");
         if (server) {
             value(2, "host", PaperYml.quote(settings.getHost().get()), null);
-            value(2, "port", settings.getPort().get(), null);
+            // Without a value, the plugin takes the usual one of the type.
+            DatabaseType serverType = drivers.stream().filter(type -> type != DatabaseType.SQLITE).findFirst().orElseThrow();
+            if (template || settings.getPort().isPresent()) {
+                value(2, "port", settings.getPort().getOrElse(serverType.defaultPort), null);
+            }
             value(2, "database", PaperYml.quote(settings.getDatabaseName().get()), null);
-            value(2, "username", PaperYml.quote(settings.getUsername().get()), null);
+            if (template || settings.getUsername().isPresent()) {
+                value(2, "username", PaperYml.quote(settings.getUsername().getOrElse(serverType.defaultUsername)), null);
+            }
             value(2, "password", "''", null);
             value(2, "pool-size", settings.getPoolSize().get(), null);
             // Left out unless set, so that it follows pool-size.
