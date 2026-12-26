@@ -42,39 +42,79 @@ class WarpMenu(private val warps: WarpService) : PagedMenu<Warp>("&6Warps") {
 `menus` 폴더의 파일 하나가 메뉴 하나예요. 코드는 필요 없어요.
 
 ```yaml title="src/main/resources/menus/shop.yml"
-title: "<dark_gray>상점"
-rows: 3
-command: shop
-permission: example.shop
-open:
-  - "sound: block.chest.open"
-fill:
+menu_title: "<dark_gray>상점"
+open_command: shop
+inventory_type: CHEST
+size: 27
+open_requirement:
+  requirements: ["permission: example.shop"]
+  deny_commands: ["[message] <red>열 수 없어요"]
+open_commands: ["[sound] block.chest.open"]
+fill_item:
   material: gray_stained_glass_pane
-  name: " "
+  display_name: " "
 items:
   buy:
     slot: 13
-    item: healing_apple
-    click:
-      require: ["money: 100"]
-      actions: ["take-money: 100", "give: healing_apple"]
-      deny: ["message: <red>돈이 부족해요"]
-  secret:
-    slots: "0-2"
-    material: diamond
-    name: "<aqua>{player}"
-    lore: ["<gray>{money}"]
-    show: ["permission: example.vip"]
-    left-click: ["message: left"]
-    right-click: ["message: right"]
+    material: emerald
+    display_name: "<green>사과 사기"
+    lore: ["<gray>%money%"]
+    cooldown: 2s
+    click_requirement:
+      requirements: ["money: 100"]
+      deny_commands: ["[message] <red>돈이 부족해요"]
+    click_commands: ["[takemoney] 100", "[give] healing_apple"]
+  top:
+    type: PAGE
+    source: leaderboard mined weekly
+    slots: "0-8"
+    material: player_head
+    skull_owner: "%name%"
+    display_name: "%rank%. %name%"
+    lore: ["<gray>%value%"]
+  next:
+    type: NEXT_PAGE
+    slot: 26
+    material: arrow
+    display_name: "%current_page%/%max_page%"
 ```
 
-- `item`은 등록된 아이템의 id예요. 그렇지 않으면 [items.yml](./items.md)처럼 `material`, `name`, `lore`를 써요.
-- `click`, `left-click`, `right-click`은 [스크립트](./scripts.md)예요. `show`의 조건을 만족하지 않으면 아이템을 숨겨요.
-- `command`는 메뉴를 여는 명령어예요. 새 명령어는 재시작이 필요하고, 나머지 변경은 `/플러그인이름 reload`로 반영돼요.
-- 글에는 `{player}`, `{money}`, [리더보드](./leaderboards.md) 값을 쓸 수 있어요.
+### 메뉴
 
-코드에서 열기:
+| 키 | 값 |
+|---|---|
+| `menu_title` | 언어 키 또는 MiniMessage |
+| `open_command` | 명령어 하나 또는 목록. 새 명령어는 재시작이 필요해요 |
+| `inventory_type` | `CHEST`, `HOPPER`, `DISPENSER`, `DROPPER`, `FURNACE`, `BREWING`, `BARREL`, `SHULKER_BOX`, `ENDER_CHEST` |
+| `size` | 9~54, `CHEST`에서만 |
+| `open_requirement`, `open_commands` | [스크립트](./scripts.md) |
+| `fill_item` | 빈칸을 채우는 아이템 |
+
+### 아이템
+
+[items.yml](./items.md)의 모양 키를 쓰거나, `item: <id>`로 등록된 아이템을 써요.
+
+| 키 | 값 |
+|---|---|
+| `type` | `ITEM`(기본), `PAGE`, `NEXT_PAGE`, `PREVIOUS_PAGE` |
+| `slot`, `slots` | `13` 또는 `"0-8, 18"` |
+| `priority` | 같은 칸에 여러 개면 숫자가 낮은 것을 보여줘요 |
+| `view_requirement` | 만족하지 않으면 숨겨요 |
+| `click_commands`, `left_click_commands`, `right_click_commands`, `shift_left_click_commands`, `shift_right_click_commands` | 동작 |
+| `…_requirement`, `cooldown` | [스크립트](./scripts.md) 참고 |
+
+### 페이지
+
+| `source` | 값 |
+|---|---|
+| `leaderboard <통계> <기간>` | `%rank%`, `%name%`, `%value%` |
+| `players` | 접속 중인 플레이어의 `%name%` |
+| `items` | 등록된 아이템의 `%id%` |
+| `list` | `entries`(맵 목록)의 키 |
+
+값은 `material`, 글, 동작에서 쓸 수 있어요. `%current_page%`와 `%max_page%`는 제목과 모든 아이템에서 돼요.
+
+바꾼 뒤에는 `/플러그인이름 reload`면 충분해요. 코드에서 열기:
 
 ```kotlin
 menus.open(player, "shop")

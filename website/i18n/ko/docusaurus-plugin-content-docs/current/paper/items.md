@@ -49,20 +49,53 @@ class Gems {
 ```yaml title="items.yml"
 welcome_stick:
   material: stick
-  name: "<gold>환영 막대"
+  display_name: "<gold>환영 막대"
   lore:
     - "<gray>우클릭해 보세요"
   glow: true
   cooldown: 3
-  on-right-click:
-    - "message: <green>{player}님, 환영합니다!"
-    - "sound: entity.player.levelup"
-    - "cancel"
+  right_click_commands:
+    - "[message] <green>%player%"
+    - "[sound] entity.player.levelup"
+    - "[cancel]"
 ```
 
-키: `material`, `name`, `lore`, `amount`, `glow`, `model`, `unbreakable`, `max-stack`, `enchants`, `flags`, `cooldown`, 그리고 `on-right-click`, `on-left-click`, `on-shift-right-click`, `on-shift-left-click`, `on-hit`, `on-drop`.
+| 키 | 값 |
+|---|---|
+| `material` | 재료 이름 또는 `팩토리:이름` |
+| `display_name`, `lore` | 언어 키 또는 MiniMessage |
+| `amount`, `max_stack` | 1~99 |
+| `glow`, `unbreakable` | `true` 또는 `false` |
+| `model` | 리소스팩의 `item_model` |
+| `enchants` | `인챈트: 레벨` |
+| `flags` | `hide_enchants` 같은 아이템 플래그 |
+| `components` | `/give`와 같은 데이터 컴포넌트. 예: `food={nutrition:4,saturation:2}` |
+| `skull_owner` | `player_head`의 주인 |
+| `<트리거>_commands` | [스크립트](./scripts.md)의 동작 |
+| `<트리거>_requirement` | [스크립트](./scripts.md)의 조건 |
+| `cooldown` | 트리거별 대기 시간. 예: `30s` |
 
-`on-…` 키에는 [스크립트](./scripts.md)를 씁니다. 동작 목록을 쓰거나, 조건이 있는 섹션을 씁니다.
+트리거: `right_click`, `left_click`, `shift_right_click`, `shift_left_click`, `hit`, `drop`.
+
+아이템의 id는 영구 데이터 `redstone:id`에 `<플러그인>:<id>`로 저장해요.
+
+## 데이터 컴포넌트
+
+`components`에는 게임의 모든 데이터 컴포넌트를 [마인크래프트 위키](https://minecraft.wiki/w/Data_component_format)의 이름과 필드 그대로 쓸 수 있어요.
+
+```yaml
+magic_bread:
+  material: stick
+  components:
+    food: { nutrition: 4, saturation: 2.4, can_always_eat: true }
+    consumable: { consume_seconds: 1.0 }
+    rarity: epic
+    "!max_damage": {}   # 재료가 원래 가진 컴포넌트를 없애요
+```
+
+`"rarity=epic"`처럼 `/give` 형식의 목록도 돼요. 이름과 설명은 `custom_name`, `lore` 컴포넌트보다 `display_name`, `lore` 키가 편해요(MiniMessage와 언어 키를 써요). 잘못 쓴 컴포넌트는 파일과 아이템 이름을 알려 주고, 그 아이템만 빠져요.
+
+플러그인의 `items` 폴더에 파일을 더 넣을 수 있어요.
 
 ## 다른 플러그인의 아이템
 

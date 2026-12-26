@@ -49,20 +49,53 @@ Put it in `src/main/resources`. `/yourplugin reload` of `@ReloadCommand` reads i
 ```yaml title="items.yml"
 welcome_stick:
   material: stick
-  name: "<gold>Welcome stick"
+  display_name: "<gold>Welcome stick"
   lore:
     - "<gray>Right click"
   glow: true
   cooldown: 3
-  on-right-click:
-    - "message: <green>Welcome, {player}!"
-    - "sound: entity.player.levelup"
-    - "cancel"
+  right_click_commands:
+    - "[message] <green>%player%"
+    - "[sound] entity.player.levelup"
+    - "[cancel]"
 ```
 
-Keys: `material`, `name`, `lore`, `amount`, `glow`, `model`, `unbreakable`, `max-stack`, `enchants`, `flags`, `cooldown` and `on-right-click`, `on-left-click`, `on-shift-right-click`, `on-shift-left-click`, `on-hit`, `on-drop`.
+| Key | Value |
+|---|---|
+| `material` | a material, or `factory:reference` |
+| `display_name`, `lore` | a lang key or MiniMessage |
+| `amount`, `max_stack` | 1 to 99 |
+| `glow`, `unbreakable` | `true` or `false` |
+| `model` | the `item_model` of a resource pack |
+| `enchants` | `enchantment: level` |
+| `flags` | item flags such as `hide_enchants` |
+| `components` | data components as in `/give`, such as `food={nutrition:4,saturation:2}` |
+| `skull_owner` | the player of a `player_head` |
+| `<trigger>_commands` | actions of a [script](./scripts.md) |
+| `<trigger>_requirement` | requirements of a [script](./scripts.md) |
+| `cooldown` | for each trigger, such as `30s` |
 
-Each `on-…` key takes a [script](./scripts.md): a list of actions, or a section with requirements.
+Triggers: `right_click`, `left_click`, `shift_right_click`, `shift_left_click`, `hit`, `drop`.
+
+The id of an item is kept in the persistent data `redstone:id`, as `<plugin>:<id>`.
+
+## Data components
+
+`components` takes every data component of the game, with the names and fields of the [Minecraft Wiki](https://minecraft.wiki/w/Data_component_format).
+
+```yaml
+magic_bread:
+  material: stick
+  components:
+    food: { nutrition: 4, saturation: 2.4, can_always_eat: true }
+    consumable: { consume_seconds: 1.0 }
+    rarity: epic
+    "!max_damage": {}   # removes a component of the material
+```
+
+A list of `/give` lines such as `"rarity=epic"` works too. `display_name` and `lore` are easier than `custom_name` and `lore` components, because they take MiniMessage and lang keys. A wrong component is reported with the file and the item, and only that item is left out.
+
+More files can go in the `items` folder of the plugin.
 
 ## Items of other plugins
 

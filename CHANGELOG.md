@@ -20,7 +20,9 @@
 - `ItemRegistry.refresh`
 - Experimental Folia support
 - Scripts: requirements and actions in YAML, with `@ScriptAction` and `@ScriptRequirement`
-- YAML menus in `menus/`, with their own commands
+- YAML menus in `menus/`: their own commands, inventory types, priorities and pages of leaderboards, players, items or lists
+- `%name%` placeholders in the texts of the plugin, without PlaceholderAPI
+- Every data component of items in `components`, `skull_owner`, and item files in `items/`
 - Cooldowns of commands, items and scripts stay after a restart; `Cooldowns`
 - `Stats` with daily, weekly, monthly and total leaderboards, and their placeholders
 

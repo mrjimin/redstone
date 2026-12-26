@@ -20,14 +20,14 @@ stats.top("mined", StatPeriod.WEEKLY, 10)
 stats.rank(player, "mined")
 ```
 
-이름에는 `a-z`, `0-9`, `_`, `-`를 써요. [스크립트](./scripts.md)에서는 `add-stat`과 `stat`을 써요.
+이름에는 `a-z`, `0-9`, `_`, `-`를 써요. [스크립트](./scripts.md)에서는 `[addstat]`과 `stat`을 써요.
 
-| YAML 메뉴 | PlaceholderAPI | 값 |
+| 이 플러그인 안 | PlaceholderAPI, 외부 | 값 |
 |---|---|---|
-| `{value_mined_daily}` | `%<plugin>_stats_value_mined_daily%` | 내 값 |
-| `{rank_mined_total}` | `%<plugin>_stats_rank_mined_total%` | 내 순위 |
-| `{top_mined_weekly_1_name}` | `%<plugin>_stats_top_mined_weekly_1_name%` | 1위 이름 |
-| `{top_mined_weekly_1_value}` | `%<plugin>_stats_top_mined_weekly_1_value%` | 1위 값 |
+| `%stats_value_mined_daily%` | `%<plugin>_stats_value_mined_daily%` | 내 값 |
+| `%stats_rank_mined_total%` | `%<plugin>_stats_rank_mined_total%` | 내 순위 |
+| `%stats_top_mined_weekly_1_name%` | `%<plugin>_stats_top_mined_weekly_1_name%` | 1위 이름 |
+| `%stats_top_mined_weekly_1_value%` | `%<plugin>_stats_top_mined_weekly_1_value%` | 1위 값 |
 
 값은 이 서버의 `data/stats.tsv`에 1분마다, 그리고 서버가 꺼질 때 저장돼요. 프록시 뒤의 서버끼리는 공유하지 않아요.
 
