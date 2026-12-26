@@ -26,4 +26,6 @@ data class DatabaseProperties(
     val saveInterval: Long = 300,
     /** How long a player stays locked after a server stops responding. */
     val lockSeconds: Long = 30,
+    /** Seconds between reading the statistics and cooldowns of other servers. */
+    val syncInterval: Long = 30,
 )
