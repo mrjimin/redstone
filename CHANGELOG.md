@@ -7,7 +7,7 @@
 - `MenuView.item` and `button`, and the icons of `PagedMenu`, take a `RedstoneItem` instead of an `ItemStack`
 
 ### Added
-- Items: `@Item` classes and functions, `items.yml`, click, hit and drop handlers, `@ItemFactory`, `@ItemAction` and `ItemRegistry`
+- Items: `@Item` classes and functions, `items.yml`, click, hit and drop handlers, `@ItemFactory` and `ItemRegistry`
 - `RedstoneItem` as a command argument type
 - `MenuView.fill`
 - `Economy` through Vault and VaultUnlocked
@@ -19,6 +19,10 @@
 - Players can choose a language, `Messages.broadcast`, and language files in folders
 - `ItemRegistry.refresh`
 - Experimental Folia support
+- Scripts: requirements and actions in YAML, with `@ScriptAction` and `@ScriptRequirement`
+- YAML menus in `menus/`, with their own commands
+- Cooldowns of commands, items and scripts stay after a restart; `Cooldowns`
+- `Stats` with daily, weekly, monthly and total leaderboards, and their placeholders
 
 ## 1.0.0
 

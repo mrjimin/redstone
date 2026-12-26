@@ -60,16 +60,9 @@ welcome_stick:
     - "cancel"
 ```
 
-키: `material`, `name`, `lore`, `amount`, `glow`, `model`, `unbreakable`, `max-stack`, `enchants`, `flags`, `cooldown`, `on-right-click`, `on-left-click`, `on-shift-right-click`, `on-shift-left-click`, `on-hit`, `on-drop`. 동작: `message`, `command`, `console`, `sound`, `cancel`.
+키: `material`, `name`, `lore`, `amount`, `glow`, `model`, `unbreakable`, `max-stack`, `enchants`, `flags`, `cooldown`, 그리고 `on-right-click`, `on-left-click`, `on-shift-right-click`, `on-shift-left-click`, `on-hit`, `on-drop`.
 
-동작 직접 만들기:
-
-```kotlin
-@ItemAction("heal")
-class HealAction : RedstoneItemAction {
-    override fun run(use: ItemUse, argument: String) = use.player.heal(argument.toDouble())
-}
-```
+`on-…` 키에는 [스크립트](./scripts.md)를 씁니다. 동작 목록을 쓰거나, 조건이 있는 섹션을 씁니다.
 
 ## 다른 플러그인의 아이템
 

@@ -36,3 +36,46 @@ class WarpMenu(private val warps: WarpService) : PagedMenu<Warp>("&6Warps") {
     }
 }
 ```
+
+## YAML 메뉴
+
+`menus` 폴더의 파일 하나가 메뉴 하나예요. 코드는 필요 없어요.
+
+```yaml title="src/main/resources/menus/shop.yml"
+title: "<dark_gray>상점"
+rows: 3
+command: shop
+permission: example.shop
+open:
+  - "sound: block.chest.open"
+fill:
+  material: gray_stained_glass_pane
+  name: " "
+items:
+  buy:
+    slot: 13
+    item: healing_apple
+    click:
+      require: ["money: 100"]
+      actions: ["take-money: 100", "give: healing_apple"]
+      deny: ["message: <red>돈이 부족해요"]
+  secret:
+    slots: "0-2"
+    material: diamond
+    name: "<aqua>{player}"
+    lore: ["<gray>{money}"]
+    show: ["permission: example.vip"]
+    left-click: ["message: left"]
+    right-click: ["message: right"]
+```
+
+- `item`은 등록된 아이템의 id예요. 그렇지 않으면 [items.yml](./items.md)처럼 `material`, `name`, `lore`를 써요.
+- `click`, `left-click`, `right-click`은 [스크립트](./scripts.md)예요. `show`의 조건을 만족하지 않으면 아이템을 숨겨요.
+- `command`는 메뉴를 여는 명령어예요. 새 명령어는 재시작이 필요하고, 나머지 변경은 `/플러그인이름 reload`로 반영돼요.
+- 글에는 `{player}`, `{money}`, [리더보드](./leaderboards.md) 값을 쓸 수 있어요.
+
+코드에서 열기:
+
+```kotlin
+menus.open(player, "shop")
+```

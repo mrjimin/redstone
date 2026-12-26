@@ -60,16 +60,9 @@ welcome_stick:
     - "cancel"
 ```
 
-Keys: `material`, `name`, `lore`, `amount`, `glow`, `model`, `unbreakable`, `max-stack`, `enchants`, `flags`, `cooldown` and `on-right-click`, `on-left-click`, `on-shift-right-click`, `on-shift-left-click`, `on-hit`, `on-drop`. Actions: `message`, `command`, `console`, `sound`, `cancel`.
+Keys: `material`, `name`, `lore`, `amount`, `glow`, `model`, `unbreakable`, `max-stack`, `enchants`, `flags`, `cooldown` and `on-right-click`, `on-left-click`, `on-shift-right-click`, `on-shift-left-click`, `on-hit`, `on-drop`.
 
-Your own action:
-
-```kotlin
-@ItemAction("heal")
-class HealAction : RedstoneItemAction {
-    override fun run(use: ItemUse, argument: String) = use.player.heal(argument.toDouble())
-}
-```
+Each `on-…` key takes a [script](./scripts.md): a list of actions, or a section with requirements.
 
 ## Items of other plugins
 
