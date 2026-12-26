@@ -1,0 +1,28 @@
+# Tab 목록
+update_interval: 20
+header:
+  - ""
+  - interval: 10
+    frames: ["<red><bold>Redstone Server", "<gold><bold>Redstone Server"]
+  - ""
+footer:
+  - ""
+  - "<gray>접속 <white>%online%<gray>/<white>%max_players%"
+  - "<gray>내 핑 <white>%ping%ms"
+sort: true        # 위에 적은 그룹일수록 목록 위에 와요
+nametag: true     # 머리 위 이름에도 앞뒤 꾸미기 (redstone-nms 필요)
+number: "<yellow>%ping%"   # 이름 오른쪽 숫자 (redstone-nms 필요)
+groups:
+  admin:
+    requirement:
+      - "permission: redstone.rank.admin"
+    prefix: "<red>[관리자] "
+    color: red
+  vip:
+    requirement:
+      - "permission: redstone.rank.vip"
+    prefix: "<gold>[VIP] "
+    color: gold
+  default:
+    prefix: "<gray>[유저] "
+    color: white

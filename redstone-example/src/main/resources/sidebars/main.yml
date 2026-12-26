@@ -1,0 +1,23 @@
+# 접속하면 보이는 기본 사이드바예요. /sidebar 로 켜고 꺼요
+priority: 0
+update_interval: 20          # 플레이스홀더를 다시 읽는 간격 (틱)
+toggle_command: sidebar
+numbers: hidden              # hidden: 오른쪽 숫자 숨김, shown: 보임
+title:
+  interval: 10
+  frames:
+    - "<red><bold>Redstone"
+    - "<gold><bold>Redstone"
+    - "<yellow><bold>Redstone"
+lines:
+  - ""
+  - "<gray>이름 <white>%player%"
+  - text: "<gray>접속"
+    right: "<white>%online%/%max_players%"
+  - text: "<gray>핑"
+    right: "<green>%ping%ms"
+  - text: "<gray>캔 광물"
+    right: "<aqua>%stats_value_mined_total%"
+  - ""
+  - frames: ["<red>● <white>서버에 오신 걸 환영해요", "<gold>● <white>서버에 오신 걸 환영해요"]
+    interval: 20

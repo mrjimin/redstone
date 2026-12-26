@@ -1,0 +1,10 @@
+# 지옥에서는 이 사이드바가 대신 보여요 (priority 가 높은 것부터 확인해요)
+priority: 10
+requirement:
+  - "world: world_nether"
+toggle_command: sidebar
+title: "<dark_red><bold>Nether"
+lines:
+  - ""
+  - text: "<gray>체력을 조심하세요"
+  - "<gray>핑 <white>%ping%ms"
