@@ -4,10 +4,13 @@
 
 ### Added
 - PostgreSQL: `redstone { database(postgresql) }` and `type: postgresql`
+- With `redstone-database`, statistics and cooldowns are saved in the database and shared by servers. Files move there on the first start. `redstone.database.sync-interval`
+- `Stats.share` and `Cooldowns.share` for a storage of your own
 
 ### Changed
 - `port` and `username` of the database have no fixed default: each type uses its usual one. `DatabaseProperties.port` is 0 and `username` is empty when they are not set
 - `database()` without types also downloads the PostgreSQL driver on the server
+- Names of statistics have up to 64 characters and cooldown keys up to 191
 
 ## 2.1.0 (2026-12-27)
 

@@ -131,3 +131,17 @@ object Kits : IntIdTable("kits") {
 ## Adding columns
 
 A column added to a table is added to the database on the next start. Give it `default(...)` or `nullable()` because rows already exist. Column types and names are never changed and columns are never dropped.
+
+## Statistics and cooldowns
+
+With `redstone-database`, [statistics](./leaderboards.md) and cooldowns are saved in the database instead of the `data/*.tsv` files. There is nothing to set.
+
+- Servers that share the database share leaderboards and cooldowns. Each plugin has its own.
+- A cooldown is written at once and read when a player joins. What other servers did is read every `sync-interval` (30 seconds).
+- The values of existing files move to the database on the first start, and the files get `.migrated` added to their names. Values the database already has are kept.
+
+```yaml
+redstone:
+  database:
+    sync-interval: 30
+```

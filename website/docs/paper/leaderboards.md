@@ -40,3 +40,5 @@ if (!cooldowns.tryUse(player, "daily-gift", Duration.ofDays(1))) return
 ```
 
 `@Cooldown` of commands and items, and `cooldown` of scripts, use it too.
+
+With [redstone-database](./database.md#statistics-and-cooldowns) they are saved in the database and shared by servers.

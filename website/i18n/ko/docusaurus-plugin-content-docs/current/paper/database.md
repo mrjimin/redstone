@@ -131,3 +131,17 @@ object Kits : IntIdTable("kits") {
 ## 컬럼 추가
 
 테이블에 컬럼을 더하면 서버가 켜질 때 DB에도 추가돼요. 기존 행이 있으니 `default(...)`나 `nullable()`을 붙이세요. 컬럼의 타입 변경, 이름 변경, 삭제는 하지 않아요.
+
+## 통계와 쿨타임
+
+`redstone-database`를 쓰면 [통계](./leaderboards.md)와 쿨타임이 `data/*.tsv` 파일 대신 DB에 저장돼요. 따로 설정할 것은 없어요.
+
+- 같은 DB를 쓰는 서버는 리더보드와 쿨타임을 함께 써요. 플러그인마다 따로예요.
+- 쿨타임은 바로 저장하고, 플레이어가 접속할 때 읽어요. 다른 서버의 값은 `sync-interval`(기본 30초)마다 읽어요.
+- 기존 파일의 값은 처음 시작할 때 DB로 옮기고, 파일 이름에 `.migrated`를 붙여요. DB에 이미 있는 값은 덮어쓰지 않아요.
+
+```yaml
+redstone:
+  database:
+    sync-interval: 30
+```

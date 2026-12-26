@@ -40,3 +40,5 @@ if (!cooldowns.tryUse(player, "daily-gift", Duration.ofDays(1))) return
 ```
 
 명령어와 아이템의 `@Cooldown`, 스크립트의 `cooldown`도 이것을 써요.
+
+[redstone-database](./database.md#통계와-쿨타임)를 쓰면 DB에 저장되고 서버끼리 공유돼요.
