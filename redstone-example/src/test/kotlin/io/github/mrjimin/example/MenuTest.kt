@@ -1,6 +1,8 @@
 package io.github.mrjimin.example
 
 import io.github.mrjimin.redstone.paper.item.ItemRegistry
+import io.github.mrjimin.redstone.event.EventBus
+import io.github.mrjimin.redstone.paper.menu.MenuClickEvent
 import io.github.mrjimin.redstone.paper.menu.Menus
 import io.github.mrjimin.redstone.paper.stats.Stats
 import io.github.mrjimin.redstone.test.RedstoneTest
@@ -64,6 +66,19 @@ class MenuTest(private val server: TestServer) {
         server.tick()
 
         assertEquals(Material.CHEST, player.menuItem(11)?.type)
+    }
+
+    @Test
+    fun aCancelledClickEventStopsTheMenu() {
+        val player = server.addPlayer("jimin")
+        server.bean<EventBus>().subscribe<MenuClickEvent> { it.isCancelled = true }
+        server.bean<Menus>().open(player.mock, "shop")
+        server.tick()
+
+        player.click(11)
+        server.tick(2)
+
+        assertEquals(0, count(player, "healing_apple"))
     }
 
     private fun count(player: TestPlayer, id: String): Int {
