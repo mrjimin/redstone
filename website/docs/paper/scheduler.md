@@ -48,4 +48,4 @@ A time that passes while the server is off is skipped.
 
 ## Folia (experimental)
 
-Set `foliaSupported = true` in `redstone { }`. Commands, item and player events continue on the thread of the player after suspending. Sidebars are not available. It has not been tested on a Folia server.
+Set `foliaSupported = true` in `redstone { }`. Commands, item and player events continue on the thread of the player after suspending. Sidebars need `redstone-nms`. It has not been tested on a Folia server.

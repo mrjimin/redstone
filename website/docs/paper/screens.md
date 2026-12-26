@@ -5,7 +5,7 @@ title: Screens
 
 # Screens
 
-Annotate `@Lang` functions to choose where the text appears. Inject `Screens` to show components directly, and `Sidebars` for a sidebar that redraws every second.
+Annotate `@Lang` functions to choose where the text appears. Inject `Screens` to show components directly, and [`Sidebars`](sidebar.md) for a sidebar that redraws every second.
 
 ```kotlin
 @Lang("shop")

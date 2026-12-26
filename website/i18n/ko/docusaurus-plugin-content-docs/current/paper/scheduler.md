@@ -48,4 +48,4 @@ suspend fun resetAttendance() { }
 
 ## Folia (실험적)
 
-`redstone { }`에 `foliaSupported = true`를 넣으세요. 명령어, 아이템, 플레이어 이벤트는 suspend 뒤에도 그 플레이어의 스레드에서 이어져요. 사이드바는 쓸 수 없어요. 실제 Folia 서버에서는 아직 확인하지 않았어요.
+`redstone { }`에 `foliaSupported = true`를 넣으세요. 명령어, 아이템, 플레이어 이벤트는 suspend 뒤에도 그 플레이어의 스레드에서 이어져요. 사이드바는 `redstone-nms`가 필요해요. 실제 Folia 서버에서는 아직 확인하지 않았어요.

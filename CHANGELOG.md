@@ -6,10 +6,15 @@
 - PostgreSQL: `redstone { database(postgresql) }` and `type: postgresql`
 - With `redstone-database`, statistics and cooldowns are saved in the database and shared by servers. Files move there on the first start. `redstone.database.sync-interval`
 - `Stats.share` and `Cooldowns.share` for a storage of your own
+- Sidebars from `sidebars/<id>.yml`: animations, a board for each condition, numbers hidden or replaced, and a toggle command. `Sidebars.choose`, `toggle` and `setVisible`
+- The player list from `tab.yml`: header and footer, prefix and suffix, sorting by group, name tags and a number beside names. `Tabs`
+- With `redstone-nms`, sidebars are drawn with packets and work on Folia
+- `%online%`, `%max_players%`, `%ping%` and `%world%` without PlaceholderAPI
 
 ### Changed
 - `port` and `username` of the database have no fixed default: each type uses its usual one. `DatabaseProperties.port` is 0 and `username` is empty when they are not set
 - `database()` without types also downloads the PostgreSQL driver on the server
+- `Sidebars.hide` goes back to the YAML boards, and an `NmsAdapter` of your own needs `scoreboard`
 - Names of statistics have up to 64 characters and cooldown keys up to 191
 
 ## 2.1.0 (2026-12-27)
