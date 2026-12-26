@@ -119,3 +119,53 @@ items:
 ```kotlin
 menus.open(player, "shop")
 ```
+
+## 패킷 메뉴
+
+`redstone-nms`를 쓰면 클라이언트에만 있는 메뉴를 만들 수 있어요. 서버에 인벤토리가 없어서 아이템을 꺼낼 수 없고,
+다시 열지 않고 제목이 바뀌며, 플레이어 인벤토리 36칸에도 버튼을 둘 수 있어요. YAML에서는 `packet: true`,
+`Menu` 코드에서는 `packet`을 재정의해요.
+
+```yaml
+menu_title: ["<red>상점", "<gold>상점"]    # 여러 개면 차례로 바뀌어요
+title_interval: 10                        # 틱
+update_interval: 20                       # 다시 그려서 플레이스홀더를 갱신
+packet: true
+size: 27
+items:
+  star:
+    slot: 13
+    material: nether_star
+    interval: 5                           # 프레임마다의 틱
+    frames:
+      - {material: nether_star}
+      - {material: glowstone_dust}
+```
+
+`size` 뒤의 칸은 플레이어 인벤토리예요. `size: 27`이면 27~53은 위 3줄, 54~62는 핫바예요.
+`frames`, `update_interval`, 제목 목록은 모든 메뉴에서 되고, 코드 메뉴에는 `refreshTicks`와 `view.tick`이 있어요.
+
+## 메뉴 이벤트
+
+메뉴는 [이벤트 버스](#이벤트-버스)에 `MenuOpenEvent`, `MenuClickEvent`, `MenuCloseEvent`를 보내요.
+
+```kotlin
+@Listener
+class MenuLog {
+    @Subscribe
+    fun onClick(event: MenuClickEvent) { /* event.menu.id, event.slot, event.isCancelled */ }
+}
+```
+
+## 이벤트 버스
+
+Redstone 이벤트는 Bukkit 이벤트가 아니에요. `RedstoneEvent`를 상속한 클래스면 충분해요.
+
+```kotlin
+class LevelEvent(override val player: Player, val level: Int) : RedstoneEvent(), RedstonePlayerEvent
+
+bus.publish(LevelEvent(player, 3))                  // bus: 주입받은 EventBus
+bus.subscribe<LevelEvent> { /* 또는 @Subscribe */ }
+```
+
+리스너는 이벤트를 보낸 스레드에서 실행돼요. 취소할 수 있게 하려면 `RedstoneCancellable`을 구현하세요.

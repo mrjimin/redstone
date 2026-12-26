@@ -7,6 +7,10 @@
 - `MenuView.item` and `button`, and the icons of `PagedMenu`, take a `RedstoneItem` instead of an `ItemStack`
 
 ### Added
+- Event bus: `RedstoneEvent`, `EventBus` and `@Subscribe` for them, apart from Bukkit events. Menus publish `MenuOpenEvent`, `MenuClickEvent` and `MenuCloseEvent`
+- Packet menus with `redstone-nms` (`packet: true`): no server inventory, titles change without reopening, and the player inventory can be used
+- Menus: `update_interval`, animated `frames` and titles
+- `redstone-nms` picks a module for the server version (`redstone-nms-v26_3`)
 - `redstone-nms` (Minecraft 26.3): items with `client_bound` look different to players than what the server stores. Add it with `redstone { nms() }`
 - Items: `@Item` classes and functions, `items.yml`, click, hit and drop handlers, `@ItemFactory` and `ItemRegistry`
 - `RedstoneItem` as a command argument type

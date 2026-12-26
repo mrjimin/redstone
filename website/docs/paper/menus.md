@@ -119,3 +119,53 @@ After a change, `/yourplugin reload` is enough. From code:
 ```kotlin
 menus.open(player, "shop")
 ```
+
+## Packet menus
+
+With `redstone-nms`, a menu can exist for the client only: the server has no inventory, so nothing can be taken,
+the title changes without reopening, and the 36 slots of the player can hold buttons. Set `packet: true` in YAML,
+or override `packet` in a `Menu`.
+
+```yaml
+menu_title: ["<red>Shop", "<gold>Shop"]   # several titles take turns
+title_interval: 10                        # ticks
+update_interval: 20                       # redraws, to refresh placeholders
+packet: true
+size: 27
+items:
+  star:
+    slot: 13
+    material: nether_star
+    interval: 5                           # ticks of each frame
+    frames:
+      - {material: nether_star}
+      - {material: glowstone_dust}
+```
+
+Slots after `size` are the player inventory: with `size: 27`, 27 to 53 are its three rows and 54 to 62 the hotbar.
+`frames`, `update_interval` and title lists work in every menu; a `Menu` in code has `refreshTicks` and `view.tick`.
+
+## Menu events
+
+Menus publish `MenuOpenEvent`, `MenuClickEvent` and `MenuCloseEvent` on the [event bus](#event-bus).
+
+```kotlin
+@Listener
+class MenuLog {
+    @Subscribe
+    fun onClick(event: MenuClickEvent) { /* event.menu.id, event.slot, event.isCancelled */ }
+}
+```
+
+## Event bus
+
+Redstone events are not Bukkit events. A class that extends `RedstoneEvent` is all it takes.
+
+```kotlin
+class LevelEvent(override val player: Player, val level: Int) : RedstoneEvent(), RedstonePlayerEvent
+
+bus.publish(LevelEvent(player, 3))                  // bus: EventBus, injected
+bus.subscribe<LevelEvent> { /* or use @Subscribe */ }
+```
+
+Listeners run on the thread that publishes. Implement `RedstoneCancellable` to make an event cancellable.
