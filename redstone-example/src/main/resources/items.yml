@@ -10,3 +10,17 @@ welcome_stick:
     - "message: <green>{player}님, 환영합니다!"
     - "sound: entity.player.levelup"
     - "cancel"
+
+# A script can have requirements, actions, actions for when it is not allowed and a cooldown.
+heal_crystal:
+  material: amethyst_shard
+  name: "<light_purple>회복 수정"
+  lore:
+    - "<gray>우클릭하면 하나를 쓰고 회복해요"
+  on-right-click:
+    actions:
+      - "cancel"
+      - "take: heal_crystal"
+      - "heal: 6"
+      - "message: <green>회복했어요!"
+    cooldown: 5s

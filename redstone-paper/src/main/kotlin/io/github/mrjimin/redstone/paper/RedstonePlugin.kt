@@ -20,6 +20,11 @@ import io.github.mrjimin.redstone.paper.event.ListenerRegistrar
 import io.github.mrjimin.redstone.paper.item.ItemListener
 import io.github.mrjimin.redstone.paper.item.ItemRegistry
 import io.github.mrjimin.redstone.paper.menu.MenuSupport
+import io.github.mrjimin.redstone.paper.menu.Menus
+import io.github.mrjimin.redstone.paper.cooldown.Cooldowns
+import io.github.mrjimin.redstone.paper.script.Scripts
+import io.github.mrjimin.redstone.paper.stats.StatPlaceholders
+import io.github.mrjimin.redstone.paper.stats.Stats
 import io.github.mrjimin.redstone.paper.scheduler.BukkitDispatcher
 import io.github.mrjimin.redstone.paper.scheduler.ScheduledRegistrar
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -84,6 +89,7 @@ abstract class RedstonePlugin : JavaPlugin() {
         context.register(
             MenuSupport::class, ItemRegistry::class, ItemListener::class, LangProperties::class, Messages::class,
             Economy::class, Screens::class, Sidebars::class, Prompts::class, PlaceholderRegistrar::class,
+            Cooldowns::class, Stats::class, StatPlaceholders::class, Scripts::class, Menus::class,
         )
         val languages = context.findAnnotated(type, Lang::class, *application.scanBasePackages).map { lang ->
             LangProxy(lang, { context.get(Messages::class) }, { context.get(Screens::class) }).also { context.registerSingleton(it.instance, lang.name) }
@@ -104,7 +110,9 @@ abstract class RedstonePlugin : JavaPlugin() {
 
         val beans = context.beans()
         val errorHandlers = ErrorHandlers(beans, logger)
+        context.get(Scripts::class).load(beans)
         context.get(ItemRegistry::class).load(beans)
+        context.get(Menus::class).load()
         context.get(ItemListener::class).onError = errorHandlers::handle
         val listeners = ListenerRegistrar(this, scope + mainDispatcher, errorHandlers::handle) { event ->
             if (event is PlayerEvent) mainDispatcher.of(event.player) else mainDispatcher

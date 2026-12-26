@@ -2,11 +2,11 @@ package io.github.mrjimin.redstone.paper.item
 
 import io.github.mrjimin.redstone.context.Reloadable
 import io.github.mrjimin.redstone.paper.annotation.Item
-import io.github.mrjimin.redstone.paper.annotation.ItemAction
 import io.github.mrjimin.redstone.paper.annotation.ItemFactory
 import io.github.mrjimin.redstone.paper.annotation.OnUse
 import io.github.mrjimin.redstone.paper.annotation.Cooldown
 import io.github.mrjimin.redstone.paper.message.Messages
+import io.github.mrjimin.redstone.paper.script.Scripts
 import org.bukkit.NamespacedKey
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
@@ -25,15 +25,19 @@ import kotlin.reflect.jvm.isAccessible
 class ItemRegistry internal constructor(
     private val plugin: JavaPlugin,
     private val messages: Messages,
+    private val scripts: Scripts,
 ) : Reloadable {
     private val factories = mutableMapOf<String, RedstoneItemFactory>()
-    private val actions = mutableMapOf<String, RedstoneItemAction>()
     private val code = LinkedHashMap<String, RedstoneItem>()
     private var file = emptyMap<String, RedstoneItem>()
 
     internal val renderer = ItemRenderer(messages, NamespacedKey(plugin, "item"), factories)
 
     val ids: Set<String> get() = code.keys + file.keys
+
+    init {
+        scripts.items = this
+    }
 
     operator fun get(id: String): RedstoneItem? = code[id] ?: file[id]
 
@@ -80,17 +84,13 @@ class ItemRegistry internal constructor(
 
     private fun require(id: String) = requireNotNull(get(id)) { "Unknown item: $id" }
 
-    /** Collects factories, actions and items of the beans, then reads items.yml. */
+    /** Collects factories and items of the beans, then reads items.yml. */
     internal fun load(beans: List<Any>) {
         beans.forEach { bean ->
             val type = bean::class
             if (bean is RedstoneItemFactory) {
                 val id = checkNotNull(type.findAnnotation<ItemFactory>()) { "${type.simpleName} needs @ItemFactory" }.id
                 check(id != "minecraft" && factories.put(id, bean) == null) { "Item factory $id is already taken" }
-            }
-            if (bean is RedstoneItemAction) {
-                val name = checkNotNull(type.findAnnotation<ItemAction>()) { "${type.simpleName} needs @ItemAction" }.name
-                check(name !in ItemFile.BUILT_IN && actions.put(name, bean) == null) { "Item action $name is already taken" }
             }
         }
         beans.forEach(::collect)
@@ -100,7 +100,7 @@ class ItemRegistry internal constructor(
     override fun onReload() {
         val target = java.io.File(plugin.dataFolder, "items.yml")
         if (!target.exists() && plugin.getResource("items.yml") != null) plugin.saveResource("items.yml", false)
-        val loaded = if (target.exists()) ItemFile(plugin, messages, actions).read(target) else emptyMap()
+        val loaded = if (target.exists()) ItemFile(plugin, scripts).read(target) else emptyMap()
 
         file = loaded.filter { (id, item) ->
             item.id = id

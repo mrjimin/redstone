@@ -1,0 +1,61 @@
+package io.github.mrjimin.example
+
+import io.github.mrjimin.redstone.paper.item.ItemRegistry
+import io.github.mrjimin.redstone.paper.menu.Menus
+import io.github.mrjimin.redstone.paper.stats.Stats
+import io.github.mrjimin.redstone.test.RedstoneTest
+import io.github.mrjimin.redstone.test.TestPlayer
+import io.github.mrjimin.redstone.test.TestServer
+import org.bukkit.Material
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+@RedstoneTest(ExamplePlugin::class)
+class MenuTest(private val server: TestServer) {
+    @Test
+    fun loadsTheMenus() {
+        assertEquals(setOf("ranking", "shop"), server.bean<Menus>().ids)
+    }
+
+    @Test
+    fun givesTheDailyGiftOnlyOnce() {
+        val player = server.addPlayer("jimin")
+        server.bean<Menus>().open(player.mock, "shop")
+        server.tick()
+
+        repeat(2) {
+            player.click(11)
+            server.tick(2)
+        }
+
+        assertEquals(1, count(player, "healing_apple"))
+    }
+
+    @Test
+    fun countsStatistics() {
+        val player = server.addPlayer("jimin")
+        val stats = server.bean<Stats>()
+
+        stats.add(player.mock, "mined", 3.0)
+        stats.add(player.mock, "mined")
+
+        assertEquals(4.0, stats.get(player.mock, "mined"))
+        assertEquals("jimin", stats.top("mined").first().name)
+    }
+
+    @Test
+    fun showsTheRankingInAMenu() {
+        val player = server.addPlayer("jimin")
+        server.bean<Stats>().add(player.mock, "mined", 2.0)
+
+        server.bean<Menus>().open(player.mock, "ranking")
+        server.tick()
+
+        assertEquals(Material.GOLD_BLOCK, player.menuItem(11)?.type)
+    }
+
+    private fun count(player: TestPlayer, id: String): Int {
+        val items = server.bean<ItemRegistry>()
+        return player.mock.inventory.contents.filterNotNull().filter { items.of(it)?.id == id }.sumOf { it.amount }
+    }
+}

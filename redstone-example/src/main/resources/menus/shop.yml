@@ -1,0 +1,51 @@
+# /shop opens this menu. Redstone reads it again on /example reload of @ReloadCommand.
+title: "<dark_gray>상점"
+rows: 3
+command: shop
+fill:
+  material: gray_stained_glass_pane
+  name: " "
+items:
+  daily:
+    slot: 11
+    material: chest
+    name: "<gold>매일 선물"
+    lore:
+      - "<gray>하루에 한 번 받을 수 있어요"
+    click:
+      actions:
+        - "give: healing_apple"
+        - "sound: entity.player.levelup"
+      cooldown: 1d
+  buy:
+    slot: 13
+    item: healing_apple
+    click:
+      require:
+        - "money: 100"
+      actions:
+        - "take-money: 100"
+        - "give: healing_apple"
+      deny:
+        - "message: <red>돈이 부족해요"
+  miner:
+    slot: 15
+    material: iron_pickaxe
+    name: "<aqua>광부 보상"
+    lore:
+      - "<gray>블록 10개를 캐면 받아요"
+      - "<gray>지금까지 캔 블록: <white>{value_mined_total}"
+    click:
+      require:
+        - "stat: mined 10"
+      actions:
+        - "give: heal_crystal 3"
+      deny:
+        - "message: <red>블록을 더 캐 주세요"
+      cooldown: 1d
+  ranking:
+    slot: 26
+    material: book
+    name: "<yellow>랭킹 보기"
+    click:
+      - "open: ranking"

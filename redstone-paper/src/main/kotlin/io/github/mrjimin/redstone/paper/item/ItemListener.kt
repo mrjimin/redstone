@@ -1,6 +1,7 @@
 package io.github.mrjimin.redstone.paper.item
 
 import io.github.mrjimin.redstone.paper.annotation.Subscribe
+import io.github.mrjimin.redstone.paper.cooldown.Cooldowns
 import io.github.mrjimin.redstone.paper.error.ErrorContext
 import io.github.mrjimin.redstone.paper.message.Messages
 import io.github.mrjimin.redstone.paper.scheduler.BukkitDispatcher
@@ -17,9 +18,7 @@ import org.bukkit.event.block.Action
 import org.bukkit.event.entity.EntityDamageByEntityEvent
 import org.bukkit.event.player.PlayerDropItemEvent
 import org.bukkit.event.player.PlayerInteractEvent
-import org.bukkit.event.player.PlayerQuitEvent
 import org.bukkit.inventory.ItemStack
-import java.util.UUID
 import java.util.logging.Level
 import java.util.logging.Logger
 
@@ -29,9 +28,9 @@ internal class ItemListener(
     private val messages: Messages,
     redstoneScope: CoroutineScope,
     private val bukkitDispatcher: BukkitDispatcher,
+    private val cooldowns: Cooldowns,
 ) {
     private val scope = redstoneScope
-    private val cooldowns = HashMap<Pair<UUID, String>, Long>()
     var onError: (Throwable, ErrorContext) -> Boolean = { _, _ -> false }
 
     @Subscribe
@@ -68,12 +67,6 @@ internal class ItemListener(
         use(event.player, event.itemDrop.itemStack, listOf(ItemTrigger.DROP), null, null, event)
     }
 
-    @Subscribe
-    fun onQuit(event: PlayerQuitEvent) {
-        val now = System.currentTimeMillis()
-        cooldowns.values.removeIf { it <= now }
-    }
-
     private fun use(
         player: Player,
         stack: ItemStack?,
@@ -101,14 +94,8 @@ internal class ItemListener(
     }
 
     private fun ready(player: Player, key: String, seconds: Int): Boolean {
-        val now = System.currentTimeMillis()
-        val until = cooldowns[player.uniqueId to key] ?: 0
-        if (now < until) {
-            val left = (until - now + 999) / 1000
-            messages.send(player, "redstone.command.cooldown", "seconds" to left)
-            return false
-        }
-        cooldowns[player.uniqueId to key] = now + seconds * 1000L
-        return true
+        val left = cooldowns.store.tryUse(player.uniqueId.toString(), "item:$key", seconds.toLong())
+        if (left > 0) messages.send(player, "redstone.command.cooldown", "seconds" to (left + 999) / 1000)
+        return left == 0L
     }
 }

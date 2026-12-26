@@ -1,6 +1,7 @@
 package io.github.mrjimin.redstone.paper.placeholder
 
 import io.github.mrjimin.redstone.annotation.PreDestroy
+import io.github.mrjimin.redstone.paper.stats.StatPlaceholders
 import org.bukkit.plugin.java.JavaPlugin
 import java.util.logging.Level
 
@@ -11,7 +12,9 @@ internal class PlaceholderRegistrar(private val plugin: JavaPlugin) {
         val placeholders = Placeholders(beans)
         if (placeholders.isEmpty) return
         if (plugin.server.pluginManager.getPlugin("PlaceholderAPI")?.isEnabled != true) {
-            plugin.logger.info("PlaceholderAPI is not installed, so @Placeholder functions are not used")
+            if (!Placeholders(beans.filterNot { it is StatPlaceholders }).isEmpty) {
+                plugin.logger.info("PlaceholderAPI is not installed, so @Placeholder functions are not used")
+            }
             return
         }
         try {

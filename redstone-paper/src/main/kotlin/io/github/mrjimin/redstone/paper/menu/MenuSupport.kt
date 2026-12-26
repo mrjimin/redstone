@@ -22,6 +22,8 @@ internal class MenuSupport(
         if (bean is Menu) bean.support = this
     }
 
+    fun later(player: Player, task: () -> Unit) = bukkitDispatcher.later(player, task)
+
     /** Opening or closing an inventory inside a click event has to wait for the next tick. */
     fun afterClick(player: Player, task: () -> Unit) {
         if (clicking) bukkitDispatcher.later(player, task) else task()

@@ -1,0 +1,29 @@
+title: "<dark_gray>이번 주 광부 랭킹"
+rows: 3
+command: ranking
+items:
+  first:
+    slot: 11
+    material: gold_block
+    name: "<gold>1위 {top_mined_weekly_1_name}"
+    lore:
+      - "<gray>{top_mined_weekly_1_value}개"
+  second:
+    slot: 13
+    material: iron_block
+    name: "<white>2위 {top_mined_weekly_2_name}"
+    lore:
+      - "<gray>{top_mined_weekly_2_value}개"
+  third:
+    slot: 15
+    material: copper_block
+    name: "<#cd7f32>3위 {top_mined_weekly_3_name}"
+    lore:
+      - "<gray>{top_mined_weekly_3_value}개"
+  mine:
+    slot: 22
+    material: player_head
+    name: "<yellow>{player}"
+    lore:
+      - "<gray>내 순위: <white>{rank_mined_weekly}"
+      - "<gray>이번 주: <white>{value_mined_weekly}개"

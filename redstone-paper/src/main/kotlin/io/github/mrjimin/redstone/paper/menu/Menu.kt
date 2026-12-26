@@ -1,6 +1,7 @@
 package io.github.mrjimin.redstone.paper.menu
 
 import io.github.mrjimin.redstone.paper.text.toMMComponent
+import net.kyori.adventure.text.Component
 import org.bukkit.entity.Player
 
 /**
@@ -21,8 +22,11 @@ abstract class Menu(private val title: String, private val rows: Int = 3) {
     /** Runs when the player closes this menu, also by opening another one. */
     protected open fun onClose(view: MenuView) {}
 
+    /** The title that [viewer] sees. */
+    protected open fun title(viewer: Player): Component = title.toMMComponent()
+
     fun open(player: Player) = support.afterClick(player) {
-        val view = MenuView(support, player, rows * 9, title.toMMComponent(), ::draw, ::onClose)
+        val view = MenuView(support, player, rows * 9, title(player), ::draw, ::onClose)
         view.redraw()
         player.openInventory(view.getInventory())
     }

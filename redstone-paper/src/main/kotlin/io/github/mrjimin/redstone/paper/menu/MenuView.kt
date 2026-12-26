@@ -31,6 +31,11 @@ class MenuView internal constructor(
         items.setItem(slot, support.items.create(item, player))
     }
 
+    internal fun place(slot: Int, item: RedstoneItem, values: Array<Pair<String, Any?>>, action: MenuAction?) {
+        items.setItem(slot, support.items.create(item, player, *values))
+        if (action == null) actions.remove(slot) else actions[slot] = action
+    }
+
     fun button(slot: Int, item: RedstoneItem, action: MenuAction) {
         item(slot, item)
         actions[slot] = action
