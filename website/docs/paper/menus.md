@@ -90,6 +90,16 @@ items:
 | `open_requirement`, `open_commands` | a [script](./scripts.md) |
 | `fill_item` | the item of the empty slots |
 
+With `packet: true`, `inventory_type` can also be one of these. Only the slots are used: text fields and buttons of the window do nothing.
+
+| `inventory_type` | Slots |
+|---|---|
+| `ANVIL`, `BLAST_FURNACE`, `SMOKER`, `GRINDSTONE`, `CARTOGRAPHY`, `MERCHANT` | 3 |
+| `LOOM`, `SMITHING` | 4 |
+| `ENCHANTING`, `STONECUTTER` | 2 |
+| `BEACON` | 1 |
+| `WORKBENCH` | 10 (slot 0 is the result) |
+
 ### Items
 
 An item has the looks of [items.yml](./items.md), or `item: <id>` of a registered one.

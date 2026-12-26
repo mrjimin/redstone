@@ -90,6 +90,16 @@ items:
 | `open_requirement`, `open_commands` | [스크립트](./scripts.md) |
 | `fill_item` | 빈칸을 채우는 아이템 |
 
+`packet: true`면 `inventory_type`에 아래 타입도 쓸 수 있어요. 칸만 사용하고, 창의 입력칸과 버튼은 동작하지 않아요.
+
+| `inventory_type` | 칸 수 |
+|---|---|
+| `ANVIL`, `BLAST_FURNACE`, `SMOKER`, `GRINDSTONE`, `CARTOGRAPHY`, `MERCHANT` | 3 |
+| `LOOM`, `SMITHING` | 4 |
+| `ENCHANTING`, `STONECUTTER` | 2 |
+| `BEACON` | 1 |
+| `WORKBENCH` | 10 (0번이 결과 칸) |
+
 ### 아이템
 
 [items.yml](./items.md)의 모양 키를 쓰거나, `item: <id>`로 등록된 아이템을 써요.

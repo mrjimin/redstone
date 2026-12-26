@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.0 (unreleased)
+
+### Added
+- Packet menus can be anvils, blast furnaces, smokers, crafting tables, enchanting tables, grindstones, cartography tables, looms, smithing tables, stonecutters, beacons and merchants
+
+### Changed
+- The classes of `redstone-nms` moved into the packages `adapter`, `packet` and `menu`. Code that imports them needs the new names
+
 ## 2.0.0 (2026-12-27)
 
 ### Changed (breaking)
