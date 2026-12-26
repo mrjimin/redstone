@@ -121,3 +121,30 @@ class ItemCommand(private val items: ItemRegistry) {
 `items.of(stack)` returns the item of a stack, and `items.create("ruby", player)` makes one.
 
 `items.refresh(player)` rewrites the names and lore of the items a player carries.
+
+## Client items
+
+With `redstone-nms`, an item can look different to players than what the server stores. Add it in `build.gradle.kts`:
+
+```kotlin
+redstone {
+    nms()
+}
+```
+
+Only items with a `client_bound` section change:
+
+```yaml
+ruby_sword:
+  material: paper            # what the server stores
+  client_bound:              # what players see
+    material: diamond_sword
+    display_name: "<red>%player%'s ruby sword"
+```
+
+`client_bound` takes the same keys as the item, without `amount`. What it leaves out stays as stored.
+Change it, run your reload command, and items players already have look new. In code, use `clientBound { }`.
+
+- The texts are filled when a packet is sent, outside the main thread. Use light placeholders.
+- The client behaves as with the material it sees, so keep both close when that matters.
+- `redstone-nms` uses server internals and only supports Minecraft 26.3.

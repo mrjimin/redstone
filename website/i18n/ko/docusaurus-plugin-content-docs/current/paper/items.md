@@ -121,3 +121,30 @@ class ItemCommand(private val items: ItemRegistry) {
 `items.of(stack)`은 아이템을 찾고, `items.create("ruby", player)`는 새로 만들어요.
 
 `items.refresh(player)`는 플레이어가 가진 아이템의 이름과 설명을 다시 써요.
+
+## 클라이언트 아이템
+
+`redstone-nms`를 쓰면 서버에 저장된 것과 다른 모습을 플레이어에게 보여줄 수 있어요. `build.gradle.kts`에 추가하세요.
+
+```kotlin
+redstone {
+    nms()
+}
+```
+
+`client_bound`가 있는 아이템만 바뀌어요.
+
+```yaml
+ruby_sword:
+  material: paper            # 서버에 저장되는 아이템
+  client_bound:              # 플레이어에게 보이는 모습
+    material: diamond_sword
+    display_name: "<red>%player%의 루비 검"
+```
+
+`client_bound`에는 `amount`를 뺀 아이템 키를 그대로 써요. 적지 않은 것은 저장된 그대로예요.
+고친 뒤 다시 불러오면 이미 가진 아이템도 새 모습이 돼요. 코드에서는 `clientBound { }`를 써요.
+
+- 글은 패킷을 보낼 때 메인 스레드 밖에서 채워져요. 가벼운 플레이스홀더를 쓰세요.
+- 클라이언트는 보이는 재료처럼 동작하니, 중요하다면 두 재료를 비슷하게 맞추세요.
+- `redstone-nms`는 서버 내부 코드를 써서 마인크래프트 26.3만 지원해요.

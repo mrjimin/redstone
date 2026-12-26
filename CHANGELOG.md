@@ -7,6 +7,7 @@
 - `MenuView.item` and `button`, and the icons of `PagedMenu`, take a `RedstoneItem` instead of an `ItemStack`
 
 ### Added
+- `redstone-nms` (Minecraft 26.3): items with `client_bound` look different to players than what the server stores. Add it with `redstone { nms() }`
 - Items: `@Item` classes and functions, `items.yml`, click, hit and drop handlers, `@ItemFactory` and `ItemRegistry`
 - `RedstoneItem` as a command argument type
 - `MenuView.fill`
