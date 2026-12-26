@@ -36,3 +36,16 @@ You can use these in any constructor. Tasks in the scope are cancelled on disabl
 | `JavaPlugin` | Your plugin |
 | `CoroutineScope` | Background scope |
 | `BukkitDispatcher` | Main thread dispatcher |
+
+## @Daily
+
+```kotlin
+@Daily("00:00", zone = "Asia/Seoul")
+suspend fun resetAttendance() { }
+```
+
+A time that passes while the server is off is skipped.
+
+## Folia (experimental)
+
+Set `foliaSupported = true` in `redstone { }`. Commands, item and player events continue on the thread of the player after suspending. Sidebars are not available. It has not been tested on a Folia server.

@@ -120,3 +120,12 @@ messages.send(player, "attendance.done", "count" to 3)
 ```
 
 `messages.reload()`는 파일을 다시 읽어요.
+
+## 언어 선택과 파일 나누기
+
+```kotlin
+messages.setLocale(player, "ko_kr")   // saved; null follows the game again
+messages.broadcast("event.start", "name" to "PvP")
+```
+
+`messages.locales`는 언어 목록이에요. 한 언어를 여러 파일로 나눌 수 있어요. `lang/ko_kr/shop.yml`은 `lang/ko_kr.yml`에 더해져요.

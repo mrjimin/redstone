@@ -120,3 +120,12 @@ messages.send(player, "attendance.done", "count" to 3)
 ```
 
 `messages.reload()` reads the files again.
+
+## Choosing and splitting languages
+
+```kotlin
+messages.setLocale(player, "ko_kr")   // saved; null follows the game again
+messages.broadcast("event.start", "name" to "PvP")
+```
+
+`messages.locales` lists the languages. A language can be split into files: `lang/ko_kr/shop.yml` adds to `lang/ko_kr.yml`.

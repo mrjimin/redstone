@@ -11,7 +11,7 @@ title: 메뉴
 @Component
 class ShopMenu(private val shop: ShopService) : Menu("&6Shop", rows = 3) {
     override fun draw(view: MenuView) {
-        view.button(13, ItemStack(Material.APPLE)) { click ->
+        view.button(13, item(Material.APPLE) { name("shop.apple") }) { click ->
             shop.buy(view.player, if (click.isShiftClick) 64 else 1)
         }
     }
@@ -19,6 +19,8 @@ class ShopMenu(private val shop: ShopService) : Menu("&6Shop", rows = 3) {
 ```
 
 `open(player)`으로 열어요. 버튼 안에서 메뉴를 열거나 닫으면 다음 틱에 실행돼요. 다시 그리려면 `view.redraw()`를 부르세요.
+
+메뉴 칸에는 [Redstone 아이템](./items.md)만 넣을 수 있어요. 다른 플러그인의 `ItemStack`은 `stack.asRedstone()`으로 감싸세요. `view.fill(item)`은 빈 칸을 채워요.
 
 ## 여러 페이지
 
@@ -28,7 +30,7 @@ class ShopMenu(private val shop: ShopService) : Menu("&6Shop", rows = 3) {
 @Component
 class WarpMenu(private val warps: WarpService) : PagedMenu<Warp>("&6Warps") {
     override fun items(viewer: Player) = warps.all()
-    override fun icon(item: Warp) = ItemStack(Material.ENDER_PEARL)
+    override fun icon(item: Warp) = item(Material.ENDER_PEARL) { name(item.name) }
     override fun onSelect(view: MenuView, item: Warp, click: ClickType) {
         view.player.teleport(item.location)
     }

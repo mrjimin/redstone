@@ -137,3 +137,16 @@ suspend fun stats(player: Player) {
     player.sendMessage(stats.toString())
 }
 ```
+
+## Confirmation and more types
+
+```kotlin
+@Execute("reset")
+@Confirm(seconds = 10)
+fun reset(player: Player) { }
+
+@Execute("ban")
+fun ban(sender: CommandSender, target: OfflinePlayer, duration: Duration) { }
+```
+
+`@Confirm` runs the command when it is typed twice. Also supported: `OfflinePlayer`, `Material`, `Enchantment`, `java.time.Duration` (`1d2h30m`, `90s`) and `RedstoneItem`.

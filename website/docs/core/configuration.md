@@ -5,11 +5,11 @@ title: Configuration
 
 # Configuration
 
-Settings live in `application.yml`. Profiles listed in `redstone.profiles.active` load `application-{profile}.yml` on top of it.
+Redstone settings (`redstone.*`) live in `application.yml`, and the settings of your plugin in `config.yml`. Profiles listed in `redstone.profiles.active` load `config-{profile}.yml` and `application-{profile}.yml` on top.
 
 The file is created in the plugin folder on the first start and never overwritten. If the plugin has none, it lists the values of `redstone { }` in comments. A setting left commented follows the build.
 
-```yaml title="application.yml"
+```yaml title="config.yml"
 redstone:
   profiles:
     active: dev

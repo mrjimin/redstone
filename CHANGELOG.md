@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.0.0 (unreleased)
+
+### Changed (breaking)
+- The settings of a plugin are in `config.yml`; `application.yml` holds `redstone.*` only. `@ConfigurationProperties` reads `config.yml` by default
+- `MenuView.item` and `button`, and the icons of `PagedMenu`, take a `RedstoneItem` instead of an `ItemStack`
+
+### Added
+- Items: `@Item` classes and functions, `items.yml`, click, hit and drop handlers, `@ItemFactory`, `@ItemAction` and `ItemRegistry`
+- `RedstoneItem` as a command argument type
+- `MenuView.fill`
+- `Economy` through Vault and VaultUnlocked
+- `@Placeholder` for PlaceholderAPI; `redstone { }` declares PlaceholderAPI as an optional dependency
+- `@Confirm`, `@Daily`, and `OfflinePlayer`, `Material`, `Enchantment` and `Duration` arguments
+- `Prompts` for chat input and confirm menus, `Menu.onClose`
+- `@ActionBar`, `@Title`, `@Bossbar`, `Screens` and `Sidebars`
+- `dataKey` for persistent data
+- Players can choose a language, `Messages.broadcast`, and language files in folders
+- `ItemRegistry.refresh`
+- Experimental Folia support
+
 ## 1.0.0
 
 The first stable release. From here on, breaking changes only come with a new major version.

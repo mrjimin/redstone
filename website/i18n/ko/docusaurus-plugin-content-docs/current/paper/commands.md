@@ -137,3 +137,16 @@ suspend fun stats(player: Player) {
     player.sendMessage(stats.toString())
 }
 ```
+
+## 확인과 추가 타입
+
+```kotlin
+@Execute("reset")
+@Confirm(seconds = 10)
+fun reset(player: Player) { }
+
+@Execute("ban")
+fun ban(sender: CommandSender, target: OfflinePlayer, duration: Duration) { }
+```
+
+`@Confirm`은 명령어를 두 번 입력해야 실행해요. `OfflinePlayer`, `Material`, `Enchantment`, `java.time.Duration`(`1d2h30m`, `90s`, `1시간30분`), `RedstoneItem`도 쓸 수 있어요.
